@@ -1,0 +1,52 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: marketplace
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: lts/*
+
+      - name: Build every extension
+        run: ./package-all
+
+      - name: Publish to the VS Code Marketplace
+        run: |
+          set -euo pipefail
+          vsce=release/node_modules/@vscode/vsce/vsce
+          order=(review-comments better-git better-search fold-levels html-preview layout-modes markdown-diff open-project pdf-viewer pull-requests terminal-image-paste extension-pack)
+          built=$(ls release/out/*.vsix | wc -l)
+          if [ "$built" -ne "${#order[@]}" ]; then
+            echo "Built $built packages but the publish order names ${#order[@]}; add the new one to the order." >&2
+            exit 1
+          fi
+          for name in "${order[@]}"; do
+            matches=(release/out/justinkek."$name"-*.vsix)
+            if [ "${#matches[@]}" -ne 1 ] || [ ! -f "${matches[0]}" ]; then
+              echo "Expected exactly one .vsix for $name, found: ${matches[*]}" >&2
+              exit 1
+            fi
+            node "$vsce" publish --oidc --skip-duplicate --packagePath "${matches[0]}"
+          done
