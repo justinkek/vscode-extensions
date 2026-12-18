@@ -1,0 +1,273 @@
+{
+	"name": "fold-levels",
+	"displayName": "Fold Levels",
+	"description": "Fold everything, then unfold one level at a time.",
+	"publisher": "justinkek",
+	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/justinkek/vscode-extensions"
+	},
+	"version": "0.0.1",
+	"engines": {
+		"vscode": "^1.80.0"
+	},
+	"main": "./extension.js",
+	"contributes": {
+		"commands": [
+			{
+				"command": "foldLevels.foldAll",
+				"title": "Fold All",
+				"category": "Fold Levels"
+			},
+			{
+				"command": "foldLevels.unfoldLevel",
+				"title": "Unfold One Level",
+				"category": "Fold Levels"
+			},
+			{
+				"command": "foldLevels.fold",
+				"title": "Fold, Keeping the Cursor's Row",
+				"category": "Fold Levels"
+			},
+			{
+				"command": "foldLevels.unfold",
+				"title": "Unfold, Keeping the Cursor's Row",
+				"category": "Fold Levels"
+			},
+			{
+				"command": "foldLevels.toggleFold",
+				"title": "Toggle Fold, Keeping the Cursor's Row",
+				"category": "Fold Levels"
+			},
+			{
+				"command": "foldLevels.foldRecursively",
+				"title": "Fold Recursively, Keeping the Cursor's Row",
+				"category": "Fold Levels"
+			},
+			{
+				"command": "foldLevels.unfoldRecursively",
+				"title": "Unfold Recursively, Keeping the Cursor's Row",
+				"category": "Fold Levels"
+			},
+			{
+				"command": "foldLevels.toggleFoldRecursively",
+				"title": "Toggle Fold Recursively, Keeping the Cursor's Row",
+				"category": "Fold Levels"
+			},
+			{
+				"command": "foldLevels.foldLevel1",
+				"title": "Fold Level 1, Keeping the Cursor's Row",
+				"category": "Fold Levels"
+			},
+			{
+				"command": "foldLevels.foldLevel2",
+				"title": "Fold Level 2, Keeping the Cursor's Row",
+				"category": "Fold Levels"
+			},
+			{
+				"command": "foldLevels.foldLevel3",
+				"title": "Fold Level 3, Keeping the Cursor's Row",
+				"category": "Fold Levels"
+			},
+			{
+				"command": "foldLevels.foldLevel4",
+				"title": "Fold Level 4, Keeping the Cursor's Row",
+				"category": "Fold Levels"
+			},
+			{
+				"command": "foldLevels.foldLevel5",
+				"title": "Fold Level 5, Keeping the Cursor's Row",
+				"category": "Fold Levels"
+			},
+			{
+				"command": "foldLevels.foldLevel6",
+				"title": "Fold Level 6, Keeping the Cursor's Row",
+				"category": "Fold Levels"
+			},
+			{
+				"command": "foldLevels.foldLevel7",
+				"title": "Fold Level 7, Keeping the Cursor's Row",
+				"category": "Fold Levels"
+			},
+			{
+				"command": "foldLevels.foldAllBlockComments",
+				"title": "Fold All Block Comments, Keeping the Cursor's Row",
+				"category": "Fold Levels"
+			},
+			{
+				"command": "foldLevels.foldAllMarkerRegions",
+				"title": "Fold All Regions, Keeping the Cursor's Row",
+				"category": "Fold Levels"
+			}
+		],
+		"menus": {
+			"commandPalette": [
+				{
+					"command": "foldLevels.fold",
+					"when": "false"
+				},
+				{
+					"command": "foldLevels.unfold",
+					"when": "false"
+				},
+				{
+					"command": "foldLevels.toggleFold",
+					"when": "false"
+				},
+				{
+					"command": "foldLevels.foldRecursively",
+					"when": "false"
+				},
+				{
+					"command": "foldLevels.unfoldRecursively",
+					"when": "false"
+				},
+				{
+					"command": "foldLevels.toggleFoldRecursively",
+					"when": "false"
+				},
+				{
+					"command": "foldLevels.foldLevel1",
+					"when": "false"
+				},
+				{
+					"command": "foldLevels.foldLevel2",
+					"when": "false"
+				},
+				{
+					"command": "foldLevels.foldLevel3",
+					"when": "false"
+				},
+				{
+					"command": "foldLevels.foldLevel4",
+					"when": "false"
+				},
+				{
+					"command": "foldLevels.foldLevel5",
+					"when": "false"
+				},
+				{
+					"command": "foldLevels.foldLevel6",
+					"when": "false"
+				},
+				{
+					"command": "foldLevels.foldLevel7",
+					"when": "false"
+				},
+				{
+					"command": "foldLevels.foldAllBlockComments",
+					"when": "false"
+				},
+				{
+					"command": "foldLevels.foldAllMarkerRegions",
+					"when": "false"
+				}
+			]
+		},
+		"keybindings": [
+			{
+				"key": "shift+ctrl+-",
+				"mac": "shift+cmd+-",
+				"command": "foldLevels.foldAll",
+				"when": "editorTextFocus && foldingEnabled"
+			},
+			{
+				"key": "shift+ctrl+numpad_add",
+				"mac": "shift+cmd+numpad_add",
+				"command": "foldLevels.unfoldLevel",
+				"when": "editorTextFocus && foldingEnabled"
+			},
+			{
+				"key": "alt+ctrl+[",
+				"mac": "alt+cmd+[",
+				"command": "foldLevels.fold",
+				"when": "editorTextFocus && foldingEnabled"
+			},
+			{
+				"key": "alt+ctrl+]",
+				"mac": "alt+cmd+]",
+				"command": "foldLevels.unfold",
+				"when": "editorTextFocus && foldingEnabled"
+			},
+			{
+				"key": "ctrl+k ctrl+l",
+				"mac": "cmd+k cmd+l",
+				"command": "foldLevels.toggleFold",
+				"when": "editorTextFocus && foldingEnabled"
+			},
+			{
+				"key": "ctrl+k ctrl+[",
+				"mac": "cmd+k cmd+[",
+				"command": "foldLevels.foldRecursively",
+				"when": "editorTextFocus && foldingEnabled"
+			},
+			{
+				"key": "ctrl+k ctrl+]",
+				"mac": "cmd+k cmd+]",
+				"command": "foldLevels.unfoldRecursively",
+				"when": "editorTextFocus && foldingEnabled"
+			},
+			{
+				"key": "ctrl+k shift+ctrl+l",
+				"mac": "cmd+k shift+cmd+l",
+				"command": "foldLevels.toggleFoldRecursively",
+				"when": "editorTextFocus && foldingEnabled"
+			},
+			{
+				"key": "ctrl+k ctrl+1",
+				"mac": "cmd+k cmd+1",
+				"command": "foldLevels.foldLevel1",
+				"when": "editorTextFocus && foldingEnabled"
+			},
+			{
+				"key": "ctrl+k ctrl+2",
+				"mac": "cmd+k cmd+2",
+				"command": "foldLevels.foldLevel2",
+				"when": "editorTextFocus && foldingEnabled"
+			},
+			{
+				"key": "ctrl+k ctrl+3",
+				"mac": "cmd+k cmd+3",
+				"command": "foldLevels.foldLevel3",
+				"when": "editorTextFocus && foldingEnabled"
+			},
+			{
+				"key": "ctrl+k ctrl+4",
+				"mac": "cmd+k cmd+4",
+				"command": "foldLevels.foldLevel4",
+				"when": "editorTextFocus && foldingEnabled"
+			},
+			{
+				"key": "ctrl+k ctrl+5",
+				"mac": "cmd+k cmd+5",
+				"command": "foldLevels.foldLevel5",
+				"when": "editorTextFocus && foldingEnabled"
+			},
+			{
+				"key": "ctrl+k ctrl+6",
+				"mac": "cmd+k cmd+6",
+				"command": "foldLevels.foldLevel6",
+				"when": "editorTextFocus && foldingEnabled"
+			},
+			{
+				"key": "ctrl+k ctrl+7",
+				"mac": "cmd+k cmd+7",
+				"command": "foldLevels.foldLevel7",
+				"when": "editorTextFocus && foldingEnabled"
+			},
+			{
+				"key": "ctrl+k ctrl+/",
+				"mac": "cmd+k cmd+/",
+				"command": "foldLevels.foldAllBlockComments",
+				"when": "editorTextFocus && foldingEnabled"
+			},
+			{
+				"key": "ctrl+k ctrl+8",
+				"mac": "cmd+k cmd+8",
+				"command": "foldLevels.foldAllMarkerRegions",
+				"when": "editorTextFocus && foldingEnabled"
+			}
+		]
+	}
+}

@@ -1,0 +1,733 @@
+{
+	"name": "markdown-diff",
+	"displayName": "Markdown Diff",
+	"description": "Markdown diffs open as one rendered page, with removed text in red and added text in green, as GitHub's rich diff shows them.",
+	"publisher": "justinkek",
+	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/justinkek/vscode-extensions"
+	},
+	"version": "0.0.1",
+	"engines": {
+		"vscode": "^1.80.0"
+	},
+	"main": "./extension.js",
+	"extensionDependencies": [
+		"justinkek.review-comments"
+	],
+	"activationEvents": [
+		"onStartupFinished"
+	],
+	"contributes": {
+		"customEditors": [
+			{
+				"viewType": "markdownDiff.file",
+				"displayName": "Rendered, with review comments",
+				"selector": [
+					{
+						"filenamePattern": "*.md"
+					},
+					{
+						"filenamePattern": "*.mdx"
+					},
+					{
+						"filenamePattern": "*.markdown"
+					},
+					{
+						"filenamePattern": "*.html"
+					},
+					{
+						"filenamePattern": "*.htm"
+					}
+				],
+				"priority": "option"
+			}
+		],
+		"commands": [
+			{
+				"command": "markdownDiff.goBack",
+				"title": "Go Back to the Rendered Page",
+				"category": "Markdown Diff"
+			},
+			{
+				"command": "markdownDiff.goForward",
+				"title": "Go Forward to the Text",
+				"category": "Markdown Diff"
+			},
+			{
+				"command": "markdownDiff.show",
+				"title": "Show Rendered Diff",
+				"category": "Markdown Diff",
+				"icon": "$(open-preview)"
+			},
+			{
+				"command": "markdownDiff.previousChange",
+				"title": "Previous Change",
+				"category": "Markdown Diff",
+				"icon": "$(arrow-up)"
+			},
+			{
+				"command": "markdownDiff.nextChange",
+				"title": "Next Change",
+				"category": "Markdown Diff",
+				"icon": "$(arrow-down)"
+			},
+			{
+				"command": "markdownDiff.toggleLayout",
+				"title": "Toggle Inline View",
+				"category": "Markdown Diff",
+				"icon": "$(split-horizontal)"
+			},
+			{
+				"command": "markdownDiff.showInline",
+				"title": "Show Inline",
+				"category": "Markdown Diff",
+				"icon": {
+					"light": "media/side-by-side-on-light.svg",
+					"dark": "media/side-by-side-on-dark.svg"
+				}
+			},
+			{
+				"command": "markdownDiff.showSideBySide",
+				"title": "Show Side by Side",
+				"category": "Markdown Diff",
+				"icon": {
+					"light": "media/side-by-side-light.svg",
+					"dark": "media/side-by-side-dark.svg"
+				}
+			},
+			{
+				"command": "markdownDiff.hideComments",
+				"title": "Hide Comments",
+				"category": "Markdown Diff",
+				"icon": {
+					"light": "media/comments-shown-light.svg",
+					"dark": "media/comments-shown-dark.svg"
+				}
+			},
+			{
+				"command": "markdownDiff.showComments",
+				"title": "Show Comments",
+				"category": "Markdown Diff",
+				"icon": {
+					"light": "media/comments-hidden-light.svg",
+					"dark": "media/comments-hidden-dark.svg"
+				}
+			},
+			{
+				"command": "markdownDiff.openFile",
+				"title": "Open File in Editor",
+				"category": "Markdown Diff",
+				"icon": "$(go-to-file)"
+			},
+			{
+				"command": "markdownDiff.goToSourceLine",
+				"title": "Go to Source Line",
+				"category": "Markdown Diff"
+			},
+			{
+				"command": "markdownDiff.textDiff",
+				"title": "Open Text Diff",
+				"category": "Markdown Diff",
+				"icon": "$(diff)"
+			},
+			{
+				"command": "markdownDiff.annotate",
+				"title": "Annotate with Git Blame",
+				"category": "Markdown Diff"
+			},
+			{
+				"command": "markdownDiff.closeAnnotations",
+				"title": "Close Annotations",
+				"category": "Markdown Diff"
+			},
+			{
+				"command": "markdownDiff.showHistory",
+				"title": "Show File Git History",
+				"category": "Markdown Diff"
+			},
+			{
+				"command": "markdownDiff.copyGitHubFileLink",
+				"title": "Copy Link",
+				"category": "Markdown Diff"
+			},
+			{
+				"command": "markdownDiff.copyGitHubPullRequestFileLink",
+				"title": "Copy Link in Pull Request",
+				"category": "Markdown Diff"
+			},
+			{
+				"command": "markdownDiff.find",
+				"title": "Find",
+				"category": "Markdown Diff"
+			},
+			{
+				"command": "markdownDiff.findNext",
+				"title": "Find Next",
+				"category": "Markdown Diff"
+			},
+			{
+				"command": "markdownDiff.findPrevious",
+				"title": "Find Previous",
+				"category": "Markdown Diff"
+			},
+			{
+				"command": "markdownDiff.toggleMatchCase",
+				"title": "Toggle Match Case",
+				"category": "Markdown Diff"
+			},
+			{
+				"command": "markdownDiff.toggleWholeWord",
+				"title": "Toggle Match Whole Word",
+				"category": "Markdown Diff"
+			},
+			{
+				"command": "markdownDiff.toggleRegex",
+				"title": "Toggle Regular Expression",
+				"category": "Markdown Diff"
+			},
+			{
+				"command": "markdownDiff.page.commentOnFile",
+				"title": "Comment on File",
+				"category": "Markdown Diff",
+				"icon": "$(comment)"
+			},
+			{
+				"command": "markdownDiff.hideWhitespace",
+				"title": "Hide Whitespace Changes",
+				"category": "Markdown Diff",
+				"icon": "$(whitespace)"
+			},
+			{
+				"command": "markdownDiff.showWhitespace",
+				"title": "Show Whitespace Changes",
+				"category": "Markdown Diff",
+				"icon": "$(whitespace)"
+			},
+			{
+				"command": "markdownDiff.text.showInline",
+				"title": "Show Inline",
+				"category": "Markdown Diff",
+				"icon": {
+					"light": "media/side-by-side-on-light.svg",
+					"dark": "media/side-by-side-on-dark.svg"
+				}
+			},
+			{
+				"command": "markdownDiff.text.showSideBySide",
+				"title": "Show Side by Side",
+				"category": "Markdown Diff",
+				"icon": {
+					"light": "media/side-by-side-light.svg",
+					"dark": "media/side-by-side-dark.svg"
+				}
+			},
+			{
+				"command": "markdownDiff.text.hideWhitespace",
+				"title": "Hide Whitespace Changes (at Line Starts and Ends Only)",
+				"category": "Markdown Diff",
+				"icon": "$(whitespace)"
+			},
+			{
+				"command": "markdownDiff.text.showWhitespace",
+				"title": "Show Whitespace Changes (at Line Starts and Ends)",
+				"category": "Markdown Diff",
+				"icon": "$(whitespace)"
+			},
+			{
+				"command": "markdownDiff.exportPdf",
+				"title": "Export as PDF",
+				"category": "Markdown"
+			},
+			{
+				"command": "markdownDiff.exportText",
+				"title": "Export as Text",
+				"category": "Markdown"
+			},
+			{
+				"command": "markdownDiff.exportChanges",
+				"title": "Export Changes as PDF",
+				"category": "Markdown"
+			},
+			{
+				"command": "markdownDiff.copyFile",
+				"title": "Copy File",
+				"category": "Markdown"
+			}
+		],
+		"menus": {
+			"editor/context": [
+				{
+					"command": "markdownDiff.show",
+					"when": "(resourceLangId == markdown || resourceExtname =~ /^\\.mdx$/i || resourceLangId == html && config.markdownDiff.renderHtml) && (isInDiffEditor || resourceScheme == file)",
+					"group": "navigation@0"
+				},
+				{
+					"command": "markdownDiff.exportPdf",
+					"when": "resourceScheme == file && (resourceLangId == markdown || resourceExtname =~ /^\\.mdx$/i || resourceLangId == html) && !isInDiffEditor",
+					"group": "7_export@0"
+				},
+				{
+					"command": "markdownDiff.exportText",
+					"when": "resourceScheme == file && (resourceLangId == markdown || resourceExtname =~ /^\\.mdx$/i || resourceLangId == html) && !isInDiffEditor",
+					"group": "7_export@1"
+				}
+			],
+			"editor/title": [
+				{
+					"command": "markdownDiff.show",
+					"when": "isInDiffEditor && (resourceLangId == markdown || resourceExtname =~ /^\\.mdx$/i || resourceLangId == html && config.markdownDiff.renderHtml)",
+					"group": "navigation"
+				},
+				{
+					"command": "markdownDiff.text.showInline",
+					"when": "isInDiffEditor && pullRequests.inPullRequestDiff && config.diffEditor.renderSideBySide",
+					"group": "navigation@3"
+				},
+				{
+					"command": "markdownDiff.text.showSideBySide",
+					"when": "isInDiffEditor && pullRequests.inPullRequestDiff && !config.diffEditor.renderSideBySide",
+					"group": "navigation@3"
+				},
+				{
+					"command": "markdownDiff.previousChange",
+					"when": "(activeWebviewPanelId == 'markdownDiff.page' || activeCustomEditorId == 'markdownDiff.file') && markdownDiff.hasChanges",
+					"group": "navigation@1"
+				},
+				{
+					"command": "markdownDiff.nextChange",
+					"when": "(activeWebviewPanelId == 'markdownDiff.page' || activeCustomEditorId == 'markdownDiff.file') && markdownDiff.hasChanges",
+					"group": "navigation@2"
+				},
+				{
+					"command": "markdownDiff.showInline",
+					"when": "(activeWebviewPanelId == 'markdownDiff.page' || activeCustomEditorId == 'markdownDiff.file') && markdownDiff.hasChanges && !markdownDiff.inline",
+					"group": "navigation@3"
+				},
+				{
+					"command": "markdownDiff.showSideBySide",
+					"when": "(activeWebviewPanelId == 'markdownDiff.page' || activeCustomEditorId == 'markdownDiff.file') && markdownDiff.hasChanges && markdownDiff.inline",
+					"group": "navigation@3"
+				},
+				{
+					"command": "markdownDiff.page.commentOnFile",
+					"when": "(activeWebviewPanelId == 'markdownDiff.page' || activeCustomEditorId == 'markdownDiff.file') && markdownDiff.htmlCommentable",
+					"group": "navigation@0"
+				},
+				{
+					"command": "markdownDiff.hideComments",
+					"when": "(activeWebviewPanelId == 'markdownDiff.page' || activeCustomEditorId == 'markdownDiff.file') && !markdownDiff.commentsHidden",
+					"group": "navigation"
+				},
+				{
+					"command": "markdownDiff.showComments",
+					"when": "(activeWebviewPanelId == 'markdownDiff.page' || activeCustomEditorId == 'markdownDiff.file') && markdownDiff.commentsHidden",
+					"group": "navigation"
+				},
+				{
+					"command": "markdownDiff.openFile",
+					"when": "activeWebviewPanelId == 'markdownDiff.page' || activeCustomEditorId == 'markdownDiff.file'",
+					"group": "4_file@0"
+				},
+				{
+					"command": "markdownDiff.textDiff",
+					"when": "activeWebviewPanelId == 'markdownDiff.page' || activeCustomEditorId == 'markdownDiff.file'",
+					"group": "4_file@1"
+				},
+				{
+					"command": "markdownDiff.annotate",
+					"when": "(activeWebviewPanelId == 'markdownDiff.page' || activeCustomEditorId == 'markdownDiff.file') && !markdownDiff.annotated",
+					"group": "zz_history@0"
+				},
+				{
+					"command": "markdownDiff.closeAnnotations",
+					"when": "(activeWebviewPanelId == 'markdownDiff.page' || activeCustomEditorId == 'markdownDiff.file') && markdownDiff.annotated",
+					"group": "zz_history@0"
+				},
+				{
+					"command": "markdownDiff.showHistory",
+					"when": "activeWebviewPanelId == 'markdownDiff.page' || activeCustomEditorId == 'markdownDiff.file'",
+					"group": "zz_history@1"
+				},
+				{
+					"command": "markdownDiff.hideWhitespace",
+					"when": "(activeWebviewPanelId == 'markdownDiff.page' || activeCustomEditorId == 'markdownDiff.file') && !markdownDiff.hideWhitespace",
+					"group": "zz_whitespace@0"
+				},
+				{
+					"command": "markdownDiff.showWhitespace",
+					"when": "(activeWebviewPanelId == 'markdownDiff.page' || activeCustomEditorId == 'markdownDiff.file') && markdownDiff.hideWhitespace",
+					"group": "zz_whitespace@0"
+				},
+				{
+					"command": "markdownDiff.text.hideWhitespace",
+					"when": "isInDiffEditor && pullRequests.inPullRequestDiff && !config.diffEditor.ignoreTrimWhitespace",
+					"group": "zz_whitespace@0"
+				},
+				{
+					"command": "markdownDiff.text.showWhitespace",
+					"when": "isInDiffEditor && pullRequests.inPullRequestDiff && config.diffEditor.ignoreTrimWhitespace",
+					"group": "zz_whitespace@0"
+				}
+			],
+			"webview/context": [
+			{
+				"command": "markdownDiff.goToSourceLine",
+				"when": "(webviewId == 'markdownDiff.page' || webviewId == 'markdownDiff.file') && markdownDiffSource",
+				"group": "navigation@0"
+			},
+				{
+					"command": "markdownDiff.showHistory",
+					"when": "webviewId == 'markdownDiff.page' || webviewId == 'markdownDiff.file'",
+					"group": "zz_history@1"
+				},
+				{
+					"command": "markdownDiff.copyGitHubFileLink",
+					"when": "(webviewId == 'markdownDiff.page' || webviewId == 'markdownDiff.file') && pullRequests.inPullRequestDiff && !pullRequests.viewingMerged",
+					"group": "4_file@2"
+				},
+				{
+					"command": "markdownDiff.copyGitHubPullRequestFileLink",
+					"when": "(webviewId == 'markdownDiff.page' || webviewId == 'markdownDiff.file') && pullRequests.inPullRequestDiff",
+					"group": "4_file@3"
+				},
+				{
+					"command": "markdownDiff.textDiff",
+					"when": "(webviewId == 'markdownDiff.page' || webviewId == 'markdownDiff.file') && markdownDiffPage == diff",
+					"group": "4_file@1"
+				},
+				{
+					"command": "markdownDiff.annotate",
+					"when": "(webviewId == 'markdownDiff.page' || webviewId == 'markdownDiff.file') && !markdownDiff.annotated",
+					"group": "zz_history@0"
+				},
+				{
+					"command": "markdownDiff.closeAnnotations",
+					"when": "(webviewId == 'markdownDiff.page' || webviewId == 'markdownDiff.file') && markdownDiff.annotated",
+					"group": "zz_history@0"
+				},
+				{
+					"command": "markdownDiff.copyFile",
+					"when": "(webviewId == 'markdownDiff.page' || webviewId == 'markdownDiff.file') && markdownDiff.onDisk",
+					"group": "4_file@0"
+				},
+				{
+					"command": "markdownDiff.exportPdf",
+					"when": "(webviewId == 'markdownDiff.page' || webviewId == 'markdownDiff.file') && (markdownDiff.markdownPage || markdownDiff.htmlPage)",
+					"group": "7_export@0"
+				},
+				{
+					"command": "markdownDiff.exportText",
+					"when": "(webviewId == 'markdownDiff.page' || webviewId == 'markdownDiff.file') && (markdownDiff.markdownPage || markdownDiff.htmlPage)",
+					"group": "7_export@1"
+				},
+				{
+					"command": "markdownDiff.exportChanges",
+					"when": "webviewId == 'markdownDiff.page' && markdownDiff.markdownPage && markdownDiff.hasChanges",
+					"group": "7_export@2"
+				}
+			],
+			"commandPalette": [
+			{
+				"command": "markdownDiff.goToSourceLine",
+				"when": "false"
+			},
+				{
+					"command": "markdownDiff.goBack",
+					"when": "markdownDiff.backToPage"
+				},
+				{
+					"command": "markdownDiff.goForward",
+					"when": "markdownDiff.forwardToText"
+				},
+				{
+					"command": "markdownDiff.page.commentOnFile",
+					"when": "markdownDiff.htmlCommentable"
+				},
+				{
+					"command": "markdownDiff.annotate",
+					"when": "(activeWebviewPanelId == 'markdownDiff.page' || activeCustomEditorId == 'markdownDiff.file') && !markdownDiff.annotated"
+				},
+				{
+					"command": "markdownDiff.closeAnnotations",
+					"when": "(activeWebviewPanelId == 'markdownDiff.page' || activeCustomEditorId == 'markdownDiff.file') && markdownDiff.annotated"
+				},
+				{
+					"command": "markdownDiff.show",
+					"when": "(resourceLangId == markdown || resourceExtname =~ /^\\.mdx$/i || resourceLangId == html && config.markdownDiff.renderHtml) && (isInDiffEditor || resourceScheme == file)"
+				},
+				{
+					"command": "markdownDiff.previousChange",
+					"when": "activeWebviewPanelId == 'markdownDiff.page' || activeCustomEditorId == 'markdownDiff.file'"
+				},
+				{
+					"command": "markdownDiff.nextChange",
+					"when": "activeWebviewPanelId == 'markdownDiff.page' || activeCustomEditorId == 'markdownDiff.file'"
+				},
+				{
+					"command": "markdownDiff.toggleLayout",
+					"when": "activeWebviewPanelId == 'markdownDiff.page' || activeCustomEditorId == 'markdownDiff.file'"
+				},
+				{
+					"command": "markdownDiff.showInline",
+					"when": "false"
+				},
+				{
+					"command": "markdownDiff.showSideBySide",
+					"when": "false"
+				},
+				{
+					"command": "markdownDiff.openFile",
+					"when": "activeWebviewPanelId == 'markdownDiff.page' || activeCustomEditorId == 'markdownDiff.file'"
+				},
+				{
+					"command": "markdownDiff.textDiff",
+					"when": "activeWebviewPanelId == 'markdownDiff.page' || activeCustomEditorId == 'markdownDiff.file'"
+				},
+				{
+					"command": "markdownDiff.showHistory",
+					"when": "activeWebviewPanelId == 'markdownDiff.page' || activeCustomEditorId == 'markdownDiff.file'"
+				},
+				{
+					"command": "markdownDiff.copyGitHubFileLink",
+					"when": "false"
+				},
+				{
+					"command": "markdownDiff.copyGitHubPullRequestFileLink",
+					"when": "false"
+				},
+				{
+					"command": "markdownDiff.find",
+					"when": "activeWebviewPanelId == 'markdownDiff.page' || activeCustomEditorId == 'markdownDiff.file'"
+				},
+				{
+					"command": "markdownDiff.findNext",
+					"when": "activeWebviewPanelId == 'markdownDiff.page' || activeCustomEditorId == 'markdownDiff.file'"
+				},
+				{
+					"command": "markdownDiff.findPrevious",
+					"when": "activeWebviewPanelId == 'markdownDiff.page' || activeCustomEditorId == 'markdownDiff.file'"
+				},
+				{
+					"command": "markdownDiff.toggleMatchCase",
+					"when": "activeWebviewPanelId == 'markdownDiff.page' || activeCustomEditorId == 'markdownDiff.file'"
+				},
+				{
+					"command": "markdownDiff.toggleWholeWord",
+					"when": "activeWebviewPanelId == 'markdownDiff.page' || activeCustomEditorId == 'markdownDiff.file'"
+				},
+				{
+					"command": "markdownDiff.toggleRegex",
+					"when": "activeWebviewPanelId == 'markdownDiff.page' || activeCustomEditorId == 'markdownDiff.file'"
+				},
+				{
+					"command": "markdownDiff.hideWhitespace",
+					"when": "!markdownDiff.hideWhitespace"
+				},
+				{
+					"command": "markdownDiff.showWhitespace",
+					"when": "markdownDiff.hideWhitespace"
+				},
+				{
+					"command": "markdownDiff.text.showInline",
+					"when": "isInDiffEditor && config.diffEditor.renderSideBySide"
+				},
+				{
+					"command": "markdownDiff.text.showSideBySide",
+					"when": "isInDiffEditor && !config.diffEditor.renderSideBySide"
+				},
+				{
+					"command": "markdownDiff.text.hideWhitespace",
+					"when": "isInDiffEditor && !config.diffEditor.ignoreTrimWhitespace"
+				},
+				{
+					"command": "markdownDiff.text.showWhitespace",
+					"when": "isInDiffEditor && config.diffEditor.ignoreTrimWhitespace"
+				},
+				{
+					"command": "markdownDiff.exportPdf",
+					"when": "resourceExtname =~ /^\\.(md|mdx|markdown|html?)$/i"
+				},
+				{
+					"command": "markdownDiff.exportText",
+					"when": "resourceExtname =~ /^\\.(md|mdx|markdown|html?)$/i"
+				},
+				{
+					"command": "markdownDiff.exportChanges",
+					"when": "activeWebviewPanelId == 'markdownDiff.page' && markdownDiff.markdownPage && markdownDiff.hasChanges"
+				},
+				{
+					"command": "markdownDiff.copyFile",
+					"when": "false"
+				},
+				{
+					"command": "markdownDiff.hideComments",
+					"when": "(activeWebviewPanelId == 'markdownDiff.page' || activeCustomEditorId == 'markdownDiff.file') && !markdownDiff.commentsHidden"
+				},
+				{
+					"command": "markdownDiff.showComments",
+					"when": "(activeWebviewPanelId == 'markdownDiff.page' || activeCustomEditorId == 'markdownDiff.file') && markdownDiff.commentsHidden"
+				}
+			],
+			"view/title": [
+				{
+					"command": "markdownDiff.hideWhitespace",
+					"when": "view == pullRequests.files && !markdownDiff.hideWhitespace",
+					"group": "9_more@3"
+				},
+				{
+					"command": "markdownDiff.showWhitespace",
+					"when": "view == pullRequests.files && markdownDiff.hideWhitespace",
+					"group": "9_more@3"
+				}
+			],
+			"explorer/context": [
+				{
+					"command": "markdownDiff.exportPdf",
+					"when": "resourceScheme == file && resourceExtname =~ /^\\.(md|mdx|markdown|html?)$/i && !explorerResourceIsFolder",
+					"group": "7_export@0"
+				},
+				{
+					"command": "markdownDiff.exportText",
+					"when": "resourceScheme == file && resourceExtname =~ /^\\.(md|mdx|markdown|html?)$/i && !explorerResourceIsFolder",
+					"group": "7_export@1"
+				}
+			],
+			"editor/title/context": [
+				{
+					"command": "markdownDiff.exportPdf",
+					"when": "resourceScheme == file && resourceExtname =~ /^\\.(md|mdx|markdown|html?)$/i",
+					"group": "7_export@0"
+				},
+				{
+					"command": "markdownDiff.exportText",
+					"when": "resourceScheme == file && resourceExtname =~ /^\\.(md|mdx|markdown|html?)$/i",
+					"group": "7_export@1"
+				}
+			]
+		},
+		"configuration": {
+			"title": "Markdown Diff",
+			"properties": {
+				"markdownDiff.openRendered": {
+					"type": "boolean",
+					"default": true,
+					"description": "Open a Markdown diff as its rendered page instead of a text diff."
+				},
+				"markdownDiff.renderHtml": {
+					"type": "boolean",
+					"default": true,
+					"description": "Draw an HTML file's diff, and a pull request's HTML file, whole, as a browser draws it, with its review comments in a column beside it."
+				}
+			}
+		},
+		"keybindings": [
+			{
+				"key": "alt+down",
+				"command": "markdownDiff.nextChange",
+				"when": "(activeWebviewPanelId == 'markdownDiff.page' || activeCustomEditorId == 'markdownDiff.file') && markdownDiff.hasChanges && !markdownDiff.typing && !terminalFocus && !inputFocus && !focusedView"
+			},
+			{
+				"key": "alt+up",
+				"command": "markdownDiff.previousChange",
+				"when": "(activeWebviewPanelId == 'markdownDiff.page' || activeCustomEditorId == 'markdownDiff.file') && markdownDiff.hasChanges && !markdownDiff.typing && !terminalFocus && !inputFocus && !focusedView"
+			},
+			{
+				"key": "enter",
+				"command": "markdownDiff.onEnter",
+				"when": "editorTextFocus && !editorReadonly && editorLangId == markdown && !suggestWidgetVisible && !inlineSuggestionVisible && !editorHasMultipleSelections && !inSnippetMode && vim.mode != 'Normal' && vim.mode != 'Visual' && vim.mode != 'VisualBlock' && vim.mode != 'VisualLine' && vim.mode != 'SearchInProgressMode' && vim.mode != 'CommandlineInProgress' && vim.mode != 'Replace' && vim.mode != 'EasyMotionMode' && vim.mode != 'EasyMotionInputMode' && vim.mode != 'SurroundInputMode'"
+			},
+			{
+				"key": "tab",
+				"command": "markdownDiff.onTab",
+				"when": "commentEditorFocused && editorTextFocus && !editorReadonly && !suggestWidgetVisible && !inlineSuggestionVisible && !inSnippetMode && !editorTabMovesFocus"
+			},
+			{
+				"key": "shift+tab",
+				"command": "markdownDiff.onShiftTab",
+				"when": "commentEditorFocused && editorTextFocus && !editorReadonly && !suggestWidgetVisible && !inlineSuggestionVisible && !inSnippetMode && !editorTabMovesFocus"
+			},
+			{
+				"key": "alt+f5",
+				"command": "markdownDiff.nextChange",
+				"when": "(activeWebviewPanelId == 'markdownDiff.page' || activeCustomEditorId == 'markdownDiff.file') && markdownDiff.hasChanges && !focusedView && !terminalFocus"
+			},
+			{
+				"key": "shift+alt+f5",
+				"command": "markdownDiff.previousChange",
+				"when": "(activeWebviewPanelId == 'markdownDiff.page' || activeCustomEditorId == 'markdownDiff.file') && markdownDiff.hasChanges && !focusedView && !terminalFocus"
+			},
+			{
+				"key": "ctrl+f",
+				"mac": "cmd+f",
+				"command": "markdownDiff.find",
+				"when": "(activeWebviewPanelId == 'markdownDiff.page' || activeCustomEditorId == 'markdownDiff.file') && !focusedView && !terminalFocus"
+			},
+			{
+				"key": "ctrl+g",
+				"mac": "cmd+g",
+				"command": "markdownDiff.findNext",
+				"when": "(activeWebviewPanelId == 'markdownDiff.page' || activeCustomEditorId == 'markdownDiff.file') && !focusedView && !terminalFocus"
+			},
+			{
+				"key": "shift+ctrl+g",
+				"mac": "shift+cmd+g",
+				"command": "markdownDiff.findPrevious",
+				"when": "(activeWebviewPanelId == 'markdownDiff.page' || activeCustomEditorId == 'markdownDiff.file') && !focusedView && !terminalFocus"
+			},
+			{
+				"key": "alt+ctrl+c",
+				"mac": "alt+cmd+c",
+				"command": "markdownDiff.toggleMatchCase",
+				"when": "(activeWebviewPanelId == 'markdownDiff.page' || activeCustomEditorId == 'markdownDiff.file') && !focusedView && !terminalFocus"
+			},
+			{
+				"key": "alt+ctrl+w",
+				"mac": "alt+cmd+w",
+				"command": "markdownDiff.toggleWholeWord",
+				"when": "(activeWebviewPanelId == 'markdownDiff.page' || activeCustomEditorId == 'markdownDiff.file') && !focusedView && !terminalFocus"
+			},
+			{
+				"key": "alt+ctrl+r",
+				"mac": "alt+cmd+r",
+				"command": "markdownDiff.toggleRegex",
+				"when": "(activeWebviewPanelId == 'markdownDiff.page' || activeCustomEditorId == 'markdownDiff.file') && !focusedView && !terminalFocus"
+			},
+			{
+				"key": "ctrl+[",
+				"mac": "cmd+[",
+				"command": "markdownDiff.goBack",
+				"when": "markdownDiff.backToPage"
+			},
+			{
+				"key": "ctrl+]",
+				"mac": "cmd+]",
+				"command": "markdownDiff.goForward",
+				"when": "markdownDiff.forwardToText"
+			},
+			{
+				"key": "ctrl+-",
+				"command": "markdownDiff.goBack",
+				"when": "markdownDiff.backToPage"
+			},
+			{
+				"key": "ctrl+shift+-",
+				"command": "markdownDiff.goForward",
+				"when": "markdownDiff.forwardToText"
+			}
+		],
+		"grammars": [
+			{
+				"scopeName": "markdown.lettered-lists.injection",
+				"path": "./syntaxes/lettered-lists.tmLanguage.json",
+				"injectTo": [
+					"text.html.markdown"
+				]
+			}
+		]
+	},
+	"dependencies": {
+		"mermaid": "12.4.1"
+	}
+}

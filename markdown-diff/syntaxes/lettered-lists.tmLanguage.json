@@ -1,0 +1,10 @@
+{
+	"scopeName": "markdown.lettered-lists.injection",
+	"injectionSelector": "L:text.html.markdown -markup.fenced_code -markup.raw -markup.inline.raw -markup.heading -markup.quote",
+	"patterns": [
+		{
+			"match": "(?<=^|^ |^  |^   |^\\t)[A-Za-z][.)](?=[ \\t])",
+			"name": "markup.list.numbered.markdown punctuation.definition.list.begin.markdown"
+		}
+	]
+}

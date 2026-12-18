@@ -1,0 +1,252 @@
+{
+	"name": "open-project",
+	"displayName": "Open Project",
+	"description": "Open a project, a worktree of the current project, or a GitHub pull request from the browser in this window.",
+	"publisher": "justinkek",
+	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/justinkek/vscode-extensions"
+	},
+	"version": "0.0.1",
+	"engines": {
+		"vscode": "^1.80.0"
+	},
+	"main": "./extension.js",
+	"activationEvents": [
+		"*",
+		"onUri"
+	],
+	"contributes": {
+		"commands": [
+			{
+				"command": "openProject.pick",
+				"title": "Open Project",
+				"category": "Open Project"
+			},
+			{
+				"command": "openProject.pickWorktree",
+				"title": "Open Worktree",
+				"category": "Open Project"
+			},
+			{
+				"command": "openProject.cleanMergedWorktrees",
+				"title": "Clean Up Merged Worktrees",
+				"category": "Open Project"
+			},
+			{
+				"command": "openProject.cleanUpWorktrees",
+				"title": "Clean Up Worktrees…",
+				"category": "Open Project"
+			},
+			{
+				"command": "openProject.pruneStorage",
+				"title": "Prune VS Code Storage",
+				"category": "Storage Cleanup"
+			},
+			{
+				"command": "openProject.diskSpace",
+				"title": "Disk Space",
+				"category": "Storage Cleanup"
+			},
+			{
+				"command": "openProject.clearCaches",
+				"title": "Clear Caches",
+				"category": "Storage Cleanup"
+			},
+			{
+				"command": "openProject.openPullRequest",
+				"title": "Open Pull Request in Worktree",
+				"category": "Open Project"
+			},
+			{
+				"command": "openProject.copyPullRequestLink",
+				"title": "Copy Link",
+				"category": "Open Project"
+			},
+			{
+				"command": "openProject.revealPullRequestFileInOS",
+				"title": "Reveal in Finder",
+				"category": "Open Project"
+			},
+			{
+				"command": "openProject.revealPullRequestFileInExplorer",
+				"title": "Reveal in Explorer View",
+				"category": "Open Project"
+			},
+			{
+				"command": "openProject.copyPullRequestFile",
+				"title": "Copy File",
+				"category": "Open Project"
+			},
+			{
+				"command": "openProject.copyPullRequestFilePath",
+				"title": "Copy Path",
+				"category": "Open Project"
+			},
+			{
+				"command": "openProject.copyPullRequestFileRelativePath",
+				"title": "Copy Relative Path",
+				"category": "Open Project"
+			},
+			{
+				"command": "openProject.copyFileName",
+				"title": "Copy File Name",
+				"category": "Open Project"
+			}
+		],
+		"configuration": {
+			"title": "Open Project",
+			"properties": {
+				"openProject.searchFolders": {
+					"type": "array",
+					"items": {
+						"type": "string"
+					},
+					"default": [
+						"~"
+					],
+					"description": "Folders searched for repositories when the typed text matches no listed project."
+				},
+				"openProject.repositoriesFolder": {
+					"type": "string",
+					"default": "~/Desktop/Repositories",
+					"description": "The folder holding your repositories. The disk space item sizes the agent worktree folder of each repository in it. Leave it empty to size none."
+				},
+				"openProject.agentWorktreesFolder": {
+					"type": "string",
+					"default": ".claude/worktrees",
+					"description": "Where an agent keeps its worktrees inside each repository, relative to the repository's folder."
+				},
+				"openProject.worktreeWorkspacesFolder": {
+					"type": "string",
+					"default": "~/.local/share/vscode-worktrees",
+					"description": "Where the workspace files that open a linked worktree under its project's name are written."
+				},
+				"openProject.clearableCachesFile": {
+					"type": "string",
+					"default": "~/.scripts/clearable-caches.json",
+					"description": "A JSON list of the caches Clear Caches offers. When the file is missing, the list that comes with the extension is used."
+				},
+				"openProject.diskUsageScript": {
+					"type": "string",
+					"default": "~/.scripts/disk-usage",
+					"description": "A script whose output the Disk Space picker lists: a title line, then headings and indented size and folder rows. Leave it empty to list none."
+				},
+				"openProject.storagePruneScript": {
+					"type": "string",
+					"default": "~/.scripts/vscode-storage-prune",
+					"description": "A script that deletes VS Code's workspaceStorage entries for folders that are gone, run with --apply. Leave it empty to turn Prune VS Code Storage off."
+				},
+				"openProject.worktreesCleanInstallHint": {
+					"type": "string",
+					"default": "brew install justinkek/tap/git-worktrees-clean",
+					"description": "The command shown when git-worktrees-clean, which Clean Up Merged Worktrees runs, isn't installed."
+				}
+			}
+		},
+		"menus": {
+			"view/item/context": [
+				{
+					"command": "openProject.revealPullRequestFileInOS",
+					"when": "view == pullRequests.files && viewItem =~ /^pullRequestFile:(?!DELETED)/",
+					"group": "1_reveal@0"
+				},
+				{
+					"command": "openProject.revealPullRequestFileInExplorer",
+					"when": "view == pullRequests.files && viewItem =~ /^pullRequestFile:(?!DELETED)/",
+					"group": "1_reveal@1"
+				},
+				{
+					"command": "openProject.copyPullRequestFile",
+					"when": "view == pullRequests.files && viewItem =~ /^pullRequestFile:(?!DELETED)/ && isMac",
+					"group": "2_copy@0"
+				},
+				{
+					"command": "openProject.copyPullRequestFilePath",
+					"when": "view == pullRequests.files && viewItem =~ /^pullRequestFile:/",
+					"group": "2_copy@1"
+				},
+				{
+					"command": "openProject.copyPullRequestFileRelativePath",
+					"when": "view == pullRequests.files && viewItem =~ /^pullRequestFile:/",
+					"group": "2_copy@2"
+				},
+				{
+					"command": "openProject.revealPullRequestFileInOS",
+					"when": "view == pullRequests.files && viewItem =~ /^pullRequestFolder:(HERE|DISK)$/",
+					"group": "1_reveal@0"
+				},
+				{
+					"command": "openProject.revealPullRequestFileInExplorer",
+					"when": "view == pullRequests.files && viewItem =~ /^pullRequestFolder:(HERE|DISK)$/",
+					"group": "1_reveal@1"
+				},
+				{
+					"command": "openProject.copyPullRequestFilePath",
+					"when": "view == pullRequests.files && viewItem =~ /^pullRequestFolder:/",
+					"group": "2_copy@1"
+				},
+				{
+					"command": "openProject.copyPullRequestFileRelativePath",
+					"when": "view == pullRequests.files && viewItem =~ /^pullRequestFolder:/",
+					"group": "2_copy@2"
+				},
+				{
+					"command": "openProject.copyFileName",
+					"when": "view == pullRequests.files && viewItem =~ /^pullRequestFile:/",
+					"group": "2_copy@3"
+				}
+			],
+			"editor/title/context": [
+				{
+					"command": "openProject.copyFileName",
+					"group": "1_cutcopypaste@21"
+				}
+			],
+			"explorer/context": [
+				{
+					"command": "openProject.copyFileName",
+					"group": "6_copypath@21"
+				}
+			],
+			"commandPalette": [
+				{
+					"command": "openProject.openPullRequest",
+					"when": "false"
+				},
+				{
+					"command": "openProject.copyPullRequestLink",
+					"when": "false"
+				},
+				{
+					"command": "openProject.revealPullRequestFileInOS",
+					"when": "false"
+				},
+				{
+					"command": "openProject.revealPullRequestFileInExplorer",
+					"when": "false"
+				},
+				{
+					"command": "openProject.copyPullRequestFile",
+					"when": "false"
+				},
+				{
+					"command": "openProject.copyPullRequestFilePath",
+					"when": "false"
+				},
+				{
+					"command": "openProject.copyPullRequestFileRelativePath",
+					"when": "false"
+				}
+			]
+		},
+		"keybindings": [
+			{
+				"key": "ctrl+shift+o",
+				"mac": "cmd+shift+o",
+				"command": "openProject.pickWorktree"
+			}
+		]
+	}
+}

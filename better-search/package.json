@@ -1,0 +1,137 @@
+{
+	"name": "better-search",
+	"displayName": "Better Search",
+	"description": "Find All References and Find in Files with the results listed above a preview, like IntelliJ.",
+	"publisher": "justinkek",
+	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/justinkek/vscode-extensions"
+	},
+	"version": "0.0.1",
+	"engines": {
+		"vscode": "^1.80.0"
+	},
+	"main": "./extension.js",
+	"activationEvents": [
+		"onStartupFinished"
+	],
+	"contributes": {
+		"commands": [
+			{
+				"command": "betterSearch.search",
+				"title": "Find in Files",
+				"category": "Better Search"
+			},
+			{
+				"command": "betterSearch.replace",
+				"title": "Replace in Files",
+				"category": "Better Search"
+			},
+			{
+				"command": "betterSearch.definitionOrReferences",
+				"title": "Go to Definition or References",
+				"category": "Better Search"
+			},
+			{
+				"command": "betterSearch.split",
+				"title": "Show References Above a Preview",
+				"category": "Better Search"
+			},
+			{
+				"command": "betterSearch.find",
+				"title": "Find All References",
+				"category": "Better Search"
+			}
+		],
+		"configuration": {
+			"title": "Better Search",
+			"properties": {
+				"betterSearch.testFiles": {
+					"type": "array",
+					"items": {
+						"type": "string"
+					},
+					"default": [
+						"**/test/**",
+						"**/tests/**",
+						"**/__tests__/**",
+						"*Test.*",
+						"*Tests.*",
+						"*Spec.*",
+						"*.test.*",
+						"*.spec.*",
+						"test_*.py",
+						"*_test.py",
+						"*_test.go"
+					],
+					"markdownDescription": "Files whose references are tinted green, like IntelliJ's test files. `**` spans folders, `*` stays within one name; a pattern without `/` matches the file name only."
+				},
+				"betterSearch.showImports": {
+					"type": "boolean",
+					"default": false,
+					"markdownDescription": "List references on import lines. Off by default, like IntelliJ with import statements hidden."
+				},
+				"betterSearch.importPattern": {
+					"type": "string",
+					"default": "^\\s*(import\\b|from\\s+\\S+\\s+import\\b|using\\s|#\\s*include\\b|use\\s|require\\s*\\()",
+					"markdownDescription": "Regular expression for an import line, tested against the reference's whole line. The default covers Java, Groovy, Kotlin, Scala, TypeScript, JavaScript, Python, C#, C and C++, Rust and PHP."
+				},
+				"betterSearch.parallelReads": {
+					"type": "number",
+					"default": 0,
+					"minimum": 0,
+					"markdownDescription": "How many referenced files are read at once to show their lines. `0` reads them all at once."
+				},
+				"betterSearch.codeColour": {
+					"type": "string",
+					"enum": [
+						"grammar",
+						"off"
+					],
+					"default": "grammar",
+					"markdownEnumDescriptions": [
+						"Colour each row's code like the editor's grammar colouring, with your colour theme. Files are not opened.",
+						"Plain code."
+					],
+					"markdownDescription": "How each reference's code is coloured in the list."
+				},
+				"betterSearch.includeDeclaration": {
+					"type": "boolean",
+					"default": false,
+					"markdownDescription": "List the reference you started from (usually the declaration) among the references. Off by default, like IntelliJ's usages."
+				}
+			}
+		},
+		"keybindings": [
+			{
+				"key": "ctrl+shift+f",
+				"mac": "cmd+shift+f",
+				"command": "betterSearch.search"
+			},
+			{
+				"key": "ctrl+shift+r",
+				"mac": "cmd+shift+r",
+				"command": "betterSearch.replace"
+			},
+			{
+				"key": "ctrl+shift+f",
+				"mac": "cmd+shift+f",
+				"command": "betterSearch.search",
+				"when": "activeEditor == 'workbench.editors.textDiffEditor' && !editorTextFocus && !focusedView && !terminalFocus && !panelMaximized",
+				"args": {
+					"copySelection": true
+				}
+			},
+			{
+				"key": "ctrl+shift+r",
+				"mac": "cmd+shift+r",
+				"command": "betterSearch.replace",
+				"when": "activeEditor == 'workbench.editors.textDiffEditor' && !editorTextFocus && !focusedView && !terminalFocus && !panelMaximized",
+				"args": {
+					"copySelection": true
+				}
+			}
+		]
+	}
+}

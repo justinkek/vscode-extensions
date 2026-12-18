@@ -1,0 +1,42 @@
+{
+	"name": "terminal-image-paste",
+	"displayName": "Terminal Image Paste",
+	"description": "Cmd+V in the terminal types the paths of copies of files copied in Finder, kept in a folder a sandboxed agent may read (terminalImagePaste.pasteFolder), and sends Ctrl+V when the clipboard holds an image and no text, so tools that read images on Ctrl+V (pi, Claude Code) get it.",
+	"publisher": "justinkek",
+	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/justinkek/vscode-extensions"
+	},
+	"version": "0.0.1",
+	"engines": {
+		"vscode": "^1.80.0"
+	},
+	"main": "./extension.js",
+	"contributes": {
+		"commands": [
+			{
+				"command": "terminalImagePaste.paste",
+				"title": "Paste",
+				"category": "Terminal Image Paste"
+			}
+		],
+		"configuration": {
+			"title": "Terminal Image Paste",
+			"properties": {
+				"terminalImagePaste.pasteFolder": {
+					"type": "string",
+					"default": "~/.local/state/terminal-paste",
+					"description": "Where copies of files copied in Finder are kept for a week, so a sandboxed agent in the terminal may read them. Point it at a folder the agent may read."
+				}
+			}
+		},
+		"keybindings": [
+			{
+				"key": "cmd+v",
+				"command": "terminalImagePaste.paste",
+				"when": "terminalFocus && isMac"
+			}
+		]
+	}
+}

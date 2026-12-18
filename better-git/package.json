@@ -1,0 +1,407 @@
+{
+	"name": "better-git",
+	"displayName": "Better Git",
+	"description": "A Commits view of its own in the activity bar, drawn as GitHub draws commits, with a lane graph, search and author and date filters: click one to see its changes, drag to reorder them, and right-click to squash, edit a message, reset, revert, cherry-pick or branch from them, with Undo. Right-click a line number to annotate the file with each line's date and author, as IntelliJ does, or a file to show its history, whose diffs open at the line you were on.",
+	"publisher": "justinkek",
+	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/justinkek/vscode-extensions"
+	},
+	"version": "0.0.1",
+	"engines": {
+		"vscode": "^1.80.0"
+	},
+	"main": "./extension.js",
+	"activationEvents": [
+		"onView:betterGit.view",
+		"onStartupFinished"
+	],
+	"contributes": {
+		"resourceLabelFormatters": [
+			{
+				"scheme": "webview-panel",
+				"formatting": {
+					"label": "",
+					"separator": "/"
+				}
+			}
+		],
+		"colors": [
+			{
+				"id": "betterGit.blameForeground",
+				"description": "The text of the blame column Annotate shows before each line.",
+				"defaults": { "dark": "#cccccc", "light": "#333333", "highContrast": "#ffffff" }
+			},
+			{
+				"id": "betterGit.blameBackground",
+				"description": "The background of the blame column.",
+				"defaults": { "dark": "#80808014", "light": "#80808014", "highContrast": "#00000000" }
+			},
+			{
+				"id": "betterGit.blameHighlight",
+				"description": "The background of the lines from the same commit as the cursor's line, while the file is annotated.",
+				"defaults": { "dark": "#00BCF20A", "light": "#00BCF20A", "highContrast": "#00BCF233" }
+			},
+			{
+				"id": "betterGit.blameHighlightRuler",
+				"description": "The scroll bar's marks for the lines from the same commit as the cursor's line.",
+				"defaults": { "dark": "#00BCF299", "light": "#00BCF299", "highContrast": "#00BCF299" }
+			}
+		],
+		"viewsContainers": {
+			"activitybar": [
+				{
+					"id": "betterGit",
+					"title": "Commits",
+					"icon": "media/commits.svg"
+				}
+			]
+		},
+		"views": {
+			"betterGit": [
+				{
+					"type": "webview",
+					"id": "betterGit.view",
+					"name": "Commits"
+				}
+			]
+		},
+		"keybindings": [
+			{
+				"command": "betterGit.search",
+				"key": "ctrl+f",
+				"mac": "cmd+f",
+				"when": "focusedView == 'betterGit.view' || activeWebviewPanelId == 'betterGit.overlay' && !focusedView && !terminalFocus"
+			},
+			{
+				"key": "ctrl+6",
+				"mac": "cmd+6",
+				"command": "betterGit.openOverlay"
+			}
+		],
+		"commands": [
+			{
+				"command": "betterGit.refresh",
+				"title": "Refresh",
+				"category": "Better Git",
+				"icon": "$(refresh)"
+			},
+			{
+				"command": "betterGit.pickRepository",
+				"title": "Switch Repository…",
+				"category": "Better Git",
+				"icon": "$(repo)"
+			},
+			{
+				"command": "betterGit.openOverlay",
+				"title": "Open Commits Full Screen",
+				"category": "Better Git",
+				"icon": "$(screen-full)"
+			},
+			{
+				"command": "betterGit.search",
+				"title": "Search Commits",
+				"category": "Better Git",
+				"icon": "$(search)"
+			},
+			{
+				"command": "betterGit.reword",
+				"title": "Edit Commit Message…",
+				"category": "Better Git"
+			},
+			{
+				"command": "betterGit.squash",
+				"title": "Squash Commits…",
+				"category": "Better Git"
+			},
+			{
+				"command": "betterGit.reset",
+				"title": "Reset to Commit",
+				"category": "Better Git"
+			},
+			{
+				"command": "betterGit.revert",
+				"title": "Revert Changes in Commit",
+				"category": "Better Git"
+			},
+			{
+				"command": "betterGit.createBranch",
+				"title": "Create Branch from Commit…",
+				"category": "Better Git"
+			},
+			{
+				"command": "betterGit.cherryPick",
+				"title": "Cherry-pick onto Branch…",
+				"category": "Better Git"
+			},
+			{
+				"command": "betterGit.copySha",
+				"title": "Copy Commit SHA",
+				"category": "Better Git"
+			},
+			{
+				"command": "betterGit.copySubject",
+				"title": "Copy Subject",
+				"category": "Better Git"
+			},
+			{
+				"command": "betterGit.viewOnGitHub",
+				"title": "Open Commit on GitHub",
+				"category": "Better Git"
+			},
+			{
+				"command": "betterGit.openPullRequestOnGitHub",
+				"title": "Open Pull Request on GitHub",
+				"category": "Better Git"
+			},
+			{
+				"command": "betterGit.openPullRequestInWorktree",
+				"title": "Open Pull Request in Worktree",
+				"category": "Better Git"
+			},
+			{
+				"command": "betterGit.openPullRequestInWorktreeAtLastCommit",
+				"title": "Open Pull Request in Worktree at Its Last Commit",
+				"category": "Better Git"
+			},
+			{
+				"command": "betterGit.annotate",
+				"title": "Annotate with Git Blame",
+				"category": "Better Git"
+			},
+			{
+				"command": "betterGit.closeAnnotations",
+				"title": "Close Annotations",
+				"category": "Better Git"
+			},
+			{
+				"command": "betterGit.showHistory",
+				"title": "Show File Git History",
+				"category": "Better Git"
+			},
+			{
+				"command": "betterGit.openBlameChanges",
+				"title": "Open Changes",
+				"category": "Better Git"
+			},
+			{
+				"command": "betterGit.copyBlameSha",
+				"title": "Copy Commit SHA",
+				"category": "Better Git"
+			},
+			{
+				"command": "betterGit.openBlameCommitOnGitHub",
+				"title": "Open Commit on GitHub",
+				"category": "Better Git"
+			}
+		],
+		"menus": {
+			"view/title": [
+				{
+					"command": "betterGit.pickRepository",
+					"when": "view == betterGit.view && workspaceFolderCount > 1",
+					"group": "navigation@0"
+				},
+				{
+					"command": "betterGit.openOverlay",
+					"when": "view == betterGit.view",
+					"group": "navigation@1"
+				},
+				{
+					"command": "betterGit.refresh",
+					"when": "view == betterGit.view",
+					"group": "navigation@2"
+				}
+			],
+			"webview/context": [
+				{
+					"command": "betterGit.reword",
+					"when": "webviewId =~ /^betterGit\\.(view|overlay)$/ && webviewSection == 'commit' && !betterGitMulti && betterGitOwn",
+					"group": "1_edit@1"
+				},
+				{
+					"command": "betterGit.squash",
+					"when": "webviewId =~ /^betterGit\\.(view|overlay)$/ && webviewSection == 'commit' && betterGitMulti && betterGitOwn",
+					"group": "1_edit@2"
+				},
+				{
+					"command": "betterGit.reset",
+					"when": "webviewId =~ /^betterGit\\.(view|overlay)$/ && webviewSection == 'commit' && !betterGitMulti && betterGitOwn",
+					"group": "2_history@1"
+				},
+				{
+					"command": "betterGit.revert",
+					"when": "webviewId =~ /^betterGit\\.(view|overlay)$/ && webviewSection == 'commit'",
+					"group": "2_history@2"
+				},
+				{
+					"command": "betterGit.createBranch",
+					"when": "webviewId =~ /^betterGit\\.(view|overlay)$/ && webviewSection == 'commit' && !betterGitMulti",
+					"group": "3_branch@1"
+				},
+				{
+					"command": "betterGit.cherryPick",
+					"when": "webviewId =~ /^betterGit\\.(view|overlay)$/ && webviewSection == 'commit'",
+					"group": "3_branch@2"
+				},
+				{
+					"command": "betterGit.copySha",
+					"when": "webviewId =~ /^betterGit\\.(view|overlay)$/ && webviewSection == 'commit'",
+					"group": "4_copy@1"
+				},
+				{
+					"command": "betterGit.copySubject",
+					"when": "webviewId =~ /^betterGit\\.(view|overlay)$/ && webviewSection == 'commit'",
+					"group": "4_copy@2"
+				},
+				{
+					"command": "betterGit.viewOnGitHub",
+					"when": "webviewId =~ /^betterGit\\.(view|overlay)$/ && webviewSection == 'commit' && !betterGitMulti",
+					"group": "4_copy@3"
+				},
+				{
+					"command": "betterGit.openPullRequestOnGitHub",
+					"when": "webviewId =~ /^betterGit\\.(view|overlay)$/ && webviewSection == 'commit' && !betterGitMulti && betterGitPull",
+					"group": "4_copy@4"
+				},
+				{
+					"command": "betterGit.openPullRequestInWorktree",
+					"when": "webviewId =~ /^betterGit\\.(view|overlay)$/ && webviewSection == 'commit' && !betterGitMulti && betterGitPull && !betterGitPullEnded",
+					"group": "4_copy@5"
+				},
+				{
+					"command": "betterGit.openPullRequestInWorktreeAtLastCommit",
+					"when": "webviewId =~ /^betterGit\\.(view|overlay)$/ && webviewSection == 'commit' && !betterGitMulti && betterGitPull && betterGitPullEnded",
+					"group": "4_copy@5"
+				}
+			],
+			"editor/lineNumber/context": [
+				{
+					"command": "betterGit.annotate",
+					"when": "resourceScheme == file && resource not in betterGit.annotated",
+					"group": "zz_history@0"
+				},
+				{
+					"command": "betterGit.closeAnnotations",
+					"when": "resource in betterGit.annotated",
+					"group": "zz_history@0"
+				},
+				{
+					"command": "betterGit.showHistory",
+					"when": "resourceScheme =~ /^(file|git|pullRequests-git)$/",
+					"group": "zz_history@1"
+				}
+			],
+			"editor/context": [
+				{
+					"command": "betterGit.annotate",
+					"when": "resourceScheme == file && resource not in betterGit.annotated",
+					"group": "zz_history@0"
+				},
+				{
+					"command": "betterGit.closeAnnotations",
+					"when": "resource in betterGit.annotated",
+					"group": "zz_history@0"
+				},
+				{
+					"command": "betterGit.showHistory",
+					"when": "resourceScheme =~ /^(file|git|pullRequests-git)$/",
+					"group": "zz_history@1"
+				}
+			],
+			"editor/title/context": [
+				{
+					"command": "betterGit.showHistory",
+					"when": "resourceScheme =~ /^(file|git|pullRequests-git)$/",
+					"group": "zz_history@1"
+				}
+			],
+			"explorer/context": [
+				{
+					"command": "betterGit.showHistory",
+					"when": "!explorerResourceIsFolder",
+					"group": "zz_history@1"
+				}
+			],
+			"commandPalette": [
+				{
+					"command": "betterGit.pickRepository",
+					"when": "workspaceFolderCount > 1"
+				},
+				{
+					"command": "betterGit.openBlameChanges",
+					"when": "false"
+				},
+				{
+					"command": "betterGit.copyBlameSha",
+					"when": "false"
+				},
+				{
+					"command": "betterGit.openBlameCommitOnGitHub",
+					"when": "false"
+				},
+				{
+					"command": "betterGit.showHistory",
+					"when": "resourceScheme =~ /^(file|git|pullRequests-git)$/"
+				},
+				{
+					"command": "betterGit.annotate",
+					"when": "false"
+				},
+				{
+					"command": "betterGit.closeAnnotations",
+					"when": "false"
+				},
+				{
+					"command": "betterGit.reword",
+					"when": "false"
+				},
+				{
+					"command": "betterGit.squash",
+					"when": "false"
+				},
+				{
+					"command": "betterGit.reset",
+					"when": "false"
+				},
+				{
+					"command": "betterGit.revert",
+					"when": "false"
+				},
+				{
+					"command": "betterGit.createBranch",
+					"when": "false"
+				},
+				{
+					"command": "betterGit.cherryPick",
+					"when": "false"
+				},
+				{
+					"command": "betterGit.copySha",
+					"when": "false"
+				},
+				{
+					"command": "betterGit.copySubject",
+					"when": "false"
+				},
+				{
+					"command": "betterGit.viewOnGitHub",
+					"when": "false"
+				},
+				{
+					"command": "betterGit.openPullRequestOnGitHub",
+					"when": "false"
+				},
+				{
+					"command": "betterGit.openPullRequestInWorktree",
+					"when": "false"
+				},
+				{
+					"command": "betterGit.openPullRequestInWorktreeAtLastCommit",
+					"when": "false"
+				}
+			]
+		}
+	}
+}

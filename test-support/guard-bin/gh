@@ -1,0 +1,12 @@
+#!/bin/bash
+IFS=: read -ra stub_folders <<< "${HIDDEN_VSCODE_STUB_DIRS:-}"
+for folder in "${stub_folders[@]}"; do
+  if [ -n "$folder" ] && [ -x "$folder/gh" ]; then
+    exec "$folder/gh" "$@"
+  fi
+done
+echo "gh call not stubbed: gh $*" >&2
+if [ -n "${HIDDEN_VSCODE_REFUSED:-}" ]; then
+  printf '%s\n' "gh $*" >> "$HIDDEN_VSCODE_REFUSED"
+fi
+exit 1

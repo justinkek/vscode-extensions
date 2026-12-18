@@ -1,0 +1,94 @@
+{
+	"name": "layout-modes",
+	"displayName": "Layout Modes",
+	"description": "Editor, source control and side bar view modes, kept the same in every folder and worktree.",
+	"publisher": "justinkek",
+	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/justinkek/vscode-extensions"
+	},
+	"version": "0.0.1",
+	"engines": {
+		"vscode": "^1.80.0"
+	},
+	"main": "./extension.js",
+	"activationEvents": [
+		"*"
+	],
+	"contributes": {
+		"commands": [
+			{
+				"command": "layoutModes.editor",
+				"title": "Editor",
+				"category": "Layout Modes"
+			},
+			{
+				"command": "layoutModes.scm",
+				"title": "Source Control",
+				"category": "Layout Modes"
+			},
+			{
+				"command": "layoutModes.view",
+				"title": "Side Bar View",
+				"category": "Layout Modes"
+			}
+		],
+		"menus": {
+			"commandPalette": [
+				{
+					"command": "layoutModes.editor",
+					"when": "false"
+				},
+				{
+					"command": "layoutModes.scm",
+					"when": "false"
+				},
+				{
+					"command": "layoutModes.view",
+					"when": "false"
+				}
+			]
+		},
+		"keybindings": [
+			{
+				"key": "ctrl+0",
+				"mac": "cmd+0",
+				"command": "layoutModes.editor",
+				"when": "!editorFocus && focusedView != workbench.explorer.fileView && !panelMaximized",
+				"args": {
+					"panelMaximized": false
+				}
+			},
+			{
+				"key": "ctrl+0",
+				"mac": "cmd+0",
+				"command": "layoutModes.editor",
+				"when": "panelMaximized",
+				"args": {
+					"panelMaximized": true
+				}
+			},
+			{
+				"key": "ctrl+shift+x",
+				"mac": "cmd+shift+x",
+				"command": "layoutModes.view",
+				"when": "!panelMaximized",
+				"args": {
+					"view": "workbench.view.extensions",
+					"panelMaximized": false
+				}
+			},
+			{
+				"key": "ctrl+shift+x",
+				"mac": "cmd+shift+x",
+				"command": "layoutModes.view",
+				"when": "panelMaximized",
+				"args": {
+					"view": "workbench.view.extensions",
+					"panelMaximized": true
+				}
+			}
+		]
+	}
+}

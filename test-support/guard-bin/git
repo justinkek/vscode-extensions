@@ -1,0 +1,70 @@
+#!/bin/bash
+IFS=: read -ra stub_folders <<< "${HIDDEN_VSCODE_STUB_DIRS:-}"
+for folder in "${stub_folders[@]}"; do
+  if [ -n "$folder" ] && [ -x "$folder/git" ]; then
+    exec "$folder/git" "$@"
+  fi
+done
+real_git="${HIDDEN_VSCODE_REAL_GIT:-/usr/bin/git}"
+
+arguments=("$@")
+index=0
+global_options=()
+while [ "$index" -lt "${#arguments[@]}" ]; do
+  argument="${arguments[$index]}"
+  case "$argument" in
+    -C | -c | --git-dir | --work-tree | --namespace)
+      global_options+=("$argument" "${arguments[$((index + 1))]}")
+      index=$((index + 2))
+      ;;
+    -*)
+      global_options+=("$argument")
+      index=$((index + 1))
+      ;;
+    *) break ;;
+  esac
+done
+subcommand="${arguments[$index]:-}"
+
+on_the_network() {
+  [[ "$1" =~ ^(https?|ssh|git):// || "$1" =~ ^[^/]+@[^/:]+: ]]
+}
+
+refuse() {
+  echo "git $subcommand to a real remote refused: $1" >&2
+  if [ -n "${HIDDEN_VSCODE_REFUSED:-}" ]; then
+    printf '%s\n' "git $subcommand $1" >> "$HIDDEN_VSCODE_REFUSED"
+  fi
+  exit 1
+}
+
+case "$subcommand" in
+  push | fetch | pull | ls-remote | clone)
+    target=""
+    every_remote=""
+    for argument in "${arguments[@]:$((index + 1))}"; do
+      case "$argument" in
+        --all) every_remote=1 ;;
+        -*) ;;
+        *)
+          target="$argument"
+          break
+          ;;
+      esac
+    done
+    if [ "$subcommand" = clone ]; then
+      addresses="$target"
+    elif [ -n "$every_remote" ]; then
+      addresses=$(for remote in $("$real_git" "${global_options[@]}" remote 2>/dev/null); do "$real_git" "${global_options[@]}" remote get-url "$remote" 2>/dev/null; done)
+    else
+      remote="${target:-origin}"
+      addresses=$("$real_git" "${global_options[@]}" remote get-url "$remote" 2>/dev/null || echo "$remote")
+    fi
+    for address in $addresses; do
+      if on_the_network "$address"; then
+        refuse "$address"
+      fi
+    done
+    ;;
+esac
+exec "$real_git" "$@"

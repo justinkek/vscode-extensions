@@ -1,0 +1,51 @@
+{
+	"name": "html-preview",
+	"displayName": "HTML Preview",
+	"description": "An HTML file opens as Microsoft's Live Preview instead of its code, and the preview's Show source button opens the code.",
+	"publisher": "justinkek",
+	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/justinkek/vscode-extensions"
+	},
+	"version": "0.0.1",
+	"engines": {
+		"vscode": "^1.80.0"
+	},
+	"main": "./extension.js",
+	"extensionDependencies": [
+		"ms-vscode.live-server"
+	],
+	"activationEvents": [
+		"onStartupFinished"
+	],
+	"contributes": {
+		"configuration": {
+			"title": "HTML Opens as Preview",
+			"properties": {
+				"htmlPreview.openAsPreview": {
+					"type": "boolean",
+					"default": true,
+					"description": "Open an HTML file as Live Preview's preview instead of its code."
+				}
+			}
+		},
+		"commands": [
+			{
+				"command": "htmlPreview.showSource",
+				"title": "Show Source",
+				"category": "HTML Preview",
+				"icon": "$(code)"
+			}
+		],
+		"menus": {
+			"editor/title": [
+				{
+					"command": "htmlPreview.showSource",
+					"when": "activeWebviewPanelId == 'browserPreview'",
+					"group": "navigation"
+				}
+			]
+		}
+	}
+}

@@ -1,0 +1,1526 @@
+{
+	"name": "pull-requests",
+	"displayName": "Pull Requests",
+	"description": "The repository's open pull requests in the side bar, and this branch's pull request with its files and commits, shown at once from the last answer and asked of GitHub again in the background.",
+	"publisher": "justinkek",
+	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/justinkek/vscode-extensions"
+	},
+	"version": "0.0.1",
+	"engines": {
+		"vscode": "^1.80.0"
+	},
+	"main": "./extension.js",
+	"activationEvents": [
+		"onStartupFinished",
+		"onCommand:pullRequests.branchHasPullRequest"
+	],
+	"contributes": {
+		"viewsContainers": {
+			"activitybar": [
+				{
+					"id": "pullRequests",
+					"title": "Pull Requests",
+					"icon": "media/pull-requests.svg"
+				},
+				{
+					"id": "thisPullRequest",
+					"title": "This Pull Request",
+					"icon": "media/this-pull-request.svg"
+				}
+			]
+		},
+		"views": {
+			"pullRequests": [
+				{
+					"type": "webview",
+					"id": "pullRequests.list",
+					"name": "Open"
+				}
+			],
+			"thisPullRequest": [
+				{
+					"type": "webview",
+					"id": "pullRequests.block",
+					"name": "This Pull Request",
+					"initialSize": 1
+				},
+				{
+					"id": "pullRequests.changesFrom",
+					"name": "Show Changes From",
+					"initialSize": 8,
+					"when": "!pullRequests.noCurrent && !pullRequests.viewingMerged"
+				},
+				{
+					"id": "pullRequests.files",
+					"name": "Files",
+					"initialSize": 30,
+					"when": "!pullRequests.noCurrent"
+				}
+			]
+		},
+		"viewsWelcome": [
+			{
+				"view": "pullRequests.files",
+				"contents": "GitHub CLI isn't signed in.\n[Sign in](command:pullRequests.signIn)\n[Retry](command:pullRequests.refreshThisPullRequest)",
+				"when": "pullRequests.signedOut"
+			}
+		],
+		"commands": [
+			{
+				"command": "pullRequests.finishReview",
+				"title": "Finish Review…",
+				"category": "Pull Requests",
+				"icon": "$(check)"
+			},
+			{
+				"command": "pullRequests.discardReview",
+				"title": "Discard Review…",
+				"category": "Pull Requests",
+				"icon": "$(discard)"
+			},
+			{
+				"command": "pullRequests.markViewedAndNext",
+				"title": "Mark File Viewed and Open Next",
+				"category": "Pull Requests"
+			},
+			{
+				"command": "pullRequests.nextFile",
+				"title": "Open Next File",
+				"category": "Pull Requests"
+			},
+			{
+				"command": "pullRequests.previousFile",
+				"title": "Open Previous File",
+				"category": "Pull Requests"
+			},
+			{
+				"command": "pullRequests.goBackFile",
+				"title": "Go Back in This Pull Request",
+				"category": "Pull Requests"
+			},
+			{
+				"command": "pullRequests.goForwardFile",
+				"title": "Go Forward in This Pull Request",
+				"category": "Pull Requests"
+			},
+			{
+				"command": "pullRequests.search",
+				"title": "Search",
+				"category": "Pull Requests",
+				"icon": "$(search)"
+			},
+			{
+				"command": "pullRequests.openList",
+				"title": "Open Pull Request List",
+				"category": "Pull Requests"
+			},
+			{
+				"command": "pullRequests.refresh",
+				"title": "Refresh",
+				"category": "Pull Requests",
+				"icon": "$(refresh)"
+			},
+			{
+				"command": "pullRequests.sort",
+				"title": "Sort By…",
+				"category": "Pull Requests",
+				"icon": "$(sort-precedence)"
+			},
+			{
+				"command": "pullRequests.open",
+				"title": "Open in Worktree",
+				"category": "Pull Requests",
+				"icon": "$(worktree)"
+			},
+			{
+				"command": "pullRequests.openOverview",
+				"title": "Open Overview",
+				"category": "Pull Requests",
+				"icon": "$(preview)"
+			},
+			{
+				"command": "pullRequests.openOnGitHub",
+				"title": "Open on GitHub",
+				"category": "Pull Requests",
+				"icon": "$(link-external)"
+			},
+			{
+				"command": "pullRequests.showMerged",
+				"title": "Show Files and Commits",
+				"category": "Pull Requests",
+				"icon": "$(files)"
+			},
+			{
+				"command": "pullRequests.openMerged",
+				"title": "Open in Worktree at Its Last Commit",
+				"category": "Pull Requests",
+				"icon": "$(worktree)"
+			},
+			{
+				"command": "pullRequests.backToBranch",
+				"title": "Back to This Branch's Pull Request",
+				"category": "Pull Requests",
+				"icon": "$(arrow-left)"
+			},
+			{
+				"command": "pullRequests.refreshThisPullRequest",
+				"title": "Refresh",
+				"category": "Pull Requests",
+				"icon": "$(refresh)"
+			},
+			{
+				"command": "pullRequests.refreshOverview",
+				"title": "Refresh",
+				"category": "Pull Requests",
+				"icon": "$(refresh)"
+			},
+			{
+				"command": "pullRequests.refreshChecks",
+				"title": "Refresh",
+				"category": "Pull Requests",
+				"icon": "$(refresh)"
+			},
+			{
+				"command": "pullRequests.pull",
+				"title": "Pull",
+				"category": "Pull Requests",
+				"icon": "$(repo-pull)"
+			},
+			{
+				"command": "pullRequests.openFile",
+				"title": "Open Changes",
+				"category": "Pull Requests"
+			},
+			{
+				"command": "pullRequests.openWholeDiff",
+				"title": "Open Whole Diff",
+				"category": "Pull Requests"
+			},
+			{
+				"command": "pullRequests.markViewed",
+				"title": "Mark File as Viewed",
+				"category": "Pull Requests",
+				"icon": "$(check)"
+			},
+			{
+				"command": "pullRequests.markGeneratedViewed",
+				"title": "Mark Generated Files as Viewed",
+				"category": "Pull Requests",
+				"icon": "$(check-all)"
+			},
+			{
+				"command": "pullRequests.loadHeldDiff",
+				"title": "Load Diff",
+				"category": "Pull Requests"
+			},
+			{
+				"command": "pullRequests.openHeldFile",
+				"title": "Open Binary File",
+				"category": "Pull Requests"
+			},
+			{
+				"command": "pullRequests.markFileViewed",
+				"title": "Mark Viewed",
+				"category": "Pull Requests"
+			},
+			{
+				"command": "pullRequests.openOverviewToSide",
+				"title": "Open Overview to the Side",
+				"category": "Pull Requests",
+				"icon": "$(split-horizontal)"
+			},
+			{
+				"command": "pullRequests.copyLink",
+				"title": "Copy Link",
+				"category": "Pull Requests",
+				"icon": "$(link)"
+			},
+			{
+				"command": "pullRequests.copyTitle",
+				"title": "Copy Title",
+				"category": "Pull Requests"
+			},
+			{
+				"command": "pullRequests.markReady",
+				"title": "Mark as Ready for Review",
+				"category": "Pull Requests"
+			},
+			{
+				"command": "pullRequests.convertToDraft",
+				"title": "Convert to Draft",
+				"category": "Pull Requests"
+			},
+			{
+				"command": "pullRequests.mergePullRequest",
+				"title": "Merge Pull Request…",
+				"category": "Pull Requests"
+			},
+			{
+				"command": "pullRequests.closePullRequest",
+				"title": "Close Pull Request",
+				"category": "Pull Requests"
+			},
+			{
+				"command": "pullRequests.reopenPullRequest",
+				"title": "Reopen Pull Request",
+				"category": "Pull Requests"
+			},
+			{
+				"command": "pullRequests.openAllChanges",
+				"title": "Open All Changes",
+				"category": "Pull Requests",
+				"icon": "$(diff-multiple)"
+			},
+			{
+				"command": "pullRequests.openLocalFile",
+				"title": "Open File in Editor",
+				"category": "Pull Requests",
+				"icon": "$(go-to-file)"
+			},
+			{
+				"command": "pullRequests.openFileOnGitHub",
+				"title": "Open File on GitHub",
+				"category": "Pull Requests"
+			},
+			{
+				"command": "pullRequests.openDiffOnGitHub",
+				"title": "Open Diff on GitHub",
+				"category": "Pull Requests"
+			},
+			{
+				"command": "pullRequests.copyGitHubFileLink",
+				"title": "Copy Link",
+				"category": "Pull Requests"
+			},
+			{
+				"command": "pullRequests.copyGitHubPullRequestFileLink",
+				"title": "Copy Link in Pull Request",
+				"category": "Pull Requests"
+			},
+			{
+				"command": "pullRequests.openOriginalFile",
+				"title": "Open Original File",
+				"category": "Pull Requests"
+			},
+			{
+				"command": "pullRequests.compareHeadWithLocal",
+				"title": "Compare Pull Request Head with Local",
+				"category": "Pull Requests"
+			},
+			{
+				"command": "pullRequests.exportPdf",
+				"title": "Export as PDF",
+				"category": "Pull Requests"
+			},
+			{
+				"command": "pullRequests.exportChanges",
+				"title": "Export Changes as PDF",
+				"category": "Pull Requests"
+			},
+			{
+				"command": "pullRequests.exportText",
+				"title": "Export as Text",
+				"category": "Pull Requests"
+			},
+			{
+				"command": "pullRequests.openFolderOnGitHub",
+				"title": "Open Folder on GitHub",
+				"category": "Pull Requests"
+			},
+			{
+				"command": "pullRequests.copyGitHubFolderLink",
+				"title": "Copy Link",
+				"category": "Pull Requests"
+			},
+			{
+				"command": "pullRequests.exportFolderZip",
+				"title": "Export Folder as Zip",
+				"category": "Pull Requests"
+			},
+			{
+				"command": "pullRequests.toggleViewedInFiles",
+				"title": "Mark File as Viewed or Not Viewed",
+				"category": "Pull Requests"
+			},
+			{
+				"command": "pullRequests.markNotViewed",
+				"title": "Mark File as Not Viewed",
+				"category": "Pull Requests",
+				"icon": "$(pass-filled)"
+			},
+			{
+				"command": "pullRequests.openDiffFromEditor",
+				"title": "Open Pull Request Diff",
+				"category": "Pull Requests",
+				"icon": "$(git-pull-request)"
+			},
+			{
+				"command": "pullRequests.showInFile",
+				"title": "Show Changes in File",
+				"category": "Pull Requests",
+				"icon": "$(file-code)"
+			},
+			{
+				"command": "pullRequests.showAsDiff",
+				"title": "Show Changes as Diff",
+				"category": "Pull Requests",
+				"icon": "$(diff)"
+			},
+			{
+				"command": "pullRequests.peekRemoved",
+				"title": "Show Removed Lines",
+				"category": "Pull Requests"
+			},
+			{
+				"command": "pullRequests.closeEditors",
+				"title": "Close All Pull Request Editors",
+				"category": "Pull Requests"
+			},
+			{
+				"command": "pullRequests.pickCommitRange",
+				"title": "Show Changes From…",
+				"category": "Pull Requests",
+				"icon": {
+					"light": "media/toggle-range-off-light.svg",
+					"dark": "media/toggle-range-off-dark.svg"
+				}
+			},
+			{
+				"command": "pullRequests.tickCommit",
+				"title": "Tick Commit",
+				"category": "Pull Requests"
+			},
+			{
+				"command": "pullRequests.showChangesFrom",
+				"title": "Show Changes From All Commits or Since Viewed",
+				"category": "Pull Requests"
+			},
+			{
+				"command": "pullRequests.pickCommitRangeOn",
+				"title": "Show Changes From…",
+				"category": "Pull Requests",
+				"icon": {
+					"light": "media/toggle-range-on-light.svg",
+					"dark": "media/toggle-range-on-dark.svg"
+				}
+			},
+			{
+				"command": "pullRequests.filterFiles",
+				"title": "Filter Files… (off)",
+				"category": "Pull Requests",
+				"icon": {
+					"light": "media/toggle-filter-off-light.svg",
+					"dark": "media/toggle-filter-off-dark.svg"
+				}
+			},
+			{
+				"command": "pullRequests.filterFilesOn",
+				"title": "Filter Files… (on)",
+				"category": "Pull Requests",
+				"icon": {
+					"light": "media/toggle-filter-on-light.svg",
+					"dark": "media/toggle-filter-on-dark.svg"
+				}
+			},
+			{
+				"command": "pullRequests.filterFilesByName",
+				"title": "Filter Files by Name…",
+				"category": "Pull Requests"
+			},
+			{
+				"command": "pullRequests.clearFilesFilter",
+				"title": "Clear File Filters",
+				"category": "Pull Requests"
+			},
+			{
+				"command": "pullRequests.viewFilesAsList",
+				"title": "View as List",
+				"category": "Pull Requests",
+				"icon": "$(list-flat)"
+			},
+			{
+				"command": "pullRequests.viewFilesAsTree",
+				"title": "View as Tree",
+				"category": "Pull Requests",
+				"icon": "$(list-tree)"
+			},
+			{
+				"command": "pullRequests.showCommits",
+				"title": "Show Commits",
+				"category": "Pull Requests",
+				"icon": "$(git-commit)"
+			},
+			{
+				"command": "pullRequests.showChecks",
+				"title": "Show Checks",
+				"category": "Pull Requests",
+				"icon": "$(github-action)"
+			},
+			{
+				"command": "pullRequests.showBranchActions",
+				"title": "Show Checks for This Branch",
+				"category": "Pull Requests",
+				"icon": "$(github-action)"
+			},
+			{
+				"command": "pullRequests.showActions",
+				"title": "Open the Checks Page",
+				"category": "Pull Requests"
+			},
+			{
+				"command": "pullRequests.signIn",
+				"title": "Sign In to GitHub",
+				"category": "Pull Requests"
+			},
+			{
+				"command": "pullRequests.createPullRequest",
+				"title": "Create Pull Request",
+				"category": "Pull Requests"
+			},
+			{
+				"command": "pullRequests.compareFrom",
+				"title": "Compare Changes From Here…",
+				"category": "Pull Requests",
+				"icon": "$(git-compare)"
+			},
+			{
+				"command": "pullRequests.stopComparing",
+				"title": "Stop Comparing Commits",
+				"category": "Pull Requests",
+				"icon": "$(close)"
+			},
+			{
+				"command": "pullRequests.find",
+				"title": "Find",
+				"category": "Pull Requests"
+			},
+			{
+				"command": "pullRequests.findNext",
+				"title": "Find Next",
+				"category": "Pull Requests"
+			},
+			{
+				"command": "pullRequests.findPrevious",
+				"title": "Find Previous",
+				"category": "Pull Requests"
+			},
+			{
+				"command": "pullRequests.toggleMatchCase",
+				"title": "Toggle Match Case",
+				"category": "Pull Requests"
+			},
+			{
+				"command": "pullRequests.toggleWholeWord",
+				"title": "Toggle Match Whole Word",
+				"category": "Pull Requests"
+			},
+			{
+				"command": "pullRequests.toggleRegex",
+				"title": "Toggle Use Regular Expression",
+				"category": "Pull Requests"
+			},
+			{
+				"command": "pullRequests.inFile.editor.fold",
+				"title": "Fold"
+			},
+			{
+				"command": "pullRequests.inFile.editor.unfold",
+				"title": "Unfold"
+			},
+			{
+				"command": "pullRequests.inFile.editor.toggleFold",
+				"title": "Toggle Fold"
+			},
+			{
+				"command": "pullRequests.inFile.editor.foldRecursively",
+				"title": "Fold Recursively"
+			},
+			{
+				"command": "pullRequests.inFile.editor.unfoldRecursively",
+				"title": "Unfold Recursively"
+			},
+			{
+				"command": "pullRequests.inFile.editor.toggleFoldRecursively",
+				"title": "Toggle Fold Recursively"
+			},
+			{
+				"command": "pullRequests.inFile.editor.foldAll",
+				"title": "Fold All"
+			},
+			{
+				"command": "pullRequests.inFile.editor.unfoldAll",
+				"title": "Unfold All"
+			},
+			{
+				"command": "pullRequests.inFile.editor.foldLevel1",
+				"title": "Fold Level 1"
+			},
+			{
+				"command": "pullRequests.inFile.editor.foldLevel2",
+				"title": "Fold Level 2"
+			},
+			{
+				"command": "pullRequests.inFile.editor.foldLevel3",
+				"title": "Fold Level 3"
+			},
+			{
+				"command": "pullRequests.inFile.editor.foldLevel4",
+				"title": "Fold Level 4"
+			},
+			{
+				"command": "pullRequests.inFile.editor.foldLevel5",
+				"title": "Fold Level 5"
+			},
+			{
+				"command": "pullRequests.inFile.editor.foldLevel6",
+				"title": "Fold Level 6"
+			},
+			{
+				"command": "pullRequests.inFile.editor.foldLevel7",
+				"title": "Fold Level 7"
+			},
+			{
+				"command": "pullRequests.inFile.editor.foldAllBlockComments",
+				"title": "Fold All Block Comments"
+			},
+			{
+				"command": "pullRequests.inFile.editor.foldAllMarkerRegions",
+				"title": "Fold All Regions"
+			},
+			{
+				"command": "pullRequests.inFile.editor.unfoldAllMarkerRegions",
+				"title": "Unfold All Regions"
+			},
+			{
+				"command": "pullRequests.inFile.editor.foldAllExcept",
+				"title": "Fold All Except Selected"
+			},
+			{
+				"command": "pullRequests.inFile.editor.unfoldAllExcept",
+				"title": "Unfold All Except Selected"
+			},
+			{
+				"command": "pullRequests.inFile.foldLevels.foldAll",
+				"title": "Fold All",
+				"category": "Fold Levels"
+			},
+			{
+				"command": "pullRequests.inFile.foldLevels.unfoldLevel",
+				"title": "Unfold One Level",
+				"category": "Fold Levels"
+			}
+		],
+		"keybindings": [
+			{
+				"command": "pullRequests.search",
+				"key": "ctrl+f",
+				"mac": "cmd+f",
+				"when": "focusedView == 'pullRequests.list' || activeWebviewPanelId == 'pullRequests.overlay' && !focusedView && !terminalFocus || activeViewlet == 'workbench.view.extension.pullRequests' && sideBarVisible && !focusedView && !editorFocus && !inputFocus && !terminalFocus"
+			},
+			{
+				"key": "space",
+				"command": "pullRequests.toggleViewedInFiles",
+				"args": { "$treeViewId": "pullRequests.files", "$focusedTreeItem": true },
+				"when": "focusedView == 'pullRequests.files' && listFocus && !inputFocus && !treeElementCanExpand && !treeElementCanCollapse && !pullRequests.viewingMerged"
+			},
+			{
+				"key": "ctrl+f",
+				"mac": "cmd+f",
+				"command": "pullRequests.find",
+				"when": "(activeWebviewPanelId == 'pullRequests.overview' || activeWebviewPanelId == 'pullRequests.actions') && !focusedView && !terminalFocus"
+			},
+			{
+				"key": "ctrl+g",
+				"mac": "cmd+g",
+				"command": "pullRequests.findNext",
+				"when": "(activeWebviewPanelId == 'pullRequests.overview' || activeWebviewPanelId == 'pullRequests.actions') && !focusedView && !terminalFocus"
+			},
+			{
+				"key": "shift+ctrl+g",
+				"mac": "shift+cmd+g",
+				"command": "pullRequests.findPrevious",
+				"when": "(activeWebviewPanelId == 'pullRequests.overview' || activeWebviewPanelId == 'pullRequests.actions') && !focusedView && !terminalFocus"
+			},
+			{
+				"key": "alt+ctrl+c",
+				"mac": "alt+cmd+c",
+				"command": "pullRequests.toggleMatchCase",
+				"when": "(activeWebviewPanelId == 'pullRequests.overview' || activeWebviewPanelId == 'pullRequests.actions') && !focusedView && !terminalFocus"
+			},
+			{
+				"key": "alt+ctrl+w",
+				"mac": "alt+cmd+w",
+				"command": "pullRequests.toggleWholeWord",
+				"when": "(activeWebviewPanelId == 'pullRequests.overview' || activeWebviewPanelId == 'pullRequests.actions') && !focusedView && !terminalFocus"
+			},
+			{
+				"key": "alt+ctrl+r",
+				"mac": "alt+cmd+r",
+				"command": "pullRequests.toggleRegex",
+				"when": "(activeWebviewPanelId == 'pullRequests.overview' || activeWebviewPanelId == 'pullRequests.actions') && !focusedView && !terminalFocus"
+			},
+			{
+				"key": "alt+ctrl+[",
+				"mac": "alt+cmd+[",
+				"command": "pullRequests.inFile.editor.fold",
+				"when": "editorTextFocus && isInDiffEditor && pullRequests.canShowFile && !foldingEnabled"
+			},
+			{
+				"key": "alt+ctrl+]",
+				"mac": "alt+cmd+]",
+				"command": "pullRequests.inFile.editor.unfold",
+				"when": "editorTextFocus && isInDiffEditor && pullRequests.canShowFile && !foldingEnabled"
+			},
+			{
+				"key": "ctrl+k ctrl+l",
+				"mac": "cmd+k cmd+l",
+				"command": "pullRequests.inFile.editor.toggleFold",
+				"when": "editorTextFocus && isInDiffEditor && pullRequests.canShowFile && !foldingEnabled"
+			},
+			{
+				"key": "ctrl+k ctrl+[",
+				"mac": "cmd+k cmd+[",
+				"command": "pullRequests.inFile.editor.foldRecursively",
+				"when": "editorTextFocus && isInDiffEditor && pullRequests.canShowFile && !foldingEnabled"
+			},
+			{
+				"key": "ctrl+k ctrl+]",
+				"mac": "cmd+k cmd+]",
+				"command": "pullRequests.inFile.editor.unfoldRecursively",
+				"when": "editorTextFocus && isInDiffEditor && pullRequests.canShowFile && !foldingEnabled"
+			},
+			{
+				"key": "ctrl+k shift+ctrl+l",
+				"mac": "cmd+k shift+cmd+l",
+				"command": "pullRequests.inFile.editor.toggleFoldRecursively",
+				"when": "editorTextFocus && isInDiffEditor && pullRequests.canShowFile && !foldingEnabled"
+			},
+			{
+				"key": "ctrl+k ctrl+1",
+				"mac": "cmd+k cmd+1",
+				"command": "pullRequests.inFile.editor.foldLevel1",
+				"when": "editorTextFocus && isInDiffEditor && pullRequests.canShowFile && !foldingEnabled"
+			},
+			{
+				"key": "ctrl+k ctrl+2",
+				"mac": "cmd+k cmd+2",
+				"command": "pullRequests.inFile.editor.foldLevel2",
+				"when": "editorTextFocus && isInDiffEditor && pullRequests.canShowFile && !foldingEnabled"
+			},
+			{
+				"key": "ctrl+k ctrl+3",
+				"mac": "cmd+k cmd+3",
+				"command": "pullRequests.inFile.editor.foldLevel3",
+				"when": "editorTextFocus && isInDiffEditor && pullRequests.canShowFile && !foldingEnabled"
+			},
+			{
+				"key": "ctrl+k ctrl+4",
+				"mac": "cmd+k cmd+4",
+				"command": "pullRequests.inFile.editor.foldLevel4",
+				"when": "editorTextFocus && isInDiffEditor && pullRequests.canShowFile && !foldingEnabled"
+			},
+			{
+				"key": "ctrl+k ctrl+5",
+				"mac": "cmd+k cmd+5",
+				"command": "pullRequests.inFile.editor.foldLevel5",
+				"when": "editorTextFocus && isInDiffEditor && pullRequests.canShowFile && !foldingEnabled"
+			},
+			{
+				"key": "ctrl+k ctrl+6",
+				"mac": "cmd+k cmd+6",
+				"command": "pullRequests.inFile.editor.foldLevel6",
+				"when": "editorTextFocus && isInDiffEditor && pullRequests.canShowFile && !foldingEnabled"
+			},
+			{
+				"key": "ctrl+k ctrl+7",
+				"mac": "cmd+k cmd+7",
+				"command": "pullRequests.inFile.editor.foldLevel7",
+				"when": "editorTextFocus && isInDiffEditor && pullRequests.canShowFile && !foldingEnabled"
+			},
+			{
+				"key": "ctrl+k ctrl+/",
+				"mac": "cmd+k cmd+/",
+				"command": "pullRequests.inFile.editor.foldAllBlockComments",
+				"when": "editorTextFocus && isInDiffEditor && pullRequests.canShowFile && !foldingEnabled"
+			},
+			{
+				"key": "ctrl+k ctrl+8",
+				"mac": "cmd+k cmd+8",
+				"command": "pullRequests.inFile.editor.foldAllMarkerRegions",
+				"when": "editorTextFocus && isInDiffEditor && pullRequests.canShowFile && !foldingEnabled"
+			},
+			{
+				"key": "ctrl+5",
+				"mac": "cmd+5",
+				"command": "pullRequests.openList"
+			},
+			{
+				"key": "ctrl+e",
+				"mac": "cmd+e",
+				"command": "pullRequests.nextFile",
+				"when": "(editorFocus || activeWebviewPanelId == 'markdownDiff.page' || activeWebviewPanelId == 'pullRequests.image' || activeWebviewPanelId == 'pullRequests.pdf' || activeWebviewPanelId == 'pullRequests.unchanged' || activeCustomEditorId == 'markdownDiff.file') && pullRequests.inPullRequestDiff && !commentEditorFocused && !markdownDiff.typing && !focusedView && !terminalFocus"
+			},
+			{
+				"key": "ctrl+q",
+				"mac": "cmd+q",
+				"command": "pullRequests.previousFile",
+				"when": "(editorFocus || activeWebviewPanelId == 'markdownDiff.page' || activeWebviewPanelId == 'pullRequests.image' || activeWebviewPanelId == 'pullRequests.pdf' || activeWebviewPanelId == 'pullRequests.unchanged' || activeCustomEditorId == 'markdownDiff.file') && pullRequests.inPullRequestDiff && !commentEditorFocused && !markdownDiff.typing && !focusedView && !terminalFocus"
+			},
+			{
+				"key": "ctrl+e",
+				"mac": "cmd+e",
+				"command": "pullRequests.nextFile",
+				"when": "focusedView == pullRequests.files",
+				"args": {
+					"fromList": true
+				}
+			},
+			{
+				"key": "ctrl+q",
+				"mac": "cmd+q",
+				"command": "pullRequests.previousFile",
+				"when": "focusedView == pullRequests.files",
+				"args": {
+					"fromList": true
+				}
+			},
+			{
+				"key": "ctrl+enter",
+				"mac": "cmd+enter",
+				"command": "pullRequests.markViewedAndNext",
+				"when": "(editorFocus || activeWebviewPanelId == 'markdownDiff.page' || activeWebviewPanelId == 'pullRequests.image' || activeWebviewPanelId == 'pullRequests.pdf' || activeWebviewPanelId == 'pullRequests.unchanged' || activeCustomEditorId == 'markdownDiff.file') && pullRequests.inPullRequestDiff && !commentEditorFocused && !markdownDiff.typing && !focusedView && !terminalFocus"
+			},
+			{
+				"key": "ctrl+]",
+				"mac": "cmd+]",
+				"command": "pullRequests.goForwardFile",
+				"when": "(editorFocus || activeWebviewPanelId == 'markdownDiff.page' || activeWebviewPanelId == 'pullRequests.image' || activeWebviewPanelId == 'pullRequests.pdf' || activeWebviewPanelId == 'pullRequests.unchanged' || activeCustomEditorId == 'markdownDiff.file') && pullRequests.inPullRequestDiff && pullRequests.canGoForwardFile && !commentEditorFocused && !markdownDiff.typing && !focusedView && !terminalFocus"
+			},
+			{
+				"key": "ctrl+[",
+				"mac": "cmd+[",
+				"command": "pullRequests.goBackFile",
+				"when": "(editorFocus || activeWebviewPanelId == 'markdownDiff.page' || activeWebviewPanelId == 'pullRequests.image' || activeWebviewPanelId == 'pullRequests.pdf' || activeWebviewPanelId == 'pullRequests.unchanged' || activeCustomEditorId == 'markdownDiff.file') && pullRequests.inPullRequestDiff && pullRequests.canGoBackFile && !commentEditorFocused && !markdownDiff.typing && !focusedView && !terminalFocus"
+			},
+			{
+				"key": "shift+ctrl+-",
+				"mac": "shift+cmd+-",
+				"command": "pullRequests.inFile.foldLevels.foldAll",
+				"when": "editorTextFocus && isInDiffEditor && pullRequests.canShowFile && !foldingEnabled"
+			},
+			{
+				"key": "shift+ctrl+numpad_add",
+				"mac": "shift+cmd+numpad_add",
+				"command": "pullRequests.inFile.foldLevels.unfoldLevel",
+				"when": "editorTextFocus && isInDiffEditor && pullRequests.canShowFile && !foldingEnabled"
+			}
+		],
+		"menus": {
+			"view/title": [
+				{
+					"command": "pullRequests.search",
+					"when": "view == pullRequests.list",
+					"group": "navigation@0"
+				},
+				{
+					"command": "pullRequests.sort",
+					"when": "view == pullRequests.list",
+					"group": "navigation@1"
+				},
+				{
+					"command": "pullRequests.refresh",
+					"when": "view == pullRequests.list",
+					"group": "navigation@2"
+				},
+				{
+					"command": "pullRequests.pull",
+					"when": "view == pullRequests.files && pullRequests.behind",
+					"group": "navigation@0"
+				},
+				{
+					"command": "pullRequests.refreshThisPullRequest",
+					"when": "view == pullRequests.files",
+					"group": "navigation@9"
+				},
+				{
+					"command": "pullRequests.openOverview",
+					"when": "view == pullRequests.block && pullRequests.hasCurrent",
+					"group": "navigation@0"
+				},
+				{
+					"command": "pullRequests.openOnGitHub",
+					"when": "view == pullRequests.block && pullRequests.hasCurrent",
+					"group": "navigation@1"
+				},
+				{
+					"command": "pullRequests.openAllChanges",
+					"when": "view == pullRequests.files && pullRequests.hasCurrent",
+					"group": "9_more@1"
+				},
+				{
+					"command": "pullRequests.filterFiles",
+					"when": "view == pullRequests.files && !pullRequests.filesFiltered",
+					"group": "navigation@1"
+				},
+				{
+					"command": "pullRequests.filterFilesOn",
+					"when": "view == pullRequests.files && pullRequests.filesFiltered",
+					"group": "navigation@1"
+				},
+				{
+					"command": "pullRequests.showCommits",
+					"when": "view == pullRequests.files && pullRequests.hasCurrent",
+					"group": "1_show@1"
+				},
+				{
+					"command": "pullRequests.showChecks",
+					"when": "view == pullRequests.files && pullRequests.hasCurrent",
+					"group": "1_show@2"
+				},
+				{
+					"command": "pullRequests.viewFilesAsList",
+					"when": "view == pullRequests.files && !pullRequests.filesAsList",
+					"group": "9_more@2"
+				},
+				{
+					"command": "pullRequests.viewFilesAsTree",
+					"when": "view == pullRequests.files && pullRequests.filesAsList",
+					"group": "9_more@2"
+				},
+				{
+					"command": "pullRequests.backToBranch",
+					"when": "view =~ /^pullRequests\\.(block|files)$/ && pullRequests.viewingMerged && !pullRequests.viewingCheckedOut",
+					"group": "navigation@-1"
+				}
+			],
+			"webview/context": [
+				{
+					"command": "pullRequests.showMerged",
+					"when": "webviewId =~ /^pullRequests\\.(list|overlay)$/ && webviewSection =~ /^(mergedPullRequest|closedPullRequest)$/",
+					"group": "1_open@0"
+				},
+				{
+					"command": "pullRequests.backToBranch",
+					"when": "webviewId == 'pullRequests.block' && webviewSection =~ /^(mergedPullRequest|closedPullRequest)$/ && !pullRequests.viewingCheckedOut",
+					"group": "1_open@0"
+				},
+				{
+					"command": "pullRequests.openOverview",
+					"when": "webviewId == 'pullRequests.block' && webviewSection == 'pullRequest'",
+					"group": "1_open@0"
+				},
+				{
+					"command": "pullRequests.open",
+					"when": "webviewId =~ /^pullRequests\\.(list|overlay)$/ && webviewSection == 'pullRequest'",
+					"group": "1_open@1"
+				},
+				{
+					"command": "pullRequests.openMerged",
+					"when": "webviewId =~ /^pullRequests\\.(list|overlay|block)$/ && webviewSection == 'mergedPullRequest'",
+					"group": "1_open@1"
+				},
+				{
+					"command": "pullRequests.openOverview",
+					"when": "webviewId =~ /^pullRequests\\.(list|overlay)$/ && webviewSection =~ /^(pullRequest|mergedPullRequest|closedPullRequest)$/",
+					"group": "1_open@2"
+				},
+				{
+					"command": "pullRequests.openOverviewToSide",
+					"when": "webviewId =~ /^pullRequests\\.(list|overlay|block)$/ && webviewSection =~ /^(pullRequest|mergedPullRequest|closedPullRequest)$/",
+					"group": "1_open@3"
+				},
+				{
+					"command": "pullRequests.openAllChanges",
+					"when": "webviewId == 'pullRequests.block' && webviewSection == 'pullRequest'",
+					"group": "1_open@4"
+				},
+				{
+					"command": "pullRequests.openOnGitHub",
+					"when": "webviewId =~ /^pullRequests\\.(list|overlay|block)$/ && webviewSection =~ /^(pullRequest|mergedPullRequest|closedPullRequest)$/",
+					"group": "2_github@0"
+				},
+				{
+					"command": "pullRequests.copyLink",
+					"when": "webviewId =~ /^pullRequests\\.(list|overlay|block)$/ && webviewSection =~ /^(pullRequest|mergedPullRequest|closedPullRequest)$/",
+					"group": "3_copy@0"
+				},
+				{
+					"command": "pullRequests.copyTitle",
+					"when": "webviewId =~ /^pullRequests\\.(list|overlay|block)$/ && webviewSection =~ /^(pullRequest|mergedPullRequest|closedPullRequest)$/",
+					"group": "3_copy@1"
+				},
+				{
+					"command": "pullRequests.markReady",
+					"when": "webviewId =~ /^pullRequests\\.(list|overlay|block)$/ && webviewSection == 'pullRequest' && draft",
+					"group": "4_state@0"
+				},
+				{
+					"command": "pullRequests.convertToDraft",
+					"when": "webviewId =~ /^pullRequests\\.(list|overlay|block)$/ && webviewSection == 'pullRequest' && !draft",
+					"group": "4_state@0"
+				},
+				{
+					"command": "pullRequests.mergePullRequest",
+					"when": "webviewId =~ /^pullRequests\\.(list|overlay|block)$/ && webviewSection == 'pullRequest' && !draft",
+					"group": "4_state@1"
+				},
+				{
+					"command": "pullRequests.closePullRequest",
+					"when": "webviewId =~ /^pullRequests\\.(list|overlay|block)$/ && webviewSection == 'pullRequest'",
+					"group": "4_state@2"
+				},
+				{
+					"command": "pullRequests.reopenPullRequest",
+					"when": "webviewId =~ /^pullRequests\\.(list|overlay|block)$/ && webviewSection == 'closedPullRequest'",
+					"group": "4_state@3"
+				},
+				{
+					"command": "pullRequests.refreshThisPullRequest",
+					"when": "webviewId == 'pullRequests.block' && webviewSection == 'pullRequest'",
+					"group": "5_refresh@0"
+				},
+				{
+					"command": "pullRequests.openAllChanges",
+					"when": "webviewId == 'pullRequests.overview' && webviewSection == 'overview' && here",
+					"group": "1_open@0"
+				},
+				{
+					"command": "pullRequests.open",
+					"when": "webviewId == 'pullRequests.overview' && webviewSection == 'overview' && !here && state =~ /^(open|draft)$/",
+					"group": "1_open@1"
+				},
+				{
+					"command": "pullRequests.openOnGitHub",
+					"when": "webviewId == 'pullRequests.overview' && webviewSection == 'overview'",
+					"group": "2_github@0"
+				},
+				{
+					"command": "pullRequests.copyLink",
+					"when": "webviewId == 'pullRequests.overview' && webviewSection == 'overview'",
+					"group": "2_github@1"
+				},
+				{
+					"command": "pullRequests.markReady",
+					"when": "webviewId == 'pullRequests.overview' && webviewSection == 'overview' && state == 'draft'",
+					"group": "3_state@0"
+				}
+			],
+			"commandPalette": [
+				{
+					"command": "pullRequests.refreshOverview",
+					"when": "activeWebviewPanelId == 'pullRequests.overview'"
+				},
+				{
+					"command": "pullRequests.refreshChecks",
+					"when": "activeWebviewPanelId == 'pullRequests.actions'"
+				},
+				{
+					"command": "pullRequests.showActions",
+					"when": "false"
+				},
+				{
+					"command": "pullRequests.showChecks",
+					"when": "pullRequests.hasCurrent"
+				},
+				{
+					"command": "pullRequests.finishReview",
+					"when": "pullRequests.hasCurrent"
+				},
+				{
+					"command": "pullRequests.discardReview",
+					"when": "pullRequests.hasPendingReview"
+				},
+				{
+					"command": "pullRequests.pull",
+					"when": "pullRequests.behind"
+				},
+				{
+					"command": "pullRequests.markViewedAndNext",
+					"when": "pullRequests.inPullRequestDiff"
+				},
+				{
+					"command": "pullRequests.nextFile",
+					"when": "pullRequests.inPullRequestDiff"
+				},
+				{
+					"command": "pullRequests.previousFile",
+					"when": "pullRequests.inPullRequestDiff"
+				},
+				{
+					"command": "pullRequests.goBackFile",
+					"when": "pullRequests.inPullRequestDiff && pullRequests.canGoBackFile"
+				},
+				{
+					"command": "pullRequests.goForwardFile",
+					"when": "pullRequests.inPullRequestDiff && pullRequests.canGoForwardFile"
+				},
+				{
+					"command": "pullRequests.openOverview",
+					"when": "false"
+				},
+				{
+					"command": "pullRequests.open",
+					"when": "false"
+				},
+				{
+					"command": "pullRequests.openOnGitHub",
+					"when": "false"
+				},
+				{
+					"command": "pullRequests.openFile",
+					"when": "false"
+				},
+				{
+					"command": "pullRequests.openWholeDiff",
+					"when": "false"
+				},
+				{
+					"command": "pullRequests.loadHeldDiff",
+					"when": "false"
+				},
+				{
+					"command": "pullRequests.openHeldFile",
+					"when": "false"
+				},
+				{
+					"command": "pullRequests.markFileViewed",
+					"when": "false"
+				},
+				{
+					"command": "pullRequests.markViewed",
+					"when": "pullRequests.inPullRequestDiff && !pullRequests.viewingMerged"
+				},
+				{
+					"command": "pullRequests.markGeneratedViewed",
+					"when": "pullRequests.generatedUnviewed"
+				},
+				{
+					"command": "pullRequests.openOverviewToSide",
+					"when": "false"
+				},
+				{
+					"command": "pullRequests.copyLink",
+					"when": "false"
+				},
+				{
+					"command": "pullRequests.copyTitle",
+					"when": "false"
+				},
+				{
+					"command": "pullRequests.markReady",
+					"when": "false"
+				},
+				{
+					"command": "pullRequests.openLocalFile",
+					"when": "false"
+				},
+				{
+					"command": "pullRequests.openFileOnGitHub",
+					"when": "false"
+				},
+				{
+					"command": "pullRequests.openDiffOnGitHub",
+					"when": "false"
+				},
+				{
+					"command": "pullRequests.copyGitHubFileLink",
+					"when": "false"
+				},
+				{
+					"command": "pullRequests.copyGitHubPullRequestFileLink",
+					"when": "false"
+				},
+				{
+					"command": "pullRequests.openOriginalFile",
+					"when": "false"
+				},
+				{
+					"command": "pullRequests.tickCommit",
+					"when": "false"
+				},
+				{
+					"command": "pullRequests.showChangesFrom",
+					"when": "false"
+				},
+				{
+					"command": "pullRequests.compareHeadWithLocal",
+					"when": "false"
+				},
+				{
+					"command": "pullRequests.showCommits",
+					"when": "pullRequests.hasCurrent"
+				},
+				{
+					"command": "pullRequests.pickCommitRangeOn",
+					"when": "false"
+				},
+				{
+					"command": "pullRequests.filterFilesOn",
+					"when": "false"
+				},
+				{
+					"command": "pullRequests.clearFilesFilter",
+					"when": "pullRequests.filesFiltered"
+				},
+				{
+					"command": "pullRequests.viewFilesAsList",
+					"when": "false"
+				},
+				{
+					"command": "pullRequests.viewFilesAsTree",
+					"when": "false"
+				},
+				{
+					"command": "pullRequests.markNotViewed",
+					"when": "pullRequests.inPullRequestDiff && !pullRequests.viewingMerged"
+				},
+				{
+					"command": "pullRequests.openDiffFromEditor",
+					"when": "resourcePath in pullRequests.changedFiles"
+				},
+				{
+					"command": "pullRequests.showInFile",
+					"when": "pullRequests.canShowFile"
+				},
+				{
+					"command": "pullRequests.showAsDiff",
+					"when": "pullRequests.inFileView"
+				},
+				{
+					"command": "pullRequests.peekRemoved",
+					"when": "false"
+				},
+				{
+					"command": "pullRequests.openAllChanges",
+					"when": "pullRequests.hasCurrent"
+				},
+				{
+					"command": "pullRequests.closeEditors",
+					"when": "pullRequests.hasCurrent"
+				},
+				{
+					"command": "pullRequests.showMerged",
+					"when": "false"
+				},
+				{
+					"command": "pullRequests.backToBranch",
+					"when": "pullRequests.viewingMerged && !pullRequests.viewingCheckedOut"
+				},
+				{
+					"command": "pullRequests.openMerged",
+					"when": "pullRequests.viewingMerged && !pullRequests.viewingCheckedOut"
+				},
+				{
+					"command": "pullRequests.compareFrom",
+					"when": "false"
+				},
+				{
+					"command": "pullRequests.stopComparing",
+					"when": "pullRequests.comparingCommits"
+				},
+				{
+					"command": "pullRequests.exportPdf",
+					"when": "false"
+				},
+				{
+					"command": "pullRequests.exportChanges",
+					"when": "false"
+				},
+				{
+					"command": "pullRequests.exportText",
+					"when": "false"
+				},
+				{
+					"command": "pullRequests.find",
+					"when": "(activeWebviewPanelId == 'pullRequests.overview' || activeWebviewPanelId == 'pullRequests.actions') && !focusedView && !terminalFocus"
+				},
+				{
+					"command": "pullRequests.findNext",
+					"when": "(activeWebviewPanelId == 'pullRequests.overview' || activeWebviewPanelId == 'pullRequests.actions') && !focusedView && !terminalFocus"
+				},
+				{
+					"command": "pullRequests.findPrevious",
+					"when": "(activeWebviewPanelId == 'pullRequests.overview' || activeWebviewPanelId == 'pullRequests.actions') && !focusedView && !terminalFocus"
+				},
+				{
+					"command": "pullRequests.toggleMatchCase",
+					"when": "(activeWebviewPanelId == 'pullRequests.overview' || activeWebviewPanelId == 'pullRequests.actions') && !focusedView && !terminalFocus"
+				},
+				{
+					"command": "pullRequests.toggleWholeWord",
+					"when": "(activeWebviewPanelId == 'pullRequests.overview' || activeWebviewPanelId == 'pullRequests.actions') && !focusedView && !terminalFocus"
+				},
+				{
+					"command": "pullRequests.toggleRegex",
+					"when": "(activeWebviewPanelId == 'pullRequests.overview' || activeWebviewPanelId == 'pullRequests.actions') && !focusedView && !terminalFocus"
+				},
+				{
+					"command": "pullRequests.toggleViewedInFiles",
+					"when": "false"
+				},
+				{
+					"command": "pullRequests.openFolderOnGitHub",
+					"when": "false"
+				},
+				{
+					"command": "pullRequests.copyGitHubFolderLink",
+					"when": "false"
+				},
+				{
+					"command": "pullRequests.exportFolderZip",
+					"when": "false"
+				},
+				{
+					"command": "pullRequests.convertToDraft",
+					"when": "false"
+				},
+				{
+					"command": "pullRequests.mergePullRequest",
+					"when": "false"
+				},
+				{
+					"command": "pullRequests.closePullRequest",
+					"when": "false"
+				},
+				{
+					"command": "pullRequests.reopenPullRequest",
+					"when": "false"
+				},
+				{
+					"command": "pullRequests.inFile.editor.fold",
+					"when": "isInDiffEditor && pullRequests.canShowFile"
+				},
+				{
+					"command": "pullRequests.inFile.editor.unfold",
+					"when": "isInDiffEditor && pullRequests.canShowFile"
+				},
+				{
+					"command": "pullRequests.inFile.editor.toggleFold",
+					"when": "isInDiffEditor && pullRequests.canShowFile"
+				},
+				{
+					"command": "pullRequests.inFile.editor.foldRecursively",
+					"when": "isInDiffEditor && pullRequests.canShowFile"
+				},
+				{
+					"command": "pullRequests.inFile.editor.unfoldRecursively",
+					"when": "isInDiffEditor && pullRequests.canShowFile"
+				},
+				{
+					"command": "pullRequests.inFile.editor.toggleFoldRecursively",
+					"when": "isInDiffEditor && pullRequests.canShowFile"
+				},
+				{
+					"command": "pullRequests.inFile.editor.foldAll",
+					"when": "isInDiffEditor && pullRequests.canShowFile"
+				},
+				{
+					"command": "pullRequests.inFile.editor.unfoldAll",
+					"when": "isInDiffEditor && pullRequests.canShowFile"
+				},
+				{
+					"command": "pullRequests.inFile.editor.foldLevel1",
+					"when": "isInDiffEditor && pullRequests.canShowFile"
+				},
+				{
+					"command": "pullRequests.inFile.editor.foldLevel2",
+					"when": "isInDiffEditor && pullRequests.canShowFile"
+				},
+				{
+					"command": "pullRequests.inFile.editor.foldLevel3",
+					"when": "isInDiffEditor && pullRequests.canShowFile"
+				},
+				{
+					"command": "pullRequests.inFile.editor.foldLevel4",
+					"when": "isInDiffEditor && pullRequests.canShowFile"
+				},
+				{
+					"command": "pullRequests.inFile.editor.foldLevel5",
+					"when": "isInDiffEditor && pullRequests.canShowFile"
+				},
+				{
+					"command": "pullRequests.inFile.editor.foldLevel6",
+					"when": "isInDiffEditor && pullRequests.canShowFile"
+				},
+				{
+					"command": "pullRequests.inFile.editor.foldLevel7",
+					"when": "isInDiffEditor && pullRequests.canShowFile"
+				},
+				{
+					"command": "pullRequests.inFile.editor.foldAllBlockComments",
+					"when": "isInDiffEditor && pullRequests.canShowFile"
+				},
+				{
+					"command": "pullRequests.inFile.editor.foldAllMarkerRegions",
+					"when": "isInDiffEditor && pullRequests.canShowFile"
+				},
+				{
+					"command": "pullRequests.inFile.editor.unfoldAllMarkerRegions",
+					"when": "isInDiffEditor && pullRequests.canShowFile"
+				},
+				{
+					"command": "pullRequests.inFile.editor.foldAllExcept",
+					"when": "isInDiffEditor && pullRequests.canShowFile"
+				},
+				{
+					"command": "pullRequests.inFile.editor.unfoldAllExcept",
+					"when": "isInDiffEditor && pullRequests.canShowFile"
+				},
+				{
+					"command": "pullRequests.inFile.foldLevels.foldAll",
+					"when": "isInDiffEditor && pullRequests.canShowFile"
+				},
+				{
+					"command": "pullRequests.inFile.foldLevels.unfoldLevel",
+					"when": "isInDiffEditor && pullRequests.canShowFile"
+				}
+			],
+			"view/item/context": [
+				{
+					"command": "pullRequests.openLocalFile",
+					"when": "view == pullRequests.files && viewItem =~ /^pullRequestFile:(?!DELETED)/ && !pullRequests.viewingMerged",
+					"group": "inline@0"
+				},
+				{
+					"command": "pullRequests.openLocalFile",
+					"when": "view == pullRequests.files && viewItem =~ /^pullRequestFile:(?!DELETED)/ && !pullRequests.viewingMerged",
+					"group": "0_open@0"
+				},
+				{
+					"command": "pullRequests.openFileOnGitHub",
+					"when": "view == pullRequests.files && viewItem =~ /^pullRequestFile:/",
+					"group": "0_open@1"
+				},
+				{
+					"command": "pullRequests.openDiffOnGitHub",
+					"when": "view == pullRequests.files && viewItem =~ /^pullRequestFile:/",
+					"group": "0_open@2"
+				},
+				{
+					"command": "pullRequests.openOriginalFile",
+					"when": "view == pullRequests.files && viewItem =~ /^pullRequestFile:(MODIFIED|CHANGED|RENAMED|DELETED)/",
+					"group": "0_open@3"
+				},
+				{
+					"command": "pullRequests.copyGitHubFileLink",
+					"when": "view == pullRequests.files && viewItem =~ /^pullRequestFile:(?!DELETED)/ && !pullRequests.viewingMerged",
+					"group": "2_copy@4"
+				},
+				{
+					"command": "pullRequests.copyGitHubPullRequestFileLink",
+					"when": "view == pullRequests.files && viewItem =~ /^pullRequestFile:/",
+					"group": "2_copy@5"
+				},
+				{
+					"command": "pullRequests.compareHeadWithLocal",
+					"when": "view == pullRequests.files && viewItem =~ /^pullRequestFile:(?!DELETED)/ && !pullRequests.viewingMerged",
+					"group": "3_diff@0"
+				},
+				{
+					"command": "pullRequests.exportPdf",
+					"when": "view == pullRequests.files && viewItem =~ /^pullRequestFile:(?!DELETED)[A-Z]+:(markdown|html)$/ && !pullRequests.viewingMerged",
+					"group": "7_export@0"
+				},
+				{
+					"command": "pullRequests.exportChanges",
+					"when": "view == pullRequests.files && viewItem =~ /^pullRequestFile:(?!DELETED|ADDED)[A-Z]+:markdown$/ && !pullRequests.viewingMerged",
+					"group": "7_export@1"
+				},
+				{
+					"command": "pullRequests.openFolderOnGitHub",
+					"when": "view == pullRequests.files && viewItem =~ /^pullRequestFolder:(HERE|HEAD)$/",
+					"group": "0_open@1"
+				},
+				{
+					"command": "pullRequests.copyGitHubFolderLink",
+					"when": "view == pullRequests.files && viewItem =~ /^pullRequestFolder:(HERE|HEAD)$/ && !pullRequests.viewingMerged",
+					"group": "2_copy@4"
+				},
+				{
+					"command": "pullRequests.exportFolderZip",
+					"when": "view == pullRequests.files && viewItem =~ /^pullRequestFolder:(HERE|HEAD)$/",
+					"group": "7_export@0"
+				},
+				{
+					"command": "pullRequests.exportText",
+					"when": "view == pullRequests.files && viewItem =~ /^pullRequestFile:(?!DELETED)[A-Z]+:(markdown|html)$/ && !pullRequests.viewingMerged",
+					"group": "7_export@2"
+				}
+			],
+			"editor/title": [
+				{
+					"command": "pullRequests.showInFile",
+					"when": "isInDiffEditor && pullRequests.canShowFile",
+					"group": "navigation@4"
+				},
+				{
+					"command": "pullRequests.showAsDiff",
+					"when": "!isInDiffEditor && pullRequests.inFileView",
+					"group": "navigation@4"
+				},
+				{
+					"command": "pullRequests.refreshOverview",
+					"when": "activeWebviewPanelId == 'pullRequests.overview'",
+					"group": "navigation@99"
+				},
+				{
+					"command": "pullRequests.refreshChecks",
+					"when": "activeWebviewPanelId == 'pullRequests.actions'",
+					"group": "navigation@99"
+				},
+				{
+					"command": "pullRequests.sort",
+					"when": "activeWebviewPanelId == 'pullRequests.overlay'",
+					"group": "navigation@0"
+				},
+				{
+					"command": "pullRequests.refresh",
+					"when": "activeWebviewPanelId == 'pullRequests.overlay'",
+					"group": "navigation@1"
+				},
+				{
+					"command": "pullRequests.openLocalFile",
+					"when": "pullRequests.inPullRequestDiff && isInDiffEditor && !pullRequests.viewingMerged",
+					"group": "4_file@0"
+				},
+				{
+					"command": "pullRequests.markViewed",
+					"when": "pullRequests.inPullRequestDiff && !pullRequests.activeFileViewed && !pullRequests.viewingMerged",
+					"group": "navigation@1"
+				},
+				{
+					"command": "pullRequests.markNotViewed",
+					"when": "pullRequests.inPullRequestDiff && pullRequests.activeFileViewed && !pullRequests.viewingMerged",
+					"group": "navigation@1"
+				},
+				{
+					"command": "pullRequests.openDiffFromEditor",
+					"when": "!isInDiffEditor && !pullRequests.inPullRequestDiff && resourcePath in pullRequests.changedFiles",
+					"group": "navigation@0"
+				}
+			],
+			"modalEditor/editorTitle": [
+				{
+					"command": "pullRequests.sort",
+					"when": "activeWebviewPanelId == 'pullRequests.overlay'",
+					"group": "navigation@0"
+				},
+				{
+					"command": "pullRequests.refresh",
+					"when": "activeWebviewPanelId == 'pullRequests.overlay'",
+					"group": "navigation@1"
+				}
+			],
+			"editor/title/context": [
+				{
+					"command": "pullRequests.closeEditors",
+					"when": "pullRequests.inPullRequestDiff || resourcePath in pullRequests.changedFiles",
+					"group": "1_close@60"
+				}
+			]
+		}
+	}
+}

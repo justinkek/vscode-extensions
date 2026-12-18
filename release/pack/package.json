@@ -1,0 +1,31 @@
+{
+	"name": "extension-pack",
+	"displayName": "Git, Review and Editor Tools",
+	"description": "Installs every extension in this collection at once: pull requests, review comments, rendered Markdown diffs, Git history, search, fold levels, layouts, PDF and HTML viewing, and project switching.",
+	"publisher": "justinkek",
+	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/justinkek/vscode-extensions"
+	},
+	"version": "0.0.1",
+	"engines": {
+		"vscode": "^1.80.0"
+	},
+	"categories": [
+		"Extension Packs"
+	],
+	"extensionPack": [
+		"justinkek.better-git",
+		"justinkek.better-search",
+		"justinkek.fold-levels",
+		"justinkek.html-preview",
+		"justinkek.layout-modes",
+		"justinkek.markdown-diff",
+		"justinkek.open-project",
+		"justinkek.pdf-viewer",
+		"justinkek.pull-requests",
+		"justinkek.review-comments",
+		"justinkek.terminal-image-paste"
+	]
+}

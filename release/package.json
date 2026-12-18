@@ -1,0 +1,10 @@
+{
+	"name": "vscode-extensions-release",
+	"private": true,
+	"description": "Builds each releasable extension in vscode/extensions into one bundled file and packs it as a .vsix.",
+	"license": "MIT",
+	"devDependencies": {
+		"@vscode/vsce": "4.1.1",
+		"esbuild": "0.28.2"
+	}
+}

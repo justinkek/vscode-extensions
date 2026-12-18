@@ -1,0 +1,826 @@
+{
+	"name": "review-comments",
+	"displayName": "Review Comments",
+	"description": "A pull request's review threads in VS Code's comment boxes on text files and diffs, and in a list in the bottom panel.",
+	"publisher": "justinkek",
+	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/justinkek/vscode-extensions"
+	},
+	"version": "0.0.1",
+	"engines": {
+		"vscode": "^1.80.0"
+	},
+	"main": "./extension.js",
+	"activationEvents": [
+		"onStartupFinished"
+	],
+	"contributes": {
+		"viewsContainers": {
+			"panel": [
+				{
+					"id": "markdownDiffComments",
+					"title": "Review Comments",
+					"icon": "$(comment-discussion)"
+				}
+			]
+		},
+		"views": {
+			"markdownDiffComments": [
+				{
+					"id": "markdownDiff.comments",
+					"name": "Review Comments"
+				}
+			]
+		},
+		"commands": [
+			{
+				"command": "markdownDiff.nextThread",
+				"title": "Next Unresolved Comment",
+				"category": "Markdown Diff",
+				"icon": "$(comment-unresolved)"
+			},
+			{
+				"command": "markdownDiff.previousThread",
+				"title": "Previous Unresolved Comment",
+				"category": "Markdown Diff"
+			},
+			{
+				"command": "markdownDiff.filterComments",
+				"title": "Filter Comments…",
+				"category": "Markdown Diff",
+				"icon": {
+					"light": "media/filter-comments-light.svg",
+					"dark": "media/filter-comments-dark.svg"
+				}
+			},
+			{
+				"command": "markdownDiff.filterCommentsFiltered",
+				"title": "Filter Comments…",
+				"category": "Markdown Diff",
+				"icon": {
+					"light": "media/filter-comments-on-light.svg",
+					"dark": "media/filter-comments-on-dark.svg"
+				}
+			},
+			{
+				"command": "markdownDiff.filterCommentList",
+				"title": "Filter Comments…",
+				"category": "Markdown Diff",
+				"icon": {
+					"light": "media/filter-comments-light.svg",
+					"dark": "media/filter-comments-dark.svg"
+				}
+			},
+			{
+				"command": "markdownDiff.refreshComments",
+				"title": "Refresh",
+				"category": "Markdown Diff",
+				"icon": "$(refresh)"
+			},
+			{
+				"command": "markdownDiff.searchComments",
+				"title": "Filter by Text…",
+				"category": "Markdown Diff",
+				"icon": "$(search)"
+			},
+			{
+				"command": "markdownDiff.clearCommentSearch",
+				"title": "Clear Text Filter",
+				"category": "Markdown Diff",
+				"icon": "$(clear-all)"
+			},
+			{
+				"command": "markdownDiff.openComment",
+				"title": "Open Comment",
+				"category": "Markdown Diff"
+			},
+			{
+				"command": "markdownDiff.resolveThread",
+				"title": "Resolve",
+				"category": "Markdown Diff",
+				"icon": "$(check)"
+			},
+			{
+				"command": "markdownDiff.reopenThread",
+				"title": "Reopen",
+				"category": "Markdown Diff",
+				"icon": "$(issue-reopened)"
+			},
+			{
+				"command": "markdownDiff.text.startReview",
+				"enablement": "commentThread != sending && commentThread != unresolved-sending && commentThread != resolved-sending",
+				"title": "Start Review",
+				"category": "Markdown Diff"
+			},
+			{
+				"command": "markdownDiff.text.addReviewComment",
+				"enablement": "commentThread != sending && commentThread != unresolved-sending && commentThread != resolved-sending",
+				"title": "Add Review Comment",
+				"category": "Markdown Diff"
+			},
+			{
+				"command": "markdownDiff.text.addSingleComment",
+				"enablement": "commentThread != sending && commentThread != unresolved-sending && commentThread != resolved-sending",
+				"title": "Add Comment",
+				"category": "Markdown Diff"
+			},
+			{
+				"command": "markdownDiff.text.reply",
+				"enablement": "commentThread != sending && commentThread != unresolved-sending && commentThread != resolved-sending",
+				"title": "Reply",
+				"category": "Markdown Diff"
+			},
+			{
+				"command": "markdownDiff.text.suggest",
+				"enablement": "commentThread != sending && commentThread != unresolved-sending && commentThread != resolved-sending",
+				"title": "Suggest Change",
+				"category": "Markdown Diff",
+				"icon": "$(diff)"
+			},
+			{
+				"command": "markdownDiff.text.previewReply",
+				"enablement": "commentThread != sending && commentThread != unresolved-sending && commentThread != resolved-sending",
+				"title": "Preview",
+				"category": "Markdown Diff"
+			},
+			{
+				"command": "markdownDiff.text.preview",
+				"enablement": "comment != sending",
+				"title": "Preview",
+				"category": "Markdown Diff"
+			},
+			{
+				"command": "markdownDiff.text.backToEdit",
+				"title": "Edit",
+				"category": "Markdown Diff",
+				"icon": "$(edit)"
+			},
+			{
+				"command": "markdownDiff.text.edit",
+				"title": "Edit Comment",
+				"category": "Markdown Diff",
+				"icon": "$(edit)"
+			},
+			{
+				"command": "markdownDiff.text.delete",
+				"title": "Delete Comment",
+				"category": "Markdown Diff",
+				"icon": "$(trash)"
+			},
+			{
+				"command": "markdownDiff.text.copyLink",
+				"title": "Copy Link",
+				"category": "Markdown Diff",
+				"icon": "$(link)"
+			},
+			{
+				"command": "markdownDiff.text.openOnGitHub",
+				"title": "Open on GitHub",
+				"category": "Markdown Diff",
+				"icon": "$(link-external)"
+			},
+			{
+				"command": "markdownDiff.text.copyMarkdown",
+				"title": "Copy Markdown",
+				"category": "Markdown Diff"
+			},
+			{
+				"command": "markdownDiff.text.referenceInNewIssue",
+				"title": "Reference in New Issue",
+				"category": "Markdown Diff"
+			},
+			{
+				"command": "markdownDiff.text.quoteReply",
+				"title": "Quote reply",
+				"category": "Markdown Diff"
+			},
+			{
+				"command": "markdownDiff.text.attach",
+				"enablement": "commentThread != sending && commentThread != unresolved-sending && commentThread != resolved-sending",
+				"title": "Attach File…",
+				"category": "Markdown Diff",
+				"icon": "$(file-media)"
+			},
+			{
+				"command": "markdownDiff.text.commentOnFile",
+				"title": "Comment on File",
+				"category": "Markdown Diff",
+				"icon": "$(comment)"
+			},
+			{
+				"command": "markdownDiff.text.minimize",
+				"title": "Hide",
+				"category": "Markdown Diff"
+			},
+			{
+				"command": "markdownDiff.text.unminimize",
+				"title": "Unhide",
+				"category": "Markdown Diff"
+			},
+			{
+				"command": "markdownDiff.text.showHidden",
+				"title": "Show to me",
+				"category": "Markdown Diff",
+				"icon": "$(eye)"
+			},
+			{
+				"command": "markdownDiff.text.hideHidden",
+				"title": "Fold Hidden Comment",
+				"category": "Markdown Diff",
+				"icon": "$(eye-closed)"
+			},
+			{
+				"command": "markdownDiff.text.applySuggestion",
+				"title": "Apply Suggestion",
+				"category": "Markdown Diff",
+				"icon": "$(check)"
+			},
+			{
+				"command": "markdownDiff.text.saveEdit",
+				"enablement": "comment != sending",
+				"title": "Save",
+				"category": "Markdown Diff"
+			},
+			{
+				"command": "markdownDiff.text.cancelEdit",
+				"enablement": "comment != sending",
+				"title": "Cancel",
+				"category": "Markdown Diff"
+			},
+			{
+				"command": "markdownDiff.text.resolve",
+				"enablement": "commentThread != sending && commentThread != unresolved-sending && commentThread != resolved-sending",
+				"title": "Resolve Conversation",
+				"category": "Markdown Diff",
+				"icon": "$(check)"
+			},
+			{
+				"command": "markdownDiff.text.replyAndResolve",
+				"enablement": "commentThread != sending && commentThread != unresolved-sending && commentThread != resolved-sending",
+				"title": "Reply and Resolve",
+				"category": "Markdown Diff"
+			},
+			{
+				"command": "markdownDiff.text.reopen",
+				"title": "Unresolve",
+				"category": "Markdown Diff",
+				"icon": "$(issue-reopened)"
+			},
+			{
+				"command": "markdownDiff.text.refresh",
+				"title": "Refresh Comments in Editors",
+				"category": "Markdown Diff",
+				"icon": "$(refresh)"
+			},
+			{
+				"command": "markdownDiff.text.editFocused",
+				"title": "Edit Focused Comment",
+				"category": "Markdown Diff"
+			},
+			{
+				"command": "markdownDiff.text.deleteFocused",
+				"title": "Delete Focused Comment",
+				"category": "Markdown Diff"
+			},
+			{
+				"command": "markdownDiff.text.copyLinkFocused",
+				"title": "Copy Link to Focused Comment",
+				"category": "Markdown Diff"
+			},
+			{
+				"command": "markdownDiff.text.collapseAll",
+				"title": "Collapse All Comments",
+				"category": "Markdown Diff",
+				"icon": "$(collapse-all)"
+			},
+			{
+				"command": "markdownDiff.text.goToReview",
+				"title": "Go to Review",
+				"category": "Markdown Diff",
+				"icon": "$(preview)"
+			},
+			{
+				"command": "markdownDiff.text.submitReview",
+				"title": "Finish Review…",
+				"category": "Markdown Diff",
+				"icon": "$(pass)"
+			},
+			{
+				"command": "markdownDiff.text.discardReview",
+				"title": "Discard Review…",
+				"category": "Markdown Diff",
+				"icon": "$(discard)"
+			},
+			{
+				"command": "markdownDiff.openLatest",
+				"title": "Outdated - Open latest",
+				"category": "Markdown Diff",
+				"icon": "$(warning)"
+			},
+			{
+				"command": "markdownDiff.commentOnFile",
+				"title": "Comment on File",
+				"category": "Markdown Diff",
+				"icon": "$(comment)"
+			},
+			{
+				"command": "markdownDiff.copyThreadLink",
+				"title": "Copy Link",
+				"category": "Markdown Diff"
+			},
+			{
+				"command": "markdownDiff.openThreadOnGitHub",
+				"title": "Open on GitHub",
+				"category": "Markdown Diff"
+			}
+		],
+		"keybindings": [
+			{
+				"key": "alt+f9",
+				"command": "markdownDiff.nextThread",
+				"when": "pullRequests.hasCurrent && !markdownDiff.typing"
+			},
+			{
+				"key": "shift+alt+f9",
+				"command": "markdownDiff.previousThread",
+				"when": "pullRequests.hasCurrent && !markdownDiff.typing"
+			},
+			{
+				"key": "e",
+				"command": "markdownDiff.text.editFocused",
+				"when": "commentFocused && commentController == markdownDiff.text && !commentEditorFocused && !inputFocus && comment =~ /canEdit/"
+			},
+			{
+				"key": "d",
+				"command": "markdownDiff.text.deleteFocused",
+				"when": "commentFocused && commentController == markdownDiff.text && !commentEditorFocused && !inputFocus && comment =~ /canDelete/"
+			},
+			{
+				"key": "c",
+				"command": "markdownDiff.text.copyLinkFocused",
+				"when": "commentFocused && commentController == markdownDiff.text && !commentEditorFocused && !inputFocus"
+			}
+		],
+		"menus": {
+			"editor/context": [
+				{
+					"command": "markdownDiff.text.commentOnFile",
+					"when": "markdownDiff.textPrFile",
+					"group": "8_pullRequest@0"
+				}
+			],
+			"editor/title": [
+				{
+					"command": "markdownDiff.openLatest",
+					"when": "resource in markdownDiff.outdatedFiles",
+					"group": "navigation@-2"
+				},
+				{
+					"command": "markdownDiff.text.commentOnFile",
+					"when": "(isInDiffEditor || pullRequests.inFileView) && markdownDiff.textPrFile",
+					"group": "navigation@2"
+				},
+				{
+					"command": "markdownDiff.filterComments",
+					"when": "(isInDiffEditor || pullRequests.inFileView) && markdownDiff.textPrFile && !markdownDiff.commentsFiltered",
+					"group": "navigation@1"
+				},
+				{
+					"command": "markdownDiff.filterCommentsFiltered",
+					"when": "(isInDiffEditor || pullRequests.inFileView) && markdownDiff.textPrFile && markdownDiff.commentsFiltered",
+					"group": "navigation@1"
+				},
+				{
+					"command": "markdownDiff.filterComments",
+					"when": "(activeWebviewPanelId == 'markdownDiff.page' || activeCustomEditorId == 'markdownDiff.file') && !markdownDiff.commentsFiltered",
+					"group": "navigation"
+				},
+				{
+					"command": "markdownDiff.filterCommentsFiltered",
+					"when": "(activeWebviewPanelId == 'markdownDiff.page' || activeCustomEditorId == 'markdownDiff.file') && markdownDiff.commentsFiltered",
+					"group": "navigation"
+				}
+			],
+			"commandPalette": [
+				{
+					"command": "markdownDiff.openLatest",
+					"when": "resource in markdownDiff.outdatedFiles"
+				},
+				{
+					"command": "markdownDiff.openComment",
+					"when": "false"
+				},
+				{
+					"command": "markdownDiff.resolveThread",
+					"when": "false"
+				},
+				{
+					"command": "markdownDiff.reopenThread",
+					"when": "false"
+				},
+				{
+					"command": "markdownDiff.refreshComments",
+					"when": "view == markdownDiff.comments"
+				},
+				{
+					"command": "markdownDiff.searchComments",
+					"when": "view == markdownDiff.comments"
+				},
+				{
+					"command": "markdownDiff.filterCommentList",
+					"when": "markdownDiff.hasComments"
+				},
+				{
+					"command": "markdownDiff.clearCommentSearch",
+					"when": "markdownDiff.commentSearch"
+				},
+				{
+					"command": "markdownDiff.text.startReview",
+					"when": "false"
+				},
+				{
+					"command": "markdownDiff.text.addReviewComment",
+					"when": "false"
+				},
+				{
+					"command": "markdownDiff.text.addSingleComment",
+					"when": "false"
+				},
+				{
+					"command": "markdownDiff.text.reply",
+					"when": "false"
+				},
+				{
+					"command": "markdownDiff.text.suggest",
+					"when": "false"
+				},
+				{
+					"command": "markdownDiff.text.previewReply",
+					"when": "false"
+				},
+				{
+					"command": "markdownDiff.text.preview",
+					"when": "false"
+				},
+				{
+					"command": "markdownDiff.text.backToEdit",
+					"when": "false"
+				},
+				{
+					"command": "markdownDiff.text.edit",
+					"when": "false"
+				},
+				{
+					"command": "markdownDiff.text.delete",
+					"when": "false"
+				},
+				{
+					"command": "markdownDiff.text.copyLink",
+					"when": "false"
+				},
+				{
+					"command": "markdownDiff.text.openOnGitHub",
+					"when": "false"
+				},
+				{
+					"command": "markdownDiff.text.quoteReply",
+					"when": "false"
+				},
+				{
+					"command": "markdownDiff.text.attach",
+					"when": "false"
+				},
+				{
+					"command": "markdownDiff.text.commentOnFile",
+					"when": "markdownDiff.textPrFile"
+				},
+				{
+					"command": "markdownDiff.text.minimize",
+					"when": "false"
+				},
+				{
+					"command": "markdownDiff.text.unminimize",
+					"when": "false"
+				},
+				{
+					"command": "markdownDiff.text.showHidden",
+					"when": "false"
+				},
+				{
+					"command": "markdownDiff.text.hideHidden",
+					"when": "false"
+				},
+				{
+					"command": "markdownDiff.text.applySuggestion",
+					"when": "false"
+				},
+				{
+					"command": "markdownDiff.text.saveEdit",
+					"when": "false"
+				},
+				{
+					"command": "markdownDiff.text.cancelEdit",
+					"when": "false"
+				},
+				{
+					"command": "markdownDiff.text.resolve",
+					"when": "false"
+				},
+				{
+					"command": "markdownDiff.text.replyAndResolve",
+					"when": "false"
+				},
+				{
+					"command": "markdownDiff.text.reopen",
+					"when": "false"
+				},
+				{
+					"command": "markdownDiff.text.collapseAll",
+					"when": "false"
+				},
+				{
+					"command": "markdownDiff.text.goToReview",
+					"when": "markdownDiff.reviewing"
+				},
+				{
+					"command": "markdownDiff.text.submitReview",
+					"when": "markdownDiff.reviewing"
+				},
+				{
+					"command": "markdownDiff.text.discardReview",
+					"when": "markdownDiff.reviewing"
+				},
+				{
+					"command": "markdownDiff.commentOnFile",
+					"when": "pullRequests.hasCurrent"
+				},
+				{
+					"command": "markdownDiff.copyThreadLink",
+					"when": "false"
+				},
+				{
+					"command": "markdownDiff.openThreadOnGitHub",
+					"when": "false"
+				},
+				{
+					"command": "markdownDiff.filterCommentsFiltered",
+					"when": "false"
+				},
+				{
+					"command": "markdownDiff.text.copyMarkdown",
+					"when": "false"
+				},
+				{
+					"command": "markdownDiff.text.referenceInNewIssue",
+					"when": "false"
+				}
+			],
+			"view/item/context": [
+				{
+					"command": "markdownDiff.resolveThread",
+					"when": "view == markdownDiff.comments && viewItem == unresolved",
+					"group": "inline"
+				},
+				{
+					"command": "markdownDiff.reopenThread",
+					"when": "view == markdownDiff.comments && viewItem == resolved",
+					"group": "inline"
+				},
+				{
+					"command": "markdownDiff.commentOnFile",
+					"when": "view == pullRequests.files && viewItem =~ /^pullRequestFile:/ && !pullRequests.viewingMerged",
+					"group": "4_comment@0"
+				},
+				{
+					"command": "markdownDiff.openThreadOnGitHub",
+					"when": "view == markdownDiff.comments && viewItem =~ /resolved$/",
+					"group": "1_link@1"
+				},
+				{
+					"command": "markdownDiff.copyThreadLink",
+					"when": "view == markdownDiff.comments && viewItem =~ /resolved$/",
+					"group": "1_link@2"
+				}
+			],
+			"view/title": [
+				{
+					"command": "markdownDiff.filterCommentList",
+					"when": "view == markdownDiff.comments && (markdownDiff.hasComments || markdownDiff.commentSearch)",
+					"group": "navigation@1"
+				},
+				{
+					"command": "markdownDiff.nextThread",
+					"when": "view == markdownDiff.comments && markdownDiff.hasComments",
+					"group": "navigation@-1"
+				},
+				{
+					"command": "markdownDiff.refreshComments",
+					"when": "view == markdownDiff.comments",
+					"group": "navigation@2"
+				}
+			],
+			"comments/commentThread/context": [
+				{
+					"command": "markdownDiff.text.suggest",
+					"group": "inline@3",
+					"when": "commentController == markdownDiff.text"
+				},
+				{
+					"command": "markdownDiff.text.startReview",
+					"group": "inline@1",
+					"when": "commentController == markdownDiff.text && !markdownDiff.reviewing"
+				},
+				{
+					"command": "markdownDiff.text.addReviewComment",
+					"group": "inline@1",
+					"when": "commentController == markdownDiff.text && markdownDiff.reviewing"
+				},
+				{
+					"command": "markdownDiff.text.addSingleComment",
+					"group": "inline@0",
+					"when": "commentController == markdownDiff.text && commentThreadIsEmpty && !markdownDiff.reviewing"
+				},
+				{
+					"command": "markdownDiff.text.reply",
+					"group": "inline@0",
+					"when": "commentController == markdownDiff.text && !commentThreadIsEmpty && !markdownDiff.reviewing"
+				},
+				{
+					"command": "markdownDiff.text.resolve",
+					"when": "commentController == markdownDiff.text && !commentThreadIsEmpty && commentThread =~ /^unresolved/ && commentIsEmpty",
+					"group": "inline@4"
+				},
+				{
+					"command": "markdownDiff.text.replyAndResolve",
+					"when": "commentController == markdownDiff.text && !commentThreadIsEmpty && commentThread =~ /^unresolved/ && !commentIsEmpty",
+					"group": "inline@4"
+				},
+				{
+					"command": "markdownDiff.text.attach",
+					"group": "inline@5",
+					"when": "commentController == markdownDiff.text"
+				},
+				{
+					"command": "markdownDiff.text.previewReply",
+					"group": "inline@6",
+					"when": "commentController == markdownDiff.text"
+				}
+			],
+			"comments/commentThread/title": [
+				{
+					"command": "markdownDiff.text.submitReview",
+					"when": "commentController == markdownDiff.text && markdownDiff.reviewing",
+					"group": "inline@0"
+				},
+				{
+					"command": "markdownDiff.text.goToReview",
+					"when": "commentController == markdownDiff.text && markdownDiff.reviewing",
+					"group": "inline@0"
+				},
+				{
+					"command": "markdownDiff.text.discardReview",
+					"when": "commentController == markdownDiff.text && markdownDiff.reviewing",
+					"group": "inline@0"
+				},
+				{
+					"command": "markdownDiff.text.resolve",
+					"group": "inline@1",
+					"when": "commentController == markdownDiff.text && commentThread =~ /^unresolved/"
+				},
+				{
+					"command": "markdownDiff.text.reopen",
+					"group": "inline@1",
+					"when": "commentController == markdownDiff.text && commentThread =~ /^resolved/"
+				},
+				{
+					"command": "markdownDiff.text.refresh",
+					"group": "inline@2",
+					"when": "commentController == markdownDiff.text"
+				},
+				{
+					"command": "markdownDiff.text.collapseAll",
+					"when": "commentController == markdownDiff.text",
+					"group": "inline@3"
+				}
+			],
+			"comments/comment/title": [
+				{
+					"command": "markdownDiff.text.showHidden",
+					"group": "inline@0",
+					"when": "commentController == markdownDiff.text && comment =~ /(^| )folded/"
+				},
+				{
+					"command": "markdownDiff.text.hideHidden",
+					"group": "inline@0",
+					"when": "commentController == markdownDiff.text && comment =~ /unfolded/"
+				},
+				{
+					"command": "markdownDiff.text.applySuggestion",
+					"group": "inline@1",
+					"when": "commentController == markdownDiff.text && comment =~ /hasSuggestion/"
+				},
+				{
+					"command": "markdownDiff.text.edit",
+					"group": "inline@2",
+					"when": "commentController == markdownDiff.text && comment =~ /canEdit/"
+				},
+				{
+					"command": "markdownDiff.text.edit",
+					"when": "commentController == markdownDiff.text && comment =~ /canEdit/",
+					"group": "2_mine@1"
+				},
+				{
+					"command": "markdownDiff.text.backToEdit",
+					"group": "inline@2",
+					"when": "commentController == markdownDiff.text && comment =~ /previewing/"
+				},
+				{
+					"command": "markdownDiff.text.copyLink",
+					"group": "1_github@1",
+					"when": "commentController == markdownDiff.text"
+				},
+				{
+					"command": "markdownDiff.text.copyMarkdown",
+					"when": "commentController == markdownDiff.text",
+					"group": "1_github@2"
+				},
+				{
+					"command": "markdownDiff.text.referenceInNewIssue",
+					"when": "commentController == markdownDiff.text",
+					"group": "1_github@4"
+				},
+				{
+					"command": "markdownDiff.text.openOnGitHub",
+					"group": "1_github@5",
+					"when": "commentController == markdownDiff.text"
+				},
+				{
+					"command": "markdownDiff.text.delete",
+					"group": "2_mine@3",
+					"when": "commentController == markdownDiff.text && comment =~ /canDelete/"
+				},
+				{
+					"command": "markdownDiff.text.minimize",
+					"group": "2_mine@2",
+					"when": "commentController == markdownDiff.text && comment =~ /canMinimize/"
+				},
+				{
+					"command": "markdownDiff.text.unminimize",
+					"group": "2_mine@2",
+					"when": "commentController == markdownDiff.text && comment =~ /canUnminimize/"
+				},
+				{
+					"command": "markdownDiff.text.quoteReply",
+					"group": "1_github@3",
+					"when": "commentController == markdownDiff.text && comment =~ /^(?!.*(draft|previewing))/"
+				}
+			],
+			"comments/comment/context": [
+				{
+					"command": "markdownDiff.text.saveEdit",
+					"group": "inline@1",
+					"when": "commentController == markdownDiff.text"
+				},
+				{
+					"command": "markdownDiff.text.cancelEdit",
+					"group": "inline@2",
+					"when": "commentController == markdownDiff.text"
+				},
+				{
+					"command": "markdownDiff.text.preview",
+					"group": "inline@3",
+					"when": "commentController == markdownDiff.text"
+				}
+			],
+			"editor/title/context": [
+				{
+					"command": "markdownDiff.text.commentOnFile",
+					"when": "markdownDiff.textPrFile",
+					"group": "8_pullRequest@0"
+				}
+			]
+		},
+		"configuration": {
+			"title": "Review Comments",
+			"properties": {
+				"markdownDiff.textComments": {
+					"type": "string",
+					"enum": [
+						"auto",
+						"on",
+						"off"
+					],
+					"default": "auto",
+					"enumDescriptions": [
+						"Only while the GitHub Pull Requests extension isn't installed or is turned off, so the two don't both draw the same threads",
+						"Always",
+						"Never"
+					],
+					"description": "Show the pull request's review threads in VS Code's comment boxes on text files and diffs. Takes effect after a window reload."
+				}
+			}
+		}
+	}
+}

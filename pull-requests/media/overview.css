@@ -1,0 +1,1048 @@
+/* A pull request's overview, in the theme's own colours */
+body {
+	margin: 0;
+	padding: 20px 32px 40px;
+	color: var(--vscode-foreground);
+	font-family: var(--vscode-font-family);
+	font-size: var(--vscode-font-size);
+	line-height: 1.5;
+	background: var(--vscode-editor-background);
+}
+#page {
+	max-width: 1100px;
+	margin: 0 auto;
+}
+/* The whole page answers its right-click menu, not only where there's text */
+.overview {
+	min-height: calc(100vh - 60px);
+}
+/* Wide content stays in its box: a long word or code wraps, and a table or
+   code block scrolls sideways inside it */
+main,
+.description,
+.bubble {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+.markdown table {
+	display: block;
+	max-width: 100%;
+	overflow-x: auto;
+	border-collapse: collapse;
+}
+.markdown th,
+.markdown td {
+	padding: 4px 10px;
+	border: 1px solid var(--vscode-panel-border, var(--vscode-widget-border, rgba(128, 128, 128, 0.3)));
+	overflow-wrap: normal;
+	min-width: 80px;
+}
+.markdown code {
+	overflow-wrap: anywhere;
+}
+.markdown pre {
+	max-width: 100%;
+	white-space: pre;
+	overflow-wrap: normal;
+}
+a {
+	color: var(--vscode-textLink-foreground);
+	text-decoration: none;
+}
+a:hover {
+	text-decoration: underline;
+}
+code {
+	padding: 1px 5px;
+	border-radius: 4px;
+	font-family: var(--vscode-editor-font-family);
+	font-size: 0.92em;
+	background: var(--vscode-textCodeBlock-background);
+}
+h1 {
+	margin: 0 0 8px;
+	font-size: 1.7em;
+	font-weight: 600;
+	line-height: 1.25;
+}
+h1 .number {
+	color: var(--vscode-descriptionForeground);
+	font-weight: 400;
+}
+aside h2,
+.conversation > h2 {
+	margin: 0 0 8px;
+	font-size: 0.85em;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	color: var(--vscode-descriptionForeground);
+}
+.top {
+	padding-bottom: 14px;
+	margin-bottom: 18px;
+	border-bottom: 1px solid var(--vscode-panel-border, var(--vscode-widget-border, transparent));
+}
+.meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+}
+.meta .base {
+	min-height: 0;
+	padding: 0 5px;
+	border-radius: 4px;
+	font-family: var(--vscode-editor-font-family);
+	font-size: 0.92em;
+}
+.meta .base::after {
+	content: "▾";
+	margin-left: 5px;
+	opacity: 0.7;
+}
+#baseError:empty {
+	display: none;
+}
+/* Where it stands, in one line under the title, so a narrow editor shows it
+   without scrolling to the side column */
+.statusline {
+	margin-top: 8px;
+	font-weight: 600;
+}
+/* Why a merge can't go ahead, under its button */
+.merge .reason {
+	margin-top: 6px;
+}
+.state {
+	padding: 2px 10px;
+	border-radius: 12px;
+	font-weight: 600;
+	color: #fff;
+}
+.state.open {
+	background: #2da44e;
+}
+.state.draft {
+	background: #6e7781;
+}
+.state.merged {
+	background: #8250df;
+}
+.state.closed {
+	background: #cf222e;
+}
+.state.conflict {
+	background: #bc4c00;
+}
+.avatar {
+	display: inline-block;
+	width: 20px;
+	height: 20px;
+	border-radius: 50%;
+	vertical-align: middle;
+	background: var(--vscode-badge-background);
+}
+.labels {
+	margin-top: 8px;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+.label {
+	padding: 0 8px;
+	border-radius: 10px;
+	font-size: 0.9em;
+	border: 1px solid var(--label);
+	color: var(--vscode-foreground);
+}
+.columns {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 200px;
+	gap: 24px;
+}
+@media (max-width: 700px) {
+	.columns {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+.description,
+.bubble {
+	border: 1px solid var(--vscode-panel-border, var(--vscode-widget-border, transparent));
+	border-radius: 6px;
+}
+.description {
+	padding: 4px 16px;
+	margin-bottom: 24px;
+}
+.markdown img {
+	max-width: 100%;
+}
+.markdown pre {
+	padding: 10px;
+	overflow: auto;
+	border-radius: 6px;
+	background: var(--vscode-textCodeBlock-background);
+}
+.markdown pre code {
+	padding: 0;
+	background: none;
+}
+.comment {
+	display: flex;
+	gap: 10px;
+	margin-bottom: 14px;
+}
+.comment > .avatar {
+	width: 32px;
+	height: 32px;
+	flex: none;
+}
+.bubble {
+	flex: 1;
+	min-width: 0;
+}
+.bubble header {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 6px 12px;
+	border-bottom: 1px solid var(--vscode-panel-border, var(--vscode-widget-border, transparent));
+	background: var(--vscode-sideBar-background);
+	border-radius: 6px 6px 0 0;
+}
+.bubble .body {
+	padding: 2px 12px;
+}
+.bubble header .grow {
+	flex: 1;
+}
+.bubble header .path {
+	margin-left: 4px;
+	font-size: 0.85em;
+}
+.badge {
+	padding: 0 7px;
+	border: 1px solid var(--vscode-panel-border, var(--vscode-widget-border, rgba(128, 128, 128, 0.4)));
+	border-radius: 10px;
+	font-size: 0.85em;
+	color: var(--vscode-descriptionForeground);
+}
+.reactions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	padding: 0 12px 8px;
+}
+.reaction {
+	padding: 0 8px;
+	border: 1px solid var(--vscode-panel-border, var(--vscode-widget-border, rgba(128, 128, 128, 0.4)));
+	border-radius: 12px;
+	font-size: 0.9em;
+}
+/* A long comment shows its first lines, faded out, until Show more */
+.collapsible.folded {
+	max-height: 320px;
+	overflow: hidden;
+	-webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent);
+	mask-image: linear-gradient(to bottom, #000 70%, transparent);
+}
+.show-more {
+	display: block;
+	margin: 0 12px 10px;
+	padding: 2px 10px;
+}
+/* The timeline: a line down the left, each event a row on it, as GitHub's */
+.timeline {
+	position: relative;
+}
+.timeline::before {
+	content: "";
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	left: 57px;
+	border-left: 2px solid var(--vscode-panel-border, var(--vscode-widget-border, rgba(128, 128, 128, 0.3)));
+	z-index: -1;
+}
+.timeline > .comment,
+.review-item .nested > .comment,
+.review-item .nested > details.folded {
+	position: relative;
+	background: var(--vscode-editor-background);
+}
+.event {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0 0 12px 44px;
+	min-height: 28px;
+}
+.event .icon {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: 28px;
+	height: 28px;
+	border-radius: 50%;
+	font-size: 0.95em;
+	background: var(--vscode-sideBar-background, var(--vscode-editor-background));
+	border: 1px solid var(--vscode-panel-border, var(--vscode-widget-border, transparent));
+}
+.event .icon.pass {
+	color: #fff;
+	background: #2da44e;
+}
+.event .icon.fail {
+	color: #fff;
+	background: #cf222e;
+}
+.event .icon.merged {
+	color: #fff;
+	background: #8250df;
+}
+.event .icon.new {
+	color: #fff;
+	background: #0969da;
+	font-weight: 700;
+}
+.event .what {
+	flex: 1;
+	min-width: 0;
+}
+.event.marker .what {
+	font-size: 1.05em;
+}
+.commits ul {
+	margin: -4px 0 12px 80px;
+	padding: 0;
+	list-style: none;
+}
+.commit {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 3px 0;
+}
+.commit .avatars {
+	display: inline-flex;
+	flex: none;
+}
+.commit .avatars .avatar + .avatar {
+	margin-left: -8px;
+}
+.commit .headline {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	font-family: var(--vscode-editor-font-family);
+}
+.commit .headline a {
+	color: var(--vscode-foreground);
+}
+.commit .verified {
+	padding: 0 7px;
+	border: 1px solid #2da44e;
+	border-radius: 10px;
+	font-size: 0.85em;
+	color: #2da44e;
+}
+.commit .dot {
+	width: 14px;
+	text-align: center;
+}
+.commit .dot.pass {
+	color: var(--check-pass);
+}
+.commit .dot.fail {
+	color: var(--check-fail);
+}
+.commit .dot.pending {
+	color: var(--check-pending);
+}
+.commit .sha {
+	font-family: var(--vscode-editor-font-family);
+	color: var(--vscode-descriptionForeground);
+}
+/* A review's comments sit under the row saying what it did */
+.review-item .nested {
+	margin-left: 44px;
+}
+.review-item .more {
+	margin: -6px 0 12px 42px;
+}
+.size {
+	margin-top: 6px;
+}
+.milestone {
+	margin-bottom: 16px;
+}
+button {
+	padding: 4px 12px;
+	border: 1px solid var(--vscode-button-border, var(--vscode-input-border, var(--vscode-widget-border, transparent)));
+	border-radius: 2px;
+	cursor: pointer;
+	font: inherit;
+	color: var(--vscode-button-secondaryForeground);
+	background: var(--vscode-button-secondaryBackground);
+}
+#post,
+button.primary {
+	color: var(--vscode-button-foreground);
+	background: var(--vscode-button-background);
+}
+/* The review and merge boxes under the conversation */
+.review,
+.merge,
+.deployments {
+	margin-top: 24px;
+	padding: 12px 16px;
+	border: 1px solid var(--vscode-panel-border, var(--vscode-widget-border, transparent));
+	border-radius: 6px;
+}
+.review h2,
+.merge h2 {
+	margin-top: 0;
+}
+.review .bar {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 5px 8px;
+	margin-bottom: 8px;
+	border-radius: 4px;
+	color: var(--vscode-descriptionForeground);
+	background: var(--vscode-editorWidget-background, rgba(128, 128, 128, 0.12));
+}
+.review.pending .bar {
+	font-weight: 600;
+	color: var(--vscode-button-foreground);
+	background: var(--vscode-button-background);
+}
+.review .count {
+	min-width: 18px;
+	padding: 0 5px;
+	box-sizing: border-box;
+	border-radius: 9px;
+	text-align: center;
+	color: var(--vscode-badge-foreground);
+	background: var(--vscode-badge-background);
+}
+#reviewText {
+	width: 100%;
+	min-height: 60px;
+	box-sizing: border-box;
+	padding: 8px;
+	border: 1px solid var(--vscode-input-border, transparent);
+	border-radius: 2px;
+	resize: vertical;
+	font: inherit;
+	color: var(--vscode-input-foreground);
+	background: var(--vscode-input-background);
+}
+#reviewText:focus {
+	outline: 1px solid var(--vscode-focusBorder);
+}
+/* Where its branch was deployed: one line, opening to each environment */
+.deployments summary {
+	cursor: pointer;
+}
+.deployments .status {
+	margin: 8px 0 0;
+	padding: 0;
+	list-style: none;
+}
+.deployments .status li {
+	padding: 3px 0;
+}
+.deployments .mark {
+	display: inline-block;
+	width: 18px;
+}
+.view-deployment {
+	margin-left: 4px;
+}
+.merge .status {
+	margin: 0 0 10px;
+	padding: 0;
+	list-style: none;
+}
+.merge .status li {
+	padding: 3px 0;
+}
+.merge .status .mark {
+	display: inline-block;
+	width: 18px;
+}
+.actions.start {
+	justify-content: flex-start;
+	flex-wrap: wrap;
+}
+.actions .grow {
+	flex: 1;
+}
+select {
+	padding: 3px 4px;
+	border: 1px solid var(--vscode-dropdown-border, transparent);
+	border-radius: 2px;
+	font: inherit;
+	color: var(--vscode-dropdown-foreground);
+	background: var(--vscode-dropdown-background);
+}
+.delete,
+.bypass {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	color: var(--vscode-descriptionForeground);
+}
+.bypass {
+	margin-top: 8px;
+}
+button.danger {
+	color: var(--vscode-button-foreground);
+	background: var(--vscode-errorForeground);
+}
+button:disabled {
+	opacity: 0.6;
+	cursor: default;
+}
+button[aria-busy="true"]:disabled {
+	opacity: 1;
+	cursor: progress;
+}
+/* The button sending its box spins, as the rendered diff's do */
+button[aria-busy="true"]::before {
+	content: "";
+	display: inline-block;
+	width: 0.75em;
+	height: 0.75em;
+	margin-right: 6px;
+	vertical-align: -1px;
+	border: 2px solid currentColor;
+	border-right-color: transparent;
+	border-radius: 50%;
+	animation: busy-spin 0.8s linear infinite;
+}
+@keyframes busy-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	button[aria-busy="true"]::before {
+		animation: none;
+		border-right-color: currentColor;
+		opacity: 0.6;
+	}
+}
+#add textarea,
+#editForm textarea,
+#editForm input {
+	width: 100%;
+	min-height: 90px;
+	box-sizing: border-box;
+	padding: 8px;
+	border: 1px solid var(--vscode-input-border, transparent);
+	border-radius: 2px;
+	resize: vertical;
+	font: inherit;
+	color: var(--vscode-input-foreground);
+	background: var(--vscode-input-background);
+}
+#add textarea:focus,
+#editForm textarea:focus,
+#editForm input:focus {
+	outline: 1px solid var(--vscode-focusBorder);
+}
+.actions {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 10px;
+	margin-top: 8px;
+}
+aside ul {
+	margin: 0 0 22px;
+	padding: 0;
+	list-style: none;
+}
+aside li {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 3px 0;
+}
+.people .who {
+	flex: 1;
+}
+.check .mark {
+	width: 14px;
+	text-align: center;
+}
+/* A check opens to what it concluded, its summary and its links */
+aside li.check {
+	display: block;
+}
+.check details > summary {
+	color: var(--vscode-foreground);
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	cursor: pointer;
+	list-style: none;
+}
+.check details > summary::-webkit-details-marker {
+	display: none;
+}
+.check details[open] > summary {
+	font-weight: 600;
+}
+.check .detail {
+	margin: 4px 0 6px 20px;
+	font-size: 0.9em;
+	overflow-wrap: anywhere;
+}
+.check .summary {
+	margin-top: 4px;
+	white-space: pre-wrap;
+	color: var(--vscode-descriptionForeground);
+}
+.check .links {
+	margin-top: 6px;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px;
+}
+/* Edit beside the Reviewers and Labels headings */
+aside h2 {
+	display: flex;
+	align-items: center;
+}
+aside h2 .edit {
+	margin-left: auto;
+	padding: 0 6px;
+	font-size: 0.95em;
+	text-transform: none;
+	letter-spacing: normal;
+}
+.labels.side {
+	margin: 0 0 22px;
+}
+#sideError:empty {
+	display: none;
+}
+.pass,
+.check.pass .mark {
+	color: var(--check-pass);
+}
+.fail,
+.check.fail .mark {
+	color: var(--check-fail);
+}
+/* Amber for what's waiting (shared/check-states.js darkens it in a light
+   theme). Only on a line or a word, not the review box that's marked pending
+   too. */
+:not(section).pending,
+.check.pending .mark {
+	color: var(--check-pending);
+}
+.muted,
+.check.skipped .mark {
+	color: var(--check-skipped);
+}
+.skeleton {
+	height: 14px;
+	width: 40%;
+	margin: 8px 0;
+	border-radius: 4px;
+	background: var(--vscode-editorWidget-background, rgba(128, 128, 128, 0.15));
+}
+.skeleton.wide {
+	height: 26px;
+	width: 70%;
+}
+.skeleton.block {
+	height: 120px;
+	width: 100%;
+	margin: 18px 0;
+}
+/* Edit beside the title opens the title and description in place */
+h1 .edit-title {
+	margin-left: 6px;
+	padding: 0 8px;
+	font-size: 0.5em;
+	vertical-align: middle;
+}
+#editForm {
+	margin: 0 0 12px;
+}
+#editForm input {
+	min-height: 0;
+	resize: none;
+	font-size: 1.3em;
+	font-weight: 600;
+}
+#editForm textarea {
+	margin-top: 8px;
+	min-height: 180px;
+	font-family: var(--vscode-editor-font-family);
+}
+#editError:empty {
+	display: none;
+}
+/* ↻ on a reviewer who has reviewed asks them again */
+.people .rerequest {
+	margin-left: 6px;
+	padding: 0 5px;
+	line-height: 1.4;
+}
+/* Reactions you can give: each a button, yours outlined, and ☺ opening the
+   eight GitHub offers */
+button.reaction {
+	padding: 0 8px;
+	line-height: 1.6;
+	border-radius: 12px;
+	background: transparent;
+	color: inherit;
+}
+button.reaction.mine,
+.picker button.mine {
+	border-color: var(--vscode-focusBorder);
+	background: var(--vscode-list-inactiveSelectionBackground, rgba(128, 128, 128, 0.15));
+}
+.react-wrap {
+	position: relative;
+}
+.react-add {
+	padding: 0 7px;
+	line-height: 1.6;
+	border-radius: 12px;
+	background: transparent;
+	color: var(--vscode-descriptionForeground);
+}
+.picker {
+	position: absolute;
+	z-index: 5;
+	left: 0;
+	bottom: calc(100% + 4px);
+	display: flex;
+	gap: 2px;
+	padding: 4px;
+	border: 1px solid var(--vscode-editorWidget-border, var(--vscode-widget-border, rgba(128, 128, 128, 0.4)));
+	border-radius: 6px;
+	background: var(--vscode-editorWidget-background);
+	box-shadow: 0 2px 8px var(--vscode-widget-shadow, rgba(0, 0, 0, 0.3));
+}
+.picker[hidden] {
+	display: none;
+}
+.picker button {
+	padding: 2px 5px;
+	border-color: transparent;
+	background: transparent;
+	font-size: 1.1em;
+}
+.description .reactions {
+	padding: 8px 0 0;
+}
+/* A comment's text opened in place to edit */
+.comment.editing > .bubble > .body,
+.comment.editing > .bubble > .show-more {
+	display: none;
+}
+.comment-edit {
+	padding: 8px 12px 10px;
+}
+.comment-edit textarea {
+	width: 100%;
+	min-height: 110px;
+	box-sizing: border-box;
+	padding: 8px;
+	border: 1px solid var(--vscode-input-border, transparent);
+	border-radius: 2px;
+	resize: vertical;
+	font: inherit;
+	font-family: var(--vscode-editor-font-family);
+	color: var(--vscode-input-foreground);
+	background: var(--vscode-input-background);
+}
+.comment-edit textarea:focus {
+	outline: 1px solid var(--vscode-focusBorder);
+}
+.comment-error {
+	padding: 0 12px 8px;
+}
+.comment-error:empty {
+	display: none;
+}
+/* A hidden comment: only why, until it's opened */
+details.minimized > summary {
+	padding: 10px 12px;
+	cursor: pointer;
+	color: var(--vscode-descriptionForeground);
+	font-style: italic;
+}
+details.minimized > summary .link {
+	color: var(--vscode-textLink-foreground);
+	font-style: normal;
+}
+.people .dismiss {
+	margin-left: 4px;
+	padding: 0 5px;
+	line-height: 1.4;
+}
+/* The issues it closes once merged */
+aside ul.issues {
+	display: block;
+}
+.issues li {
+	margin-bottom: 6px;
+}
+.issues .mark {
+	margin-right: 6px;
+}
+/* A resolved or outdated review comment: one line, as GitHub folds it, until
+   Show opens it in place */
+details.folded {
+	margin: 8px 0;
+	border: 1px solid var(--vscode-panel-border, var(--vscode-widget-border));
+	border-radius: 6px;
+}
+details.folded > summary {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 6px 12px;
+	cursor: pointer;
+	list-style: none;
+	color: var(--vscode-descriptionForeground);
+}
+details.folded > summary::-webkit-details-marker {
+	display: none;
+}
+details.folded > summary .link {
+	color: var(--vscode-textLink-foreground);
+}
+details.folded > summary .grow {
+	flex: 1;
+}
+details.folded:not([open]) > summary .hide,
+details.folded[open] > summary .show {
+	display: none;
+}
+details.folded[open] > summary {
+	border-bottom: 1px solid var(--vscode-panel-border, var(--vscode-widget-border));
+}
+details.folded > .comment {
+	margin: 8px;
+}
+.badge.outdated {
+	color: var(--vscode-editorWarning-foreground, var(--vscode-charts-yellow));
+}
+/* A comment's ... menu, as GitHub's: Copy link, Quote reply, Edit, Hide,
+   Delete */
+.more-wrap {
+	position: relative;
+}
+.bubble header .more {
+	padding: 0 6px;
+	line-height: 1.4;
+	border-color: transparent;
+	background: transparent;
+	color: var(--vscode-descriptionForeground);
+}
+.bubble header .more:hover {
+	background: var(--vscode-toolbar-hoverBackground);
+}
+.comment .menu {
+	position: absolute;
+	right: 0;
+	top: calc(100% + 4px);
+	z-index: 5;
+	display: flex;
+	flex-direction: column;
+	min-width: 130px;
+	padding: 4px 0;
+	border: 1px solid var(--vscode-menu-border, var(--vscode-widget-border, rgba(128, 128, 128, 0.4)));
+	border-radius: 4px;
+	background: var(--vscode-menu-background, var(--vscode-editorWidget-background));
+	box-shadow: 0 2px 8px var(--vscode-widget-shadow, rgba(0, 0, 0, 0.3));
+}
+.comment .menu[hidden] {
+	display: none;
+}
+.comment .menu button {
+	margin: 0;
+	padding: 4px 12px;
+	border: none;
+	border-radius: 0;
+	text-align: left;
+	background: none;
+	color: var(--vscode-menu-foreground, inherit);
+	white-space: nowrap;
+}
+.comment .menu button:hover {
+	background: var(--vscode-menu-selectionBackground, var(--vscode-list-hoverBackground));
+	color: var(--vscode-menu-selectionForeground, inherit);
+}
+.comment .menu .delete-comment {
+	color: var(--vscode-errorForeground);
+}
+.comment .menu .menu-line {
+	width: 100%;
+	margin: 4px 0;
+	border: none;
+	border-top: 1px solid var(--vscode-menu-separatorBackground, var(--vscode-widget-border, rgba(128, 128, 128, 0.4)));
+}
+/* A review comment's conversation: its file and lines, its comments, then
+   a box to reply, as GitHub's Conversation tab draws one */
+.thread {
+	margin: 8px 0;
+	border: 1px solid var(--vscode-panel-border, var(--vscode-widget-border, rgba(128, 128, 128, 0.35)));
+	border-radius: 6px;
+	background: var(--vscode-editor-background);
+}
+.thread-file {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 6px 12px;
+	background: var(--vscode-sideBar-background);
+	border-bottom: 1px solid var(--vscode-panel-border, var(--vscode-widget-border, transparent));
+	border-radius: 6px 6px 0 0;
+}
+.thread-file .path {
+	font-size: 0.9em;
+}
+table.hunk {
+	width: 100%;
+	border-collapse: collapse;
+	font-family: var(--vscode-editor-font-family);
+	font-size: var(--vscode-editor-font-size);
+	border-bottom: 1px solid var(--vscode-panel-border, var(--vscode-widget-border, transparent));
+}
+table.hunk td {
+	padding: 0 8px;
+	white-space: pre-wrap;
+	word-break: break-word;
+	vertical-align: top;
+}
+table.hunk td.n {
+	width: 1%;
+	min-width: 2.5em;
+	text-align: right;
+	color: var(--vscode-editorLineNumber-foreground);
+	user-select: none;
+}
+table.hunk td.sign {
+	width: 1em;
+	padding: 0 2px;
+	user-select: none;
+}
+table.hunk tr.removed > * {
+	background: var(--vscode-diffEditor-removedLineBackground, var(--vscode-diffEditor-removedTextBackground));
+}
+table.hunk tr.added > * {
+	background: var(--vscode-diffEditor-insertedLineBackground, var(--vscode-diffEditor-insertedTextBackground));
+}
+.thread-comments > .comment {
+	margin: 8px;
+}
+.thread > .reply-box,
+.thread > .actions {
+	padding: 8px 12px 10px;
+	margin: 0;
+	border-top: 1px solid var(--vscode-panel-border, var(--vscode-widget-border, transparent));
+}
+.thread-error:empty {
+	display: none;
+}
+/* An open conversation's box: Resolve Conversation while it is empty, Reply
+   and Resolve once it has text */
+.reply-box.has-text .resolve-thread[data-on],
+.reply-box:not(.has-text) .reply-resolve {
+	display: none;
+}
+.reply-box textarea,
+.review textarea {
+	width: 100%;
+	min-height: 60px;
+	box-sizing: border-box;
+	padding: 8px;
+	border: 1px solid var(--vscode-input-border, transparent);
+	border-radius: 2px;
+	resize: vertical;
+	font: inherit;
+	color: var(--vscode-input-foreground);
+	background: var(--vscode-input-background);
+}
+.reply-box textarea:focus,
+.review textarea:focus {
+	outline: 1px solid var(--vscode-focusBorder);
+}
+/* A suggested change in a preview, as the rendered Markdown page draws it */
+.suggestion {
+	margin: 8px 0;
+	border: 1px solid var(--vscode-editorWidget-border, var(--vscode-panel-border, rgba(128, 128, 128, 0.35)));
+	border-radius: 6px;
+	overflow: hidden;
+}
+.suggestion-head {
+	padding: 6px 10px;
+	font-size: 0.9em;
+	color: var(--vscode-descriptionForeground);
+	border-bottom: 1px solid var(--vscode-editorWidget-border, var(--vscode-panel-border, rgba(128, 128, 128, 0.35)));
+}
+.suggestion table {
+	width: 100%;
+	margin: 0;
+	border-collapse: collapse;
+	font-family: var(--vscode-editor-font-family);
+	font-size: var(--vscode-editor-font-size);
+}
+.suggestion td {
+	border: none;
+	padding: 0 8px;
+	white-space: pre-wrap;
+}
+.suggestion td.n {
+	width: 1%;
+	min-width: 2.5em;
+	text-align: right;
+	white-space: nowrap;
+	color: var(--vscode-editorLineNumber-foreground);
+}
+.suggestion td.sign {
+	width: 1em;
+	padding: 0 2px;
+}
+.suggestion tr.removed > * {
+	background: var(--vscode-diffEditor-removedLineBackground, var(--vscode-diffEditor-removedTextBackground));
+}
+.suggestion tr.added > * {
+	background: var(--vscode-diffEditor-insertedLineBackground, var(--vscode-diffEditor-insertedTextBackground));
+}
+/* A refresh GitHub didn't answer: what's shown is from before it */
+#stale {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 5px 8px;
+	margin-bottom: 8px;
+	border-radius: 4px;
+	color: var(--vscode-inputValidation-warningForeground, inherit);
+	background: var(--vscode-inputValidation-warningBackground, transparent);
+	border: 1px solid var(--vscode-inputValidation-warningBorder, var(--vscode-editorWarning-foreground));
+}
+#stale[hidden] {
+	display: none;
+}
+#stale .stale-text {
+	flex: 1;
+	min-width: 0;
+}

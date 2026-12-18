@@ -1,0 +1,174 @@
+## on main, with an open branch beside it
+  b
+    dot 1 dot lane-0 dim "feature"
+    lines 1 lane-0 dim
+    hover 1:feature. Click to focus this branch [click]
+    chips feature(local lane-0 synced focusable)
+    takes row dragstart / card click,contextmenu,menu / graph -
+  a
+    dot 1 dot lane-0 dim "feature"
+    lines 1 lane-0 dim
+    hover 1:feature. Click to focus this branch [click]
+    takes row dragstart / card click,contextmenu,menu / graph -
+  first
+    dot 0 dot lane-main "main"
+    lines 1>0 lane-0 dim
+    hover 1:feature. Click to focus this branch [click]
+    chips HEAD(head lane-main) main(local lane-main synced focusable)
+    takes row dragstart / card click,contextmenu,menu / graph -
+
+## on a feature branch, main moved on since it left
+  c
+    dot 1 dot lane-0 "feature"
+    lines 1 lane-0
+    hover 1:feature. Click to focus this branch [click]
+    chips HEAD(head lane-0) feature(local lane-0 focusable)
+    takes row dragstart / card click,contextmenu,drag,menu / graph -
+  main moved on
+    dot 0 dot lane-main "main"
+    lines 1 lane-0 | 0 lane-main
+    hover 1:feature. Click to focus this branch [click] | 0:main. Click to focus this branch [click]
+    chips main(local lane-main synced focusable)
+    takes row dragstart / card click,contextmenu,menu / graph -
+  b
+    dot 1 dot lane-0 "feature"
+    lines 0 lane-main | 1 lane-0
+    hover 0:main. Click to focus this branch [click] | 1:feature. Click to focus this branch [click]
+    takes row dragstart / card click,contextmenu,drag,menu / graph -
+  a
+    dot 1 dot lane-0 "feature"
+    lines 0 lane-main | 1 lane-0
+    hover 0:main. Click to focus this branch [click] | 1:feature. Click to focus this branch [click]
+    takes row dragstart / card click,contextmenu,drag,menu / graph -
+  first
+    dot 0 dot lane-main "main"
+    lines 0 lane-main | 1>0 lane-0
+    hover 0:main. Click to focus this branch [click] | 1:feature. Click to focus this branch [click]
+    takes row dragstart / card click,contextmenu,menu / graph -
+
+## on main, a branch merged with a merge commit
+  Merge pull request #5 from example/feature
+    dot 0 dot lane-main "main"
+    lines 0 lane-main | 0>1 lane-0 dim | 1 lane-0 dim
+    hover 0:main. Click to focus this branch [click] | 0:feature | 1:feature
+    chips HEAD(head lane-main) main(local lane-main synced focusable)
+    takes row dragstart / card click,contextmenu,menu / graph -
+  main moved on
+    dot 0 dot lane-main "main"
+    lines 0 lane-main | 1 lane-0 dim
+    hover 0:main. Click to focus this branch [click] | 1:feature
+    takes row dragstart / card click,contextmenu,menu / graph -
+  b
+    dot 1 dot lane-0 dim "feature"
+    lines 0 lane-main | 1 lane-0 dim
+    hover 0:main. Click to focus this branch [click] | 1:feature
+    takes row dragstart / card click,contextmenu,menu / graph -
+  a
+    dot 1 dot lane-0 dim "feature"
+    lines 0 lane-main | 1 lane-0 dim
+    hover 0:main. Click to focus this branch [click] | 1:feature
+    takes row dragstart / card click,contextmenu,menu / graph -
+  first
+    dot 0 dot lane-main "main"
+    lines 0 lane-main | 1>0 lane-0 dim
+    hover 0:main. Click to focus this branch [click] | 1:feature
+    takes row dragstart / card click,contextmenu,menu / graph -
+
+## on main, a squash-merged branch
+  feature work
+    dot 0 dot lane-main "main"
+    lines 1>0 lane-ended dashed | 0 lane-main
+    hover 1:feature, squashed into #9 | 0:main. Click to focus this branch [click]
+    chips HEAD(head lane-main) main(local lane-main synced focusable)
+    takes row dragstart / card click,contextmenu,menu / graph -
+  b
+    dot 1 dot lane-ended dim "feature"
+    lines 1 lane-ended dashed | 0 lane-main | 1 lane-ended dim
+    hover 1:feature, squashed into #9 | 0:main. Click to focus this branch [click] | 1:feature. Click to focus this branch [click]
+    chips feature(local lane-ended synced focusable)
+    takes row dragstart / card click,contextmenu,menu / graph -
+  a
+    dot 1 dot lane-ended dim "feature"
+    lines 0 lane-main | 1 lane-ended dim
+    hover 0:main. Click to focus this branch [click] | 1:feature. Click to focus this branch [click]
+    takes row dragstart / card click,contextmenu,menu / graph -
+  first
+    dot 0 dot lane-main "main"
+    lines 0 lane-main | 1>0 lane-ended dim
+    hover 0:main. Click to focus this branch [click] | 1:feature. Click to focus this branch [click]
+    takes row dragstart / card click,contextmenu,menu / graph -
+
+## on main, a filter that leaves out HEAD
+  keep one
+    dot 0 dot lane-main "main"
+    lines 0 lane-main dotted
+    hover 0:main. Click to focus this branch [click]
+    takes row dragstart / card click,contextmenu,menu / graph -
+
+## on a re-signed main, a merged branch found by its pull request number
+  kept tip
+    dot 1 dot lane-ended dim "kept"
+    lines 1>3 lane-ended dashed | 1 lane-ended dim
+    hover 1:kept, squashed into #21 | 1:kept. Click to focus this branch [click]
+    chips kept(local lane-ended focusable)
+    takes row dragstart / card click,contextmenu,menu / graph -
+  b
+    dot 2 dot lane-1 dim "feature"
+    lines 3 lane-ended dashed | 1 lane-ended dim | 2 lane-1 dim
+    hover 3:kept, squashed into #21 | 1:kept. Click to focus this branch [click] | 2:feature. Click to focus this branch [click]
+    chips feature(local lane-1 focusable)
+    takes row dragstart / card click,contextmenu,menu / graph -
+  a
+    dot 2 dot lane-1 dim "feature"
+    lines 3 lane-ended dashed | 1 lane-ended dim | 2 lane-1 dim
+    hover 3:kept, squashed into #21 | 1:kept. Click to focus this branch [click] | 2:feature. Click to focus this branch [click]
+    takes row dragstart / card click,contextmenu,menu / graph -
+  first
+    dot 1 dot lane-ended dim "kept"
+    lines 3 lane-ended dashed | 1 lane-ended dim | 2>1 lane-1 dim
+    hover 3:kept, squashed into #21 | 1:kept. Click to focus this branch [click] | 2:feature. Click to focus this branch [click]
+    takes row dragstart / card click,contextmenu,menu / graph -
+  kept work
+    dot 0 dot lane-main "main"
+    lines 3>0 lane-ended dashed | 0 lane-main
+    hover 3:kept, squashed into #21 | 0:main. Click to focus this branch [click]
+    chips HEAD(head lane-main) main(local lane-main synced focusable)
+    takes row dragstart / card click,contextmenu,menu / graph -
+  first
+    dot 0 dot lane-main "main"
+    lines 0 lane-main
+    hover 0:main. Click to focus this branch [click]
+    takes row dragstart / card click,contextmenu,menu / graph -
+
+## on a branch sharing no commit with main
+  unrelated work
+    dot 1 dot lane-0 "unrelated"
+    lines -
+    chips HEAD(head lane-0) unrelated(local lane-0 focusable)
+    takes row dragstart / card click,contextmenu,menu / graph -
+  main moved on
+    dot 0 dot lane-main "main"
+    lines 0 lane-main
+    hover 0:main. Click to focus this branch [click]
+    chips main(local lane-main synced focusable)
+    takes row dragstart / card click,contextmenu,menu / graph -
+  b
+    dot 1 dot lane-1 dim "feature"
+    lines 0 lane-main | 1 lane-1 dim
+    hover 0:main. Click to focus this branch [click] | 1:feature. Click to focus this branch [click]
+    chips feature(local lane-1 focusable)
+    takes row dragstart / card click,contextmenu,menu / graph -
+  a
+    dot 1 dot lane-1 dim "feature"
+    lines 0 lane-main | 1 lane-1 dim
+    hover 0:main. Click to focus this branch [click] | 1:feature. Click to focus this branch [click]
+    takes row dragstart / card click,contextmenu,menu / graph -
+  first
+    dot 0 dot lane-main "main"
+    lines 0 lane-main | 1>0 lane-1 dim
+    hover 0:main. Click to focus this branch [click] | 1:feature. Click to focus this branch [click]
+    takes row dragstart / card click,contextmenu,menu / graph -
+
+## the page's pointer targets
+  cursor: pointer on #filters button ; #more, #newer ; .graph line.hit ; .ref.focusable ; .ref.pull ; .hidden-commits .link ; .card ; .icon ; .changes .change
+  hover background on .commit .card:hover

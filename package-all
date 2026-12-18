@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+#
+# package-all - bundle each extension released from vscode/extensions and pack
+# it, with an extension pack naming them all, as a .vsix.
+#
+#   package-all [OUT_DIR]
+#
+# OUT_DIR defaults to vscode/extensions/release/out, which git ignores. The
+# npm packages the build reads are installed from each package-lock.json
+# first, with no install scripts run, when they are missing or out of date.
+
+set -euo pipefail
+
+here="$(cd "$(dirname "$0")" && pwd)"
+stamp=".installed-from-lock"
+
+for folder in "$here/release" "$here/markdown-diff" "$here/pdf-viewer"; do
+  want="$(shasum -a 256 "$folder/package-lock.json" | awk '{ print $1 }')"
+  have="$(cat "$folder/node_modules/$stamp" 2>/dev/null || true)"
+  if [ "$want" != "$have" ]; then
+    (cd "$folder" && npm ci --ignore-scripts --no-audit --no-fund)
+    printf '%s\n' "$want" >"$folder/node_modules/$stamp"
+  fi
+done
+
+exec node "$here/release/build.js" "$@"

@@ -1,0 +1,65 @@
+{
+	"name": "pdf-viewer",
+	"displayName": "PDF Viewer",
+	"description": "A PDF file opens as its pages, drawn by Mozilla's PDF.js, with text you can select, copy and find, instead of VS Code's binary file message.",
+	"publisher": "justinkek",
+	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/justinkek/vscode-extensions"
+	},
+	"version": "0.0.1",
+	"engines": {
+		"vscode": "^1.80.0"
+	},
+	"main": "./extension.js",
+	"activationEvents": [],
+	"contributes": {
+		"customEditors": [
+			{
+				"viewType": "pdfViewer.file",
+				"displayName": "PDF Viewer",
+				"selector": [
+					{
+						"filenamePattern": "*.pdf"
+					}
+				],
+				"priority": "default"
+			}
+		],
+		"commands": [
+			{
+				"command": "pdfViewer.zoomIn",
+				"title": "Zoom In",
+				"category": "PDF Viewer"
+			},
+			{
+				"command": "pdfViewer.zoomOut",
+				"title": "Zoom Out",
+				"category": "PDF Viewer"
+			},
+			{
+				"command": "pdfViewer.fitWidth",
+				"title": "Fit Width",
+				"category": "PDF Viewer"
+			}
+		],
+		"keybindings": [
+			{
+				"key": "ctrl+=",
+				"mac": "cmd+=",
+				"command": "pdfViewer.zoomIn",
+				"when": "activeCustomEditorId == 'pdfViewer.file' && !focusedView && !terminalFocus"
+			},
+			{
+				"key": "ctrl+-",
+				"mac": "cmd+-",
+				"command": "pdfViewer.zoomOut",
+				"when": "activeCustomEditorId == 'pdfViewer.file' && !focusedView && !terminalFocus"
+			}
+		]
+	},
+	"dependencies": {
+		"pdfjs-dist": "6.5.438"
+	}
+}
