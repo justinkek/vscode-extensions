@@ -18,4 +18,6 @@ Extensions for reviewing pull requests, browsing git history and working in VS C
 
 Build every extension into a `.vsix` with `./package-all` (it needs `npm ci` in `release/` first).
 
+Pushing a tag that starts with `v` runs `.github/workflows/release.yml`, which builds every extension and publishes each one to the Marketplace through trusted publishing, with no access token. A version already on the Marketplace is skipped, so bump an extension's `version` to release it.
+
 MIT licensed.
