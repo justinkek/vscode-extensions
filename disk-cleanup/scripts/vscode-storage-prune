@@ -13,7 +13,7 @@
 # workspace.json naming the project's folder (or .code-workspace file) as a
 # file:// URI. Deleted git worktrees leave theirs behind for good.
 #
-# The Open Project extension runs it, --daily when a window opens and --apply
+# The Disk Space and Cleanup extension runs it, --daily when a window opens and --apply
 # after it removes worktrees: a launchd job can't look into ~/Desktop, and
 # VS Code can. A second --apply running at once changes nothing.
 #

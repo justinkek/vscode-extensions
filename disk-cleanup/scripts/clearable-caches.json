@@ -12,6 +12,6 @@
 	{ "name": "Colima", "paths": [".colima"], "how": "colima prune; colima delete also removes the VM with every image and volume" },
 	{ "name": "Other ~/.cache", "paths": [".cache"], "how": "the tool's own clean command, else move its subfolder to the Trash" },
 	{ "name": "App caches", "paths": ["Library/Caches"], "how": "quit the app, then move its subfolder to the Trash" },
-	{ "name": "VS Code workspaceStorage", "paths": ["Library/Application Support/Code/User/workspaceStorage"], "how": "~/.scripts/vscode-storage-prune --apply" },
+	{ "name": "VS Code workspaceStorage", "paths": ["Library/Application Support/Code/User/workspaceStorage"], "how": "Prune VS Code Storage in the command palette" },
 	{ "name": "VS Code caches", "paths": ["Library/Application Support/Code/Cache", "Library/Application Support/Code/CachedExtensionVSIXs", "Library/Application Support/Code/Service Worker"], "how": "quit VS Code, then move them to the Trash" }
 ]
