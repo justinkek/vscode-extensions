@@ -32,14 +32,17 @@ jobs:
       - name: Build every extension
         run: ./package-all
 
+      - name: Check that no other publisher has any of the names
+        run: node release/check-marketplace-names.js
+
       - name: Publish to the VS Code Marketplace
         run: |
           set -euo pipefail
           vsce=release/node_modules/@vscode/vsce/vsce
-          order=(review-comments-kek better-git better-search-kek disk-cleanup fold-levels html-preview-kek layout-modes markdown-diff-kek markdown-lists open-project-kek pdf-viewer-kek pull-requests terminal-image-paste-kek extension-pack-kek)
+          mapfile -t order < release/publish-order.txt
           built=$(ls release/out/*.vsix | wc -l)
           if [ "$built" -ne "${#order[@]}" ]; then
-            echo "Built $built packages but the publish order names ${#order[@]}; add the new one to the order." >&2
+            echo "Built $built packages but the publish order names ${#order[@]}; add the new one to release/publish-order.txt." >&2
             exit 1
           fi
           for name in "${order[@]}"; do
