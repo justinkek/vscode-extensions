@@ -1,0 +1,430 @@
+#!/usr/bin/env bash
+#
+# Runs every test-*.sh under a tests directory, side by side, then prints one
+# line per test in path order and repeats each failure's output.
+#
+#   run-tests [--jobs COUNT] [PATH...]
+#   run-tests [--jobs COUNT] --changed [BASE]
+#
+# A PATH keeps only the tests under that folder, or that one test file.
+# --changed keeps only the tests for the files changed since the merge base
+# with BASE (origin/main unless given), committed or not, untracked included,
+# and prints which folders it chose and why before running them.
+# --jobs defaults to the number of CPUs, at most 4; --jobs 1 runs one test at
+# a time. Only one run goes at a time on the machine: a second waits for it.
+
+repo_root_through_symlink() {
+  cd "$(dirname "$0")" && cd "$(pwd -P)/.." && pwd
+}
+
+usage() {
+  printf "usage: run-tests [--jobs COUNT] [PATH...]\n       run-tests [--jobs COUNT] --changed [BASE]\n" >&2
+  exit 2
+}
+
+MOST_JOBS=4
+cpus="$(sysctl -n hw.ncpu 2>/dev/null || getconf _NPROCESSORS_ONLN 2>/dev/null || printf %s "$MOST_JOBS")"
+jobs=""
+requested_paths=()
+changed=""
+base=""
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+  --jobs)
+    [ "$#" -ge 2 ] || usage
+    jobs="$2"
+    shift 2
+    ;;
+  --jobs=*)
+    jobs="${1#--jobs=}"
+    shift
+    ;;
+  --changed)
+    changed=1
+    shift
+    if [ "$#" -gt 0 ] && [ "${1#-}" = "$1" ]; then
+      base="$1"
+      shift
+    fi
+    ;;
+  --changed=*)
+    changed=1
+    base="${1#--changed=}"
+    shift
+    ;;
+  --help) usage ;;
+  -*) usage ;;
+  *)
+    requested_paths+=("$1")
+    shift
+    ;;
+  esac
+done
+[ -n "$changed" ] && [ "${#requested_paths[@]}" -gt 0 ] && usage
+[ -n "$changed" ] && [ -z "$base" ] && base="origin/main"
+if [ -z "$jobs" ]; then
+  jobs="$cpus"
+  [ "$jobs" -gt "$MOST_JOBS" ] && jobs="$MOST_JOBS"
+else
+  case "$jobs" in
+  *[!0-9]* | 0) usage ;;
+  esac
+  if [ "$jobs" -gt "$MOST_JOBS" ]; then
+    printf "run-tests: --jobs %s lowered to %s, the most one run may use\n" "$jobs" "$MOST_JOBS" >&2
+    jobs="$MOST_JOBS"
+  fi
+fi
+
+repo_root="$(repo_root_through_symlink)" || exit 1
+repo_root_physical="$(cd "$repo_root" && pwd -P)"
+
+# A requested path as it reads from the repo root, without a trailing slash
+relative_to_repo() {
+  local requested="$1" folder file=""
+  if [ -d "$requested" ]; then
+    folder="$requested"
+  elif [ -e "$requested" ]; then
+    folder="$(dirname "$requested")"
+    file="/$(basename "$requested")"
+  else
+    printf "run-tests: no such path: %s\n" "$requested" >&2
+    return 1
+  fi
+  folder="$(cd "$folder" && pwd -P)" || return 1
+  case "$folder" in
+  "$repo_root_physical") printf "%s\n" "${file#/}" ;;
+  "$repo_root_physical"/*) printf "%s%s\n" "${folder#"$repo_root_physical"/}" "$file" ;;
+  *)
+    printf "run-tests: outside this repository: %s\n" "$requested" >&2
+    return 1
+    ;;
+  esac
+}
+
+kept_prefixes=()
+for requested in ${requested_paths[@]+"${requested_paths[@]}"}; do
+  prefix="$(relative_to_repo "$requested")" || exit 2
+  kept_prefixes+=("$prefix")
+done
+
+cd "$repo_root" || exit 1
+
+owner_of() {
+  case "$1" in
+  tests/*) printf "\n" ;;
+  */tests/*) printf "%s\n" "${1%%/tests/*}" ;;
+  esac
+}
+
+all_tests=""
+while IFS= read -r -d '' test_path; do
+  all_tests="$all_tests$test_path
+"
+done < <(git ls-files --cached --others --exclude-standard -z "*/tests/test-*.sh" "tests/test-*.sh")
+
+owners="$(printf "%s" "$all_tests" | while IFS= read -r test_path; do
+  printf "[%s]\n" "$(owner_of "$test_path")"
+done | sort -u)"
+
+has_tests() {
+  printf "%s\n" "$owners" | grep -qFx "[$1]"
+}
+
+nearest_owner() {
+  local folder="$1"
+  while :; do
+    folder="$(dirname "$folder")"
+    [ "$folder" = "." ] && folder=""
+    if has_tests "$folder"; then
+      printf "%s\n" "$folder"
+      return 0
+    fi
+    [ -z "$folder" ] && return 1
+  done
+}
+
+owners_naming() {
+  local found
+  git grep -l --untracked -F -e "$1" -- "*/tests/*" "tests/*" 2>/dev/null | while IFS= read -r found; do
+    owner_of "$found"
+  done | sort -u
+}
+
+extensions_using() {
+  git grep -l --untracked -E "\.\./(\.\./)*$1/" -- "*.js" "*.sh" 2>/dev/null |
+    grep -v "^$1/" | cut -d/ -f1 | sort -u
+}
+
+# The shared tests that list or walk the folder holding every extension, which
+# each of them calls "extensions"
+tests_reading_every_extension() {
+  local found test_path
+  git grep -l --untracked -E "readdirSync\(extensions\)|\}\)\(extensions\)" -- "shared/tests/*.test.js" 2>/dev/null |
+    while IFS= read -r found; do
+      test_path="$(dirname "$found")/test-$(basename "$found" .test.js).sh"
+      printf "%s" "$all_tests" | grep -qFx "$test_path" && printf "%s\n" "$test_path"
+    done
+}
+
+chosen=""
+reasons=""
+choose() {
+  local selection="$1" reason="$2"
+  printf "%s" "$chosen" | grep -qFx "$selection" && return 0
+  chosen="$chosen$selection
+"
+  reasons="$reasons$selection	$reason
+"
+}
+
+choose_for_file() {
+  local file="$1" covered="" owner extension user folder test_path
+  case "$file" in
+  shared/* | test-support/*)
+    choose "tree ." "every extension uses ${file%%/*}/"
+    covered=1
+    ;;
+  esac
+  if owner="$(nearest_owner "$file")"; then
+    choose "owner $owner" "holds $file"
+    covered=1
+  fi
+  while IFS= read -r owner; do
+    has_tests "$owner" || continue
+    choose "owner $owner" "its tests name $file"
+    covered=1
+  done < <(owners_naming "$file")
+  case "$file" in
+  */tests/*) ;;
+  */*)
+    extension="${file%%/*}"
+    while IFS= read -r user; do
+      [ -n "$user" ] && has_tests "$user" || continue
+      choose "owner $user" "its code reaches into $extension/"
+      covered=1
+    done < <(extensions_using "$extension")
+    ;;
+  esac
+  case "$file" in
+  */tests/*) ;;
+  */*.js)
+    while IFS= read -r test_path; do
+      choose "test $test_path" "it reads every extension's source, as $file is"
+      covered=1
+    done < <(tests_reading_every_extension)
+    ;;
+  esac
+  folder="$(dirname "$file")"
+  if [ -z "$covered" ] && [ "$folder" != "." ]; then
+    while IFS= read -r owner; do
+      has_tests "$owner" || continue
+      choose "owner $owner" "its tests name $folder/, which holds $file"
+      covered=1
+    done < <(owners_naming "$folder/")
+  fi
+  [ -n "$covered" ] || printf "No tests cover %s\n" "$file"
+}
+
+if [ -n "$changed" ]; then
+  merge_base="$(git merge-base "$base" HEAD 2>/dev/null)" || {
+    printf "run-tests: no merge base with %s\n" "$base" >&2
+    exit 2
+  }
+  changed_files="$({
+    git diff --name-only --no-renames "$merge_base"
+    git ls-files --others --exclude-standard
+  } | sort -u)"
+  if [ -z "$changed_files" ]; then
+    printf "Nothing changed since %s\n" "$base"
+    exit 0
+  fi
+  while IFS= read -r file; do
+    choose_for_file "$file"
+  done <<<"$changed_files"
+  if [ -z "$chosen" ]; then
+    printf "\nNo test covers what changed since %s\n" "$base"
+    exit 0
+  fi
+  printf "%s" "$reasons" | sort | while IFS="	" read -r selection reason; do
+    folder="${selection#* }"
+    [ -z "$folder" ] && folder="."
+    case "$selection" in
+    tree*) printf "Testing everything: %s\n" "$reason" ;;
+    *) printf "Testing %s: %s\n" "$folder" "$reason" ;;
+    esac
+  done
+  printf "\n"
+fi
+
+is_chosen() {
+  local test_path="$1" selection folder
+  while IFS= read -r selection; do
+    [ -z "$selection" ] && continue
+    folder="${selection#* }"
+    case "$selection" in
+    tree*)
+      return 0
+      ;;
+    test*)
+      [ "$test_path" = "$folder" ] && return 0
+      ;;
+    *)
+      [ "$(owner_of "$test_path")" = "$folder" ] && return 0
+      ;;
+    esac
+  done <<<"$chosen"
+  return 1
+}
+
+is_requested() {
+  local test_path="$1" prefix
+  if [ -n "$changed" ]; then
+    is_chosen "$test_path"
+    return
+  fi
+  [ "${#kept_prefixes[@]}" -eq 0 ] && return 0
+  for prefix in "${kept_prefixes[@]}"; do
+    [ -z "$prefix" ] && return 0
+    [ "$test_path" = "$prefix" ] && return 0
+    case "$test_path" in "$prefix"/*) return 0 ;; esac
+  done
+  return 1
+}
+
+test_paths=()
+while IFS= read -r test_path; do
+  [ -n "$test_path" ] && is_requested "$test_path" && test_paths+=("$test_path")
+done <<<"$all_tests"
+
+if [ "${#test_paths[@]}" -eq 0 ]; then
+  printf "\nno test found under any tests directory\n"
+  exit 1
+fi
+
+# One run at a time on the machine, whichever checkout it comes from: the
+# lock is a folder, made only when no other run holds it. A test that runs
+# this runner itself is part of the run holding the lock, so it skips it.
+state_folder="${RUN_TESTS_STATE:-$HOME/.local/state/run-tests}"
+lock="$state_folder/lock"
+holding_lock=""
+
+lock_owner() {
+  sed -n "${1}p" "$lock/owner" 2>/dev/null
+}
+
+started_at() {
+  date -r "$1" +%H:%M 2>/dev/null || date -d "@$1" +%H:%M 2>/dev/null || printf "?"
+}
+
+take_lock() {
+  local told="" owner moved without_owner=0
+  mkdir -p "$state_folder" || return 1
+  while ! mkdir "$lock" 2>/dev/null; do
+    owner="$(lock_owner 1)"
+    # The owner is written just after the folder is made, so one still missing
+    # seconds later belongs to a run that was killed in between
+    if [ -z "$owner" ]; then
+      without_owner=$((without_owner + 1))
+    else
+      without_owner=0
+    fi
+    if [ "$without_owner" -gt 5 ] || { [ -n "$owner" ] && ! kill -0 "$owner" 2>/dev/null; }; then
+      moved="$lock.stale.$$"
+      if mv "$lock" "$moved" 2>/dev/null; then
+        if [ "$(sed -n 1p "$moved/owner" 2>/dev/null)" = "$owner" ]; then
+          rm -rf "$moved"
+        else
+          mv "$moved" "$lock" 2>/dev/null || rm -rf "$moved"
+        fi
+      fi
+      without_owner=0
+      continue
+    fi
+    if [ -z "$told" ] && [ -n "$owner" ]; then
+      printf "Waiting for another test run to finish (pid %s, started %s in %s)\n" "$owner" "$(started_at "$(lock_owner 2)")" "$(lock_owner 3)"
+      told=1
+    fi
+    sleep 1
+  done
+  printf "%s\n%s\n%s\n" "$$" "$(date +%s)" "$repo_root" >"$lock/owner"
+  holding_lock=1
+  export RUN_TESTS_LOCK_HELD="$$"
+}
+
+release_lock() {
+  [ -n "$holding_lock" ] && [ "$(lock_owner 1)" = "$$" ] && rm -rf "$lock"
+  return 0
+}
+
+# A run stopped partway ends the tests it started, then lets go of the lock
+tests_running=""
+stop_tree() {
+  local child
+  for child in $(pgrep -P "$1" 2>/dev/null); do
+    stop_tree "$child"
+  done
+  kill -TERM "$1" 2>/dev/null
+}
+stop_tests() {
+  [ -n "$tests_running" ] && stop_tree "$tests_running"
+  return 0
+}
+
+results=""
+trap 'release_lock; [ -n "$results" ] && rm -rf "$results"' EXIT
+trap 'stop_tests; exit 130' INT
+trap 'stop_tests; exit 143' TERM
+
+if [ -z "${RUN_TESTS_LOCK_HELD:-}" ]; then
+  take_lock || exit 1
+fi
+
+results="$(mktemp -d "${TMPDIR:-/tmp}/run-tests.XXXXXX")"
+
+# The tests never reach GitHub: a gh that fails comes first on PATH, so a test
+# that forgets its own stand-in spends none of the account's hourly API limit
+mkdir "$results/bin"
+printf '#!/bin/sh\necho "gh: the tests never reach GitHub" >&2\nexit 1\n' >"$results/bin/gh"
+chmod +x "$results/bin/gh"
+export PATH="$results/bin:$PATH"
+
+# Each test writes its output and exit code to files named by its position,
+# so the summary keeps path order whichever test finishes first
+index=0
+for test_path in "${test_paths[@]}"; do
+  printf "%s\0%s\0" "$index" "$test_path"
+  index=$((index + 1))
+done >"$results/queue"
+# In the background and waited for, so a signal reaches the traps above
+# straight away instead of after the last test
+xargs -0 -n 2 -P "$jobs" bash -c '
+  bash "$2" >"$0/$1.output" 2>&1
+  printf "%s" "$?" >"$0/$1.status"
+' "$results" <"$results/queue" &
+tests_running=$!
+wait "$tests_running"
+tests_running=""
+
+pass=0
+fail=0
+failures=""
+index=0
+for test_path in "${test_paths[@]}"; do
+  if [ "$(cat "$results/$index.status" 2>/dev/null)" = 0 ]; then
+    printf "  OK  %s\n" "$test_path"
+    pass=$((pass + 1))
+  else
+    printf "  KO  %s\n" "$test_path"
+    fail=$((fail + 1))
+    failures="${failures}
+${test_path}
+$(cat "$results/$index.output" 2>/dev/null)
+"
+  fi
+  index=$((index + 1))
+done
+
+printf "\n%d passed, %d failed\n" "$pass" "$fail"
+[ "$fail" -eq 0 ] && exit 0
+printf "%s\n" "$failures"
+exit 1

@@ -708,7 +708,7 @@ function start({ before, after, tab = true, original = "old:/repo/README.md", mo
 			[true, true],
 		);
 		await fake.run("markdownDiff.copyFile");
-		check("Copy File there is Open Project's, for the page's file", fake.executed.slice(-1).map((e) => [e[0], String(e[1])]), [["openProject.copyPullRequestFile", "file:///repo/README.md"]]);
+		check("Copy File there is Pull Requests', for the page's file", fake.executed.slice(-1).map((e) => [e[0], String(e[1])]), [["pullRequests.copyFile", "file:///repo/README.md"]]);
 		await fake.run("markdownDiff.exportText", { webview: "markdownDiff.page", markdownDiffPage: "diff" });
 		const dialog = fake.messages.filter((m) => m.level === "saveDialog").at(-1);
 		check("an export from the page's menu, which is given the webview, exports the page's file", dialog && dialog.options.defaultUri.fsPath, "/repo/README.txt");
@@ -809,16 +809,16 @@ function start({ before, after, tab = true, original = "old:/repo/README.md", mo
 		check(
 			"Filter Comments is blue while it hides comments and grey while every one shows, on the page and a code file's diff",
 			[
-				bar.filter((m) => /^markdownDiff\.filterComments(Filtered)?$/.test(m.command)).map((m) => [m.command, /(!)?markdownDiff\.commentsFiltered$/.exec(m.when)[0]]),
-				colour(icons["markdownDiff.filterCommentsFiltered"].dark),
-				colour(icons["markdownDiff.filterComments"].dark),
+				bar.filter((m) => /^reviewComments\.filterComments(Filtered)?$/.test(m.command)).map((m) => [m.command, /(!)?reviewComments\.commentsFiltered$/.exec(m.when)[0]]),
+				colour(icons["reviewComments.filterCommentsFiltered"].dark),
+				colour(icons["reviewComments.filterComments"].dark),
 			],
 			[
 				[
-					["markdownDiff.filterComments", "!markdownDiff.commentsFiltered"],
-					["markdownDiff.filterCommentsFiltered", "markdownDiff.commentsFiltered"],
-					["markdownDiff.filterComments", "!markdownDiff.commentsFiltered"],
-					["markdownDiff.filterCommentsFiltered", "markdownDiff.commentsFiltered"],
+					["reviewComments.filterComments", "!reviewComments.commentsFiltered"],
+					["reviewComments.filterCommentsFiltered", "reviewComments.commentsFiltered"],
+					["reviewComments.filterComments", "!reviewComments.commentsFiltered"],
+					["reviewComments.filterCommentsFiltered", "reviewComments.commentsFiltered"],
 				],
 				"#3794FF",
 				"#C5C5C5",
@@ -833,7 +833,7 @@ function start({ before, after, tab = true, original = "old:/repo/README.md", mo
 					[icons[id].dark, icons[id].light].every((file) => {
 						const drawn = (svg) => [...svg.matchAll(/ d="([^"]+)"/g)].map((m) => m[1]);
 						const svg = fs.readFileSync(path.join(__dirname, "..", file), "utf8");
-						const bubble = drawn(fs.readFileSync(path.join(__dirname, "..", "..", "review-comments", icons["markdownDiff.filterComments"].dark), "utf8"))[0];
+						const bubble = drawn(fs.readFileSync(path.join(__dirname, "..", "..", "review-comments", icons["reviewComments.filterComments"].dark), "utf8"))[0];
 						const eye = drawn(fs.readFileSync(path.join(__dirname, "../../pull-requests/media/toggle-range-off-dark.svg"), "utf8"))[0].match(/M8\.5 12\.5.*z/)[0];
 						return drawn(svg)[0] === bubble && drawn(svg)[1] === eye && svg.includes('<circle cx="12" cy="12.5" r="1"');
 					}),
@@ -1109,10 +1109,10 @@ function start({ before, after, tab = true, original = "old:/repo/README.md", mo
 		check("someone else's pull request offers Approve and Request changes", threads.yours, false);
 		check("resolved threads are hidden at first", threads.filter, { resolved: false, unresolved: true });
 		const filtered = () =>
-			fake.executed.filter((e) => e[0] === "setContext" && e[1] === "markdownDiff.commentsFiltered").map((e) => e[2]);
+			fake.executed.filter((e) => e[0] === "setContext" && e[1] === "reviewComments.commentsFiltered").map((e) => e[2]);
 		check("with resolved threads hidden, the toolbar shows the blue Filter Comments", filtered().at(-1), true);
 		fake.answers.push((items) => items);
-		await fake.run("markdownDiff.filterCommentsFiltered");
+		await fake.run("reviewComments.filterCommentsFiltered");
 		check("once every thread shows, the toolbar shows the grey one", filtered().at(-1), false);
 		check(
 			"Filter Comments tells the page which threads to show",
@@ -1723,7 +1723,7 @@ function start({ before, after, tab = true, original = "old:/repo/README.md", mo
 			thread("T2", "docs/a.md", { line: 7, originalLine: 5 }),
 			thread("T3", "src/z.ts", { line: 4, originalLine: 4, resolved: true }),
 		];
-		const view = fake.treeViews["markdownDiff.comments"];
+		const view = fake.treeViews["reviewComments.comments"];
 		view.fireVisible(true);
 		check("the list says it's loading until GitHub answers", view.message, "Loading comments…");
 		for (let i = 0; i < 8; i++) await settle();
@@ -1752,9 +1752,9 @@ function start({ before, after, tab = true, original = "old:/repo/README.md", mo
 		);
 		{
 			const calls = gh.calls.length;
-			const base = await fake.run("markdownDiff.pullRequestBase", "/repo");
+			const base = await fake.run("reviewComments.pullRequestBase", "/repo");
 			check("Better Search gets the pull request's base as the list last loaded it", [base && typeof base.base, base && typeof base.baseOid], ["string", "string"]);
-			const comments = await fake.run("markdownDiff.commentsFor", "/repo");
+			const comments = await fake.run("reviewComments.commentsFor", "/repo");
 			check(
 				"Better Search gets every thread as the list last loaded it, with what opening one needs, without asking GitHub",
 				[
@@ -1776,7 +1776,7 @@ function start({ before, after, tab = true, original = "old:/repo/README.md", mo
 			// by file then by line, wrapping round, each opened where it sits
 			const status = () => fake.status.at(-1);
 			const steps = [];
-			for (const command of ["markdownDiff.nextThread", "markdownDiff.nextThread", "markdownDiff.nextThread", "markdownDiff.previousThread"]) {
+			for (const command of ["reviewComments.nextThread", "reviewComments.nextThread", "reviewComments.nextThread", "reviewComments.previousThread"]) {
 				await fake.run(command);
 				steps.push(status());
 			}
@@ -1794,10 +1794,10 @@ function start({ before, after, tab = true, original = "old:/repo/README.md", mo
 				"the Review Comments list has one title button, Next, with a comment icon, Previous staying on its key",
 				[
 					pkg.contributes.menus["view/title"].filter((m) => /Thread$/.test(m.command)).map((m) => [m.command, m.when]),
-					pkg.contributes.commands.find((c) => c.command === "markdownDiff.nextThread").icon,
-					pkg.contributes.keybindings.some((k) => k.command === "markdownDiff.previousThread"),
+					pkg.contributes.commands.find((c) => c.command === "reviewComments.nextThread").icon,
+					pkg.contributes.keybindings.some((k) => k.command === "reviewComments.previousThread"),
 				],
-				[[["markdownDiff.nextThread", "view == markdownDiff.comments && markdownDiff.hasComments"]], "$(comment-unresolved)", true],
+				[[["reviewComments.nextThread", "view == reviewComments.comments && reviewComments.hasComments"]], "$(comment-unresolved)", true],
 			);
 		}
 		{
@@ -1837,11 +1837,11 @@ function start({ before, after, tab = true, original = "old:/repo/README.md", mo
 			);
 			const link = "https://github.com/o/r/pull/7#discussion_r1";
 			fake.clipboardText = "";
-			await fake.run("markdownDiff.copyThreadLink", { ...current, url: link });
-			await fake.run("markdownDiff.openThreadOnGitHub", { ...current, url: link });
+			await fake.run("reviewComments.copyThreadLink", { ...current, url: link });
+			await fake.run("reviewComments.openThreadOnGitHub", { ...current, url: link });
 			check("right-clicking a row copies its comment's link, or opens it on GitHub", [fake.clipboardText, fake.opened.at(-1)], [link, link]);
 			gh.calls.length = 0;
-			await fake.run("markdownDiff.resolveThread", current);
+			await fake.run("reviewComments.resolveThread", current);
 			for (let i = 0; i < 8; i++) await settle();
 			check(
 				"Resolve on a thread resolves it on GitHub, then asks GitHub for the list again",
@@ -1849,7 +1849,7 @@ function start({ before, after, tab = true, original = "old:/repo/README.md", mo
 				[["resolveReviewThread"], true],
 			);
 			gh.calls.length = 0;
-			await fake.run("markdownDiff.reopenThread", current);
+			await fake.run("reviewComments.reopenThread", current);
 			for (let i = 0; i < 8; i++) await settle();
 			check("Reopen unresolves it", mutations(), ["unresolveReviewThread"]);
 		}
@@ -1897,7 +1897,7 @@ function start({ before, after, tab = true, original = "old:/repo/README.md", mo
 		);
 		{
 			const panels = fake.panels.length;
-			await fake.run("markdownDiff.openComment", { root: "/repo", path: "docs/a.md", line: 3, side: "left", commit: "e6638b36aaaa", outdated: false });
+			await fake.run("reviewComments.openComment", { root: "/repo", path: "docs/a.md", line: 3, side: "left", commit: "e6638b36aaaa", outdated: false });
 			for (let i = 0; i < 8; i++) await settle();
 			const diff = fake.panels[panels];
 			check(
@@ -1907,7 +1907,7 @@ function start({ before, after, tab = true, original = "old:/repo/README.md", mo
 			);
 		}
 		{
-			await fake.run("markdownDiff.openComment", { root: "/repo", path: "config/workspace.yaml", line: null, side: "right", commit: "e6638b36aaaa", outdated: false });
+			await fake.run("reviewComments.openComment", { root: "/repo", path: "config/workspace.yaml", line: null, side: "right", commit: "e6638b36aaaa", outdated: false });
 			const opened = fake.executed.filter((e) => e[0] === "vscode.open").at(-1);
 			check("clicking a comment on a whole file that isn't Markdown opens it at the top", [opened && String(opened[1]), opened && opened[2]], ["file:///repo/config/workspace.yaml", {}]);
 		}
@@ -1916,7 +1916,7 @@ function start({ before, after, tab = true, original = "old:/repo/README.md", mo
 			// where it left the pull request's base commit
 			gh.unrelatedBase = "origin";
 			const before = fake.executed.length;
-			await fake.run("markdownDiff.openComment", { root: "/repo", path: "src/z.ts", line: 2, side: "left", commit: "e6638b36aaaa", outdated: false }).catch(() => {});
+			await fake.run("reviewComments.openComment", { root: "/repo", path: "src/z.ts", line: 2, side: "left", commit: "e6638b36aaaa", outdated: false }).catch(() => {});
 			gh.unrelatedBase = undefined;
 			const opened = fake.executed.slice(before).find((e) => e[0] === "vscode.diff");
 			check(
@@ -1926,15 +1926,15 @@ function start({ before, after, tab = true, original = "old:/repo/README.md", mo
 			);
 		}
 		fake.answers.push((items) => items);
-		await fake.run("markdownDiff.filterComments");
+		await fake.run("reviewComments.filterComments");
 		for (let i = 0; i < 8; i++) await settle();
 		const files = () => view.provider.getChildren().map((f) => f.path);
 		check("the comment filter shows resolved threads in the list too", files(), ["docs/a.md", "src/z.ts"]);
 		{
 			const labels = () => view.provider.getChildren().flatMap((f) => view.provider.getChildren(f).map((t) => view.provider.getTreeItem(t).label));
-			const context = () => fake.executed.filter((e) => e[0] === "setContext" && e[1] === "markdownDiff.commentSearch").at(-1)[2];
+			const context = () => fake.executed.filter((e) => e[0] === "setContext" && e[1] === "reviewComments.commentSearch").at(-1)[2];
 			const calls = gh.calls.length;
-			await fake.run("markdownDiff.searchComments");
+			await fake.run("reviewComments.searchComments");
 			let box = fake.inputBoxes.at(-1);
 			box.setValue("t2");
 			check(
@@ -1943,23 +1943,23 @@ function start({ before, after, tab = true, original = "old:/repo/README.md", mo
 				[["robin: Comment T2 on two lines"], 'Filter: "t2" · Showing 1 of 3', true, true],
 			);
 			box.accept();
-			await fake.run("markdownDiff.searchComments");
+			await fake.run("reviewComments.searchComments");
 			box = fake.inputBoxes.at(-1);
 			check("it opens again with the text it has", box.value, "t2");
 			box.setValue("YOU");
 			check("a reply's author matches too", labels(), ["robin: Comment T1 on two lines"]);
 			box.hide();
 			check("clicking a result closes the box and keeps what was typed", labels(), ["robin: Comment T1 on two lines"]);
-			await fake.run("markdownDiff.searchComments");
+			await fake.run("reviewComments.searchComments");
 			fake.inputBoxes.at(-1).setValue("nothing like it");
 			fake.inputBoxes.at(-1).accept();
 			check("a text nothing holds says so", [labels(), view.message], [[], 'Filter: "nothing like it" · No comments match.']);
-			await fake.run("markdownDiff.clearCommentSearch");
+			await fake.run("reviewComments.clearCommentSearch");
 			check("clearing it shows every thread again and hides the clear button", [labels().length, view.message, context()], [3, undefined, false]);
 			let offered;
 			const boxes = fake.inputBoxes.length;
 			fake.answers.push((items) => ((offered = items.map((i) => [i.label, !!i.picked])), items));
-			await fake.run("markdownDiff.filterCommentList");
+			await fake.run("reviewComments.filterCommentList");
 			check(
 				"the list's one funnel offers By Text first, then the pages' filters, and By Text ticked opens the text box",
 				[offered, fake.inputBoxes.length === boxes + 1],
@@ -1968,7 +1968,7 @@ function start({ before, after, tab = true, original = "old:/repo/README.md", mo
 			fake.inputBoxes.at(-1).setValue("t2");
 			fake.inputBoxes.at(-1).accept();
 			fake.answers.push((items) => ((offered = items.map((i) => [i.label, i.description])), items.filter((i) => i.key !== "text")));
-			await fake.run("markdownDiff.filterCommentList");
+			await fake.run("reviewComments.filterCommentList");
 			check("it shows the text set, and By Text unticked clears it", [offered[0], labels().length, context()], [["$(search) By Text…", '"t2"'], 3, false]);
 		}
 		const resolved = view.provider.getTreeItem(view.provider.getChildren(view.provider.getChildren()[1])[0]);
@@ -1979,10 +1979,10 @@ function start({ before, after, tab = true, original = "old:/repo/README.md", mo
 			["comment", "vscode.open", "file:///repo/src/z.ts", 3],
 		);
 		const hasComments = () =>
-			fake.executed.filter((e) => e[0] === "setContext" && e[1] === "markdownDiff.hasComments").map((e) => e[2]);
+			fake.executed.filter((e) => e[0] === "setContext" && e[1] === "reviewComments.hasComments").map((e) => e[2]);
 		check("a list with threads shows its title buttons", hasComments(), [true]);
 		gh.threads = [];
-		await fake.run("markdownDiff.refreshComments");
+		await fake.run("reviewComments.refreshComments");
 		for (let i = 0; i < 8; i++) await settle();
 		check(
 			"Refresh asks GitHub again, and an empty list says why, with no count",
@@ -1993,12 +1993,12 @@ function start({ before, after, tab = true, original = "old:/repo/README.md", mo
 		check(
 			"one funnel and Next Unresolved Comment wait for a thread, or the funnel for a text filter set; Refresh doesn't",
 			pkg.contributes.menus["view/title"]
-				.filter((m) => /view == markdownDiff\.comments/.test(m.when))
-				.map((m) => [m.command, m.when.replace(/^view == markdownDiff\.comments && /, "")]),
+				.filter((m) => /view == reviewComments\.comments/.test(m.when))
+				.map((m) => [m.command, m.when.replace(/^view == reviewComments\.comments && /, "")]),
 			[
-				["markdownDiff.filterCommentList", "(markdownDiff.hasComments || markdownDiff.commentSearch)"],
-				["markdownDiff.nextThread", "markdownDiff.hasComments"],
-				["markdownDiff.refreshComments", "view == markdownDiff.comments"],
+				["reviewComments.filterCommentList", "(reviewComments.hasComments || reviewComments.commentSearch)"],
+				["reviewComments.nextThread", "reviewComments.hasComments"],
+				["reviewComments.refreshComments", "view == reviewComments.comments"],
 			],
 		);
 		gh.threads = saved;
@@ -2401,7 +2401,7 @@ function start({ before, after, tab = true, original = "old:/repo/README.md", mo
 		// Nothing known yet: grey bars where the comment clicked will show
 		fake = start({ before: "a", after: "b", tab: false });
 		fake.vscode.workspace.registerTextDocumentContentProvider("file", { provideTextDocumentContent: () => "a\nb\nc" });
-		await fake.run("markdownDiff.openComment", { root: "/repo", path: "docs/a.md", line: 2, side: "right", outdated: false });
+		await fake.run("reviewComments.openComment", { root: "/repo", path: "docs/a.md", line: 2, side: "right", outdated: false });
 		const opened = fake.executed.find((e) => e[0] === "vscode.openWith");
 		panel = await fake.openCustomEditor("markdownDiff.file", opened[1]);
 		check(
@@ -2454,7 +2454,7 @@ function start({ before, after, tab = true, original = "old:/repo/README.md", mo
 			thread("T3", 7, [["robin", 72]]),
 		];
 		const fake = start({ before: "a", after: "b", tab: false, storage });
-		const view = fake.treeViews["markdownDiff.comments"];
+		const view = fake.treeViews["reviewComments.comments"];
 		const rows = () => view.provider.getChildren(view.provider.getChildren()[0]);
 		const dots = () => rows().map((t) => [t.id, view.provider.getTreeItem(t).iconPath.id]);
 		view.fireVisible(true);
@@ -2473,13 +2473,13 @@ function start({ before, after, tab = true, original = "old:/repo/README.md", mo
 		for (let i = 0; i < 8; i++) await settle();
 		check("the list coming back into view seconds after a load doesn't ask GitHub again", loads() - before, 0);
 		const refreshed = new Date().toISOString();
-		await fake.run("markdownDiff.refreshComments");
+		await fake.run("reviewComments.refreshComments");
 		for (let i = 0; i < 8; i++) await settle();
 		check("its refresh button always asks", loads() - before, 1);
 		await until(() => seen()["o/r#241"].opened >= refreshed);
 		fs.writeFileSync(seenPath, JSON.stringify({ "o/r#241": { first: hoursAgo(24), threads: {} } }));
 		await changed();
-		await fake.run("markdownDiff.refreshComments");
+		await fake.run("reviewComments.refreshComments");
 		for (let i = 0; i < 8; i++) await settle();
 		const item = view.provider.getTreeItem(rows()[0]);
 		check(
@@ -2495,7 +2495,7 @@ function start({ before, after, tab = true, original = "old:/repo/README.md", mo
 		await new Promise((resolve) => setTimeout(resolve, 5));
 		gh.threads[0] = thread("T1", 3, [["robin", 48], ["carol", 1], ["dave", 0]]);
 		await new Promise((resolve) => setTimeout(resolve, 5));
-		await fake.run("markdownDiff.refreshComments");
+		await fake.run("reviewComments.refreshComments");
 		for (let i = 0; i < 8; i++) await settle();
 		check("a later reply puts it back", dots()[0], ["T1", "circle-filled"]);
 		const open = view.provider.getTreeItem(rows()[0]).command;
@@ -2506,7 +2506,7 @@ function start({ before, after, tab = true, original = "old:/repo/README.md", mo
 		check("and opening it clears the dot", dots()[0], ["T1", "comment-unresolved"]);
 		await until(() => seen()["o/r#241"].threads.T1 !== expanded);
 		const later = start({ before: "a", after: "b", tab: false, storage });
-		const laterView = later.treeViews["markdownDiff.comments"];
+		const laterView = later.treeViews["reviewComments.comments"];
 		laterView.fireVisible(true);
 		for (let i = 0; i < 8; i++) await settle();
 		check(
@@ -2582,112 +2582,19 @@ function start({ before, after, tab = true, original = "old:/repo/README.md", mo
 		);
 	}
 	{
-		// Enter in a Markdown editor with the cursor at a line and column, and
-		// what the editor holds after it
-		const fake = start({ before: "a", after: "b" });
-		const { Position, Range, Selection } = fake.vscode;
-		const enter = async (text, line, character, end = character) => {
-			fake.executed.length = 0;
-			let lines = text.split("\n");
-			const editor = {
-				document: { languageId: "markdown", lineAt: (n) => ({ text: lines[n] }), getText: () => lines.join("\n") },
-				selection: new Selection(new Position(line, character), new Position(line, end)),
-				revealRange: () => {},
-				edit: async (build) => {
-					const offset = (p) => lines.slice(0, p.line).reduce((n, l) => n + l.length + 1, 0) + p.character;
-					let all = lines.join("\n");
-					build({
-						replace: (r, typed) => (all = all.slice(0, offset(r.start)) + typed + all.slice(offset(r.end))),
-					});
-					lines = all.split("\n");
-					return true;
-				},
-			};
-			editor.selections = [editor.selection];
-			fake.vscode.window.activeTextEditor = editor;
-			await fake.run("markdownDiff.onEnter");
-			const cursor = editor.selection.active;
-			return [lines.join("\n"), [cursor.line, cursor.character], fake.executed];
-		};
-		check(
-			"Enter after a numbered item in a comment box starts the next number, with the cursor after it",
-			await enter("1. shall we bake pie", 0, 20),
-			["1. shall we bake pie\n2. ", [1, 3], []],
-		);
-		check("and keeps a nested item's indent", (await enter("- a\n  - b", 1, 5))[0], "- a\n  - b\n  - ");
-		check("Enter on an empty item ends the list", (await enter("1. one\n2. ", 1, 3)).slice(0, 2), ["1. one\n", [1, 0]]);
-		check(
-			"Enter part-way through a list renumbers the items after it in one edit",
-			(await enter("1. a\n2. b\n3. c", 0, 4)).slice(0, 2),
-			["1. a\n2. \n3. b\n4. c", [1, 3]],
-		);
-		check(
-			"Enter on a line that isn't an item is a plain Enter",
-			(await enter("text", 0, 4))[2],
-			[["type", { text: "\n" }]],
-		);
-		check(
-			"and so is Enter with text selected",
-			await enter("- abc", 0, 2, 5),
-			["- abc", [0, 5], [["type", { text: "\n" }]]],
-		);
-		check("and Enter in a fenced code block", (await enter("```\n- a", 1, 3))[2], [["type", { text: "\n" }]]);
-		// Tab and Shift+Tab, with the selection from one line and column to another
-		const tab = async (text, from, to, outdent = false) => {
-			fake.executed.length = 0;
-			let lines = text.split("\n");
-			const editor = {
-				document: { languageId: "markdown", lineAt: (n) => ({ text: lines[n] }), getText: () => lines.join("\n") },
-				selection: new Selection(new Position(...from), new Position(...to)),
-				revealRange: () => {},
-				edit: async (build) => {
-					const offset = (p) => lines.slice(0, p.line).reduce((n, l) => n + l.length + 1, 0) + p.character;
-					let all = lines.join("\n");
-					build({ replace: (r, typed) => (all = all.slice(0, offset(r.start)) + typed + all.slice(offset(r.end))) });
-					lines = all.split("\n");
-					return true;
-				},
-			};
-			editor.selections = [editor.selection];
-			fake.vscode.window.activeTextEditor = editor;
-			await fake.run(outdent ? "markdownDiff.onShiftTab" : "markdownDiff.onTab");
-			const { anchor, active } = editor.selection;
-			return [lines.join("\n"), [anchor.line, anchor.character, active.line, active.character], fake.executed];
-		};
-		check(
-			"Tab on a numbered item in a comment box nests it under the item above, numbered from 1, the cursor kept on its text",
-			await tab("1. one\n2. two", [1, 6], [1, 6]),
-			["1. one\n   1. two", [1, 9, 1, 9], []],
-		);
-		check(
-			"Shift+Tab moves it back out, numbered on from its parent",
-			(await tab("1. one\n   1. two\n2. three", [1, 6], [1, 6], true))[0],
-			"1. one\n2. two\n3. three",
-		);
-		check(
-			"Tab with several items selected nests each of them",
-			(await tab("- a\n- b\n- c", [1, 0], [2, 3]))[0],
-			"- a\n  - b\n  - c",
-		);
-		check("Tab off a list is VS Code's own Tab", (await tab("text", [0, 4], [0, 4]))[2], ["tab"]);
-		check("and Shift+Tab off a list its own Shift+Tab", (await tab("text", [0, 4], [0, 4], true))[2], ["outdent"]);
-		check("and Tab in a fenced code block", (await tab("```\n- a", [1, 3], [1, 3]))[2], ["tab"]);
-		fake.vscode.window.activeTextEditor = undefined;
-	}
-	{
 		// The comment boxes on text files: theirs while the GitHub Pull
 		// Requests extension is there, ours once it's gone
 		const without = start();
 		const withIt = fakeVscode({ appRoot: "/app", folders: ["/repo"] });
 		withIt.installed["GitHub.vscode-pull-request-github"] = { id: "GitHub.vscode-pull-request-github" };
 		load(path.join(__dirname, ".."), withIt.vscode, { child_process }).activate(fakeContext());
-		const forced = fakeVscode({ appRoot: "/app", folders: ["/repo"], settings: { "markdownDiff.textComments": "on" } });
+		const forced = fakeVscode({ appRoot: "/app", folders: ["/repo"], settings: { "reviewComments.textComments": "on" } });
 		forced.installed["GitHub.vscode-pull-request-github"] = { id: "GitHub.vscode-pull-request-github" };
 		load(path.join(__dirname, ".."), forced.vscode, { child_process }).activate(fakeContext());
 		check(
 			"the comment boxes on text files are ours only once the GitHub extension is gone, or the setting says on",
 			[without, withIt, forced].map((f) => f.commentControllers.map((c) => c.id)),
-			[["markdownDiff.text"], [], ["markdownDiff.text"]],
+			[["reviewComments.text"], [], ["reviewComments.text"]],
 		);
 		{
 			const { TextComments } = require("../../review-comments/text-comments");
@@ -2695,9 +2602,9 @@ function start({ before, after, tab = true, original = "old:/repo/README.md", mo
 			const asked = [];
 			TextComments.prototype.openThread = (uri, id) => asked.push([uri.toString(), id]);
 			const where = { root: "/repo", path: "src/z.ts", line: 2, commit: "e6638b36aaaa", outdated: false, id: "T9" };
-			await forced.run("markdownDiff.openComment", { ...where, side: "right" });
-			await forced.run("markdownDiff.openComment", { ...where, side: "left" });
-			await forced.run("markdownDiff.openComment", { ...where, side: "right", path: "docs/a.md" });
+			await forced.run("reviewComments.openComment", { ...where, side: "right" });
+			await forced.run("reviewComments.openComment", { ...where, side: "left" });
+			await forced.run("reviewComments.openComment", { ...where, side: "right", path: "docs/a.md" });
 			TextComments.prototype.openThread = real;
 			check(
 				"clicking a code file's comment in the list opens its box, a removed line's on the old side, and a rendered page's none",
@@ -2714,7 +2621,7 @@ function start({ before, after, tab = true, original = "old:/repo/README.md", mo
 			const ran = async (viewType) => {
 				without.vscode.window.tabGroups.activeTabGroup.activeTab = { input: new without.vscode.TabInputWebview(`mainThreadWebview-${viewType}`) };
 				const before = without.executed.length;
-				await without.run("markdownDiff.commentOnFile", { path: "docs/a.md" });
+				await without.run("reviewComments.commentOnFile", { path: "docs/a.md" });
 				return without.executed.slice(before).filter((e) => e[0] === "vscode.openWith").map((e) => [e[1].path, e[2]]);
 			};
 			check("Comment on File on a Markdown file with no diff opens the file rendered, to comment there", [await ran("pullRequests.unchanged"), await ran("markdownDiff.page")], [[["/repo/docs/a.md", "markdownDiff.file"]], []]);
@@ -2835,14 +2742,14 @@ function start({ before, after, tab = true, original = "old:/repo/README.md", mo
 		];
 		const told = [];
 		without.commandResults["pullRequests.reviewChanged"] = () => told.push(1);
-		check("the Review view is told how many comments wait in your review, and each one", await without.run("markdownDiff.reviewState", "/repo"), {
+		check("the Review view is told how many comments wait in your review, and each one", await without.run("reviewComments.reviewState", "/repo"), {
 			number: 241,
 			pending: 1,
 			yours: false,
 			comments: [{ id: "C10", path: "docs/a.md", line: 4, file: false, side: "right", commit: "", outdated: false, summary: "Draft", root: "/repo" }],
 		});
 		gh.calls.length = 0;
-		const answer = await without.run("markdownDiff.submitReview", { folder: "/repo", event: "APPROVE", body: "Nice" });
+		const answer = await without.run("reviewComments.submitReview", { folder: "/repo", event: "APPROVE", body: "Nice" });
 		check(
 			"and submits it, then loads it again for every page and comment box, telling the Review view",
 			[answer, gh.calls.some((a) => a[1] === "graphql" && a[3].includes("submitPullRequestReview")), told.length > 0],
@@ -2861,7 +2768,7 @@ function start({ before, after, tab = true, original = "old:/repo/README.md", mo
 		);
 		const vscodeInput = without.vscode.window.showInputBox;
 		without.vscode.window.showInputBox = async (options) => ((typed = options.value), "Please fix");
-		const finished = await without.run("markdownDiff.finishReview", { folder: "/repo", draft: "Draft so far" });
+		const finished = await without.run("reviewComments.finishReview", { folder: "/repo", draft: "Draft so far" });
 		without.vscode.window.showInputBox = vscodeInput;
 		without.answers.length = 0;
 		const submitted = gh.calls.find((a) => a[1] === "graphql" && a[3].includes("submitPullRequestReview"));
@@ -2873,10 +2780,10 @@ function start({ before, after, tab = true, original = "old:/repo/README.md", mo
 		gh.pending = "R1";
 		gh.calls.length = 0;
 		without.answers.push(undefined);
-		const kept = await without.run("markdownDiff.finishReview", { folder: "/repo", discard: true });
+		const kept = await without.run("reviewComments.finishReview", { folder: "/repo", discard: true });
 		const keptCalls = gh.calls.filter((a) => a[1] === "graphql" && a[3].includes("deletePullRequestReview(")).length;
 		without.answers.push("Discard Review");
-		const gone = await without.run("markdownDiff.finishReview", { folder: "/repo", discard: true });
+		const gone = await without.run("reviewComments.finishReview", { folder: "/repo", discard: true });
 		check(
 			"Discard Review asks only whether to discard, and deletes your pending review once you say Discard Review",
 			[kept, keptCalls, gone, gh.calls.filter((a) => a[1] === "graphql" && a[3].includes("deletePullRequestReview(")).length],

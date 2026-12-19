@@ -29,25 +29,31 @@ function activate(name, { globalState, storage }) {
 }
 
 (async () => {
-	check("Markdown Diff depends on Review Comments, which VS Code then starts first", [pages.extensionDependencies, reviews.extensionDependencies], [["justinkek.review-comments"], undefined]);
+	check("neither needs the other installed", [pages.extensionDependencies, reviews.extensionDependencies], [undefined, undefined]);
 	check("no command is contributed by both", ids(reviews).filter((id) => ids(pages).includes(id)), []);
 	for (const own of [reviews, pages])
 		check(`every command in a menu of ${own.displayName} is one it contributes`, [...new Set(menus(own))].filter((id) => !ids(own).includes(id)), []);
 	for (const name of ["review-comments", "markdown-diff"]) {
 		const other = name === "review-comments" ? pages : reviews;
-		const registered = new Set([...source(name).matchAll(/"(markdownDiff\.[\w.]+)"/g)].map((m) => m[1]));
+		const registered = new Set([...source(name).matchAll(/"((?:markdownDiff|reviewComments)\.[\w.]+)"/g)].map((m) => m[1]));
 		check(`${name} carries the code of the commands it contributes`, ids(manifest(name)).filter((id) => !registered.has(id) && !/copyGitHub/.test(id)), []);
 		check(`  and an icon for each that has one`, manifest(name).contributes.commands.flatMap((c) => (c.icon && c.icon.light ? [c.icon.light, c.icon.dark] : [])).filter((f) => !fs.existsSync(path.join(extensions, name, f))), []);
 		check(`  and ${other.displayName} contributes none of them`, ids(other).filter((id) => ids(manifest(name)).includes(id)), []);
 	}
-	check("the list, its panel and the setting keep their names", [reviews.contributes.views, Object.keys(reviews.contributes.configuration.properties), pages.contributes.views], [{ markdownDiffComments: [{ id: "markdownDiff.comments", name: "Review Comments" }] }, ["markdownDiff.textComments"], undefined]);
+	{
+		const named = JSON.stringify(reviews).match(/markdownDiff[\w.]*/g) || [];
+		const theirs = new Set(JSON.stringify(pages).match(/markdownDiff[\w.]*/g));
+		check("Review Comments names its commands, views, setting and keys reviewComments.*, and markdownDiff.* only for what Markdown Diff contributes or sets", [...new Set(named)].filter((id) => !theirs.has(id)), []);
+		check("  and its code too", [...new Set(source("review-comments").match(/"markdownDiff\.[\w.]+"/g) || [])].filter((id) => !theirs.has(id.slice(1, -1))), []);
+	}
+	check("the list, its panel and the setting keep their names", [reviews.contributes.views, Object.keys(reviews.contributes.configuration.properties), pages.contributes.views], [{ reviewComments: [{ id: "reviewComments.comments", name: "Review Comments" }] }, ["reviewComments.textComments"], undefined]);
 	{
 		// Each with its own saved state, as VS Code keeps it
 		const storage = fs.mkdtempSync(path.join(home, "storage."));
 		const { exports, fake } = activate("review-comments", { storage });
 		const before = exports.commentFilter();
 		await exports.usePages({ isRendered: () => false, openComment() {}, inFront() {} }, { filter: { resolved: true, unresolved: false } });
-		check("the filter Markdown Diff kept is carried over, and its button turned blue", [before, exports.commentFilter(), fake.executed.filter(([id, key]) => id === "setContext" && key === "markdownDiff.commentsFiltered").at(-1)[2]], [{ resolved: false, unresolved: true }, { resolved: true, unresolved: false }, true]);
+		check("the filter Markdown Diff kept is carried over, and its button turned blue", [before, exports.commentFilter(), fake.executed.filter(([id, key]) => id === "setContext" && key === "reviewComments.commentsFiltered").at(-1)[2]], [{ resolved: false, unresolved: true }, { resolved: true, unresolved: false }, true]);
 		await exports.usePages({ isRendered: () => false, openComment() {}, inFront() {} }, { filter: { resolved: true, unresolved: true } });
 		check("once, so a choice made since stays", exports.commentFilter(), { resolved: true, unresolved: false });
 	}
@@ -64,7 +70,7 @@ function activate(name, { globalState, storage }) {
 	{
 		const storage = fs.mkdtempSync(path.join(home, "storage."));
 		const { fake } = activate("review-comments", { storage });
-		await fake.run("markdownDiff.openComment", { root: home, path: "a.md", line: 3, side: "right" });
+		await fake.run("reviewComments.openComment", { root: home, path: "a.md", line: 3, side: "right" });
 		check("with no Markdown Diff a Markdown file's comment opens in the text editor", fake.executed.filter(([id]) => id === "vscode.open").map(([, uri]) => path.basename(uri.fsPath)), ["a.md"]);
 	}
 	await settle();

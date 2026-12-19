@@ -4,6 +4,7 @@
 | --------------------------------------- | ---------------------------------------------------------------------------------- |
 | `fake-vscode.js`                        | Unit tests: a stand-in for the `vscode` module, run with plain `node`.             |
 | `hidden-vscode.js`                      | Checking an extension in real VS Code, hidden: screenshots, clicks, hovers, menus. |
+| `user-config.js`                        | Checks against your own `keybindings.json` and `settings.json`.                    |
 | `../markdown-diff/tests/page-window.js` | The markdown page tests' hidden window, which loads a page with no extension.      |
 
 ## Running an extension in hidden VS Code
@@ -11,10 +12,10 @@
 Start every real VS Code run through `hidden-vscode.js`. Never start the app or its "Code Tests" clone yourself.
 
 ```js
-const { start } = require("<repo>/vscode/extensions/test-support/hidden-vscode.js");
+const { start } = require("<repo>/test-support/hidden-vscode.js");
 
 const hidden = await start({
-  extension: "<repo>/vscode/extensions/pull-requests", // --extensionDevelopmentPath; an array loads several
+  extension: "<repo>/pull-requests", // --extensionDevelopmentPath; an array loads several
   tests: "/path/to/run.js", // exports run(); VS Code quits when it resolves
   folder: "/path/to/a/repo", // the folder the window opens, optional
   dir: "/tmp/my-run", // the run's own folder, emptied first
@@ -35,8 +36,12 @@ What it does:
 2. Keeps the windows see-through, off the screen, out of reach of the mouse and keyboard, and still drawn, so `capture` works. The app you were in is brought back to the front.
 3. Replaces Electron's `shell.openExternal`, `shell.openPath` and `shell.showItemInFolder` before VS Code's first window exists. A link, a Reveal in Finder or a file opened in another app is written to `opened.jsonl` in `dir` instead, and `opened()` returns it. Nothing reaches your browser or Finder, so clicking Open on GitHub in a run is safe.
 4. Quits by itself after 3 minutes, or `quitAfterMs`.
-5. Keeps VS Code's profile in a short folder under `/tmp`, returned as `userData`, whatever `dir` is. `stop` ends VS Code and every process it started, Better Terminal's background process and its shells among them, waits for them to exit, then removes that folder, trying again while anything still writes there; it never throws. VS Code puts a socket in that folder, and macOS refuses a socket path of 104 characters or more. `dir` holds only `opened.jsonl`, `stderr.log` and the extensions folder, so it can be as long as you like.
+5. Keeps VS Code's profile in a short folder under `/tmp`, returned as `userData`, whatever `dir` is. `stop` ends VS Code and every process it started, calls `stopBackground(userData)` of each loaded extension that has a `stop-background.js`, for what it keeps running after VS Code quits, waits for them to exit, then removes that folder, trying again while anything still writes there; it never throws. VS Code puts a socket in that folder, and macOS refuses a socket path of 104 characters or more. `dir` holds only `opened.jsonl`, `stderr.log` and the extensions folder, so it can be as long as you like.
 6. Keeps a profile between runs when given one: `profile: userDataFolder()`, which `stop` leaves for you to remove. Leaving out `tests` starts a plain Extension Development Host, which reads that profile's saved state as a window reloading into another folder does; a test run's own saved state doesn't outlast it.
+
+## Checking your own keys and settings
+
+A few tests also check that a person's own VS Code files fit the extensions. They run when `VSCODE_USER_CONFIG_FOLDER` names a folder holding `keybindings.json`, `settings.json` and `tests/bindings.js`, and are left out otherwise.
 
 ## No run reaches GitHub
 

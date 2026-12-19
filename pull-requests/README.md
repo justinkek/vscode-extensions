@@ -6,6 +6,7 @@ The repository's open pull requests in the side bar, and this branch's pull requ
 
 - Git on your PATH.
 - The GitHub CLI (`gh`), signed in.
+- Copy File works on macOS only.
 
 ## Keys
 

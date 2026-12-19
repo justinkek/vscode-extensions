@@ -1711,6 +1711,9 @@ const uriOf = (line) =>
 function activate(context) {
 	useOverlayStore(context).catch(() => {});
 	useLimitStore(context);
+	const openProjectThere = () => Promise.resolve(vscode.commands.executeCommand("setContext", "betterGit.openProject", !!vscode.extensions.getExtension("justinkek.open-project"))).catch(() => {});
+	openProjectThere();
+	if (vscode.extensions.onDidChange) context.subscriptions.push(vscode.extensions.onDidChange(openProjectThere));
 	const annotations = new Annotations(context, githubUrl);
 	const commits = new Commits(annotations.avatars, context.workspaceState, context.globalStorageUri && path.join(context.globalStorageUri.fsPath, CHECKS_FILE));
 	commits.saved.tidy();

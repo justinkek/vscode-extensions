@@ -14,7 +14,7 @@ try {
 	esbuild = require("../node_modules/esbuild");
 	require.resolve("../node_modules/@vscode/vsce/package.json");
 } catch {
-	check.ok("esbuild and vsce are installed in vscode/extensions/release", false, "run npm ci --ignore-scripts in vscode/extensions/release, as install.sh does");
+	check.ok("esbuild and vsce are installed in release", false, "run npm ci --ignore-scripts in release, as package-all does");
 	check.done();
 }
 const { RELEASED, EXTENSIONS, packageAll, bundleEntry, placed } = require("../build");
@@ -29,7 +29,6 @@ const filesUnder = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap
 	const after = childProcess.execFileSync("git", ["-C", EXTENSIONS, "status", "--porcelain", "--untracked-files=all", "."], { encoding: "utf8" });
 
 	check("builds every released extension and the extension pack", made.map((m) => m.extension), [...RELEASED, "extension-pack"]);
-	check("leaves Better Terminal out", made.some((m) => m.extension === "better-terminal"), false);
 	check("writes nothing beside the source, which the linked extensions still run", after, before);
 	check(
 		"and every source manifest still starts its own extension.js",
@@ -81,8 +80,31 @@ const filesUnder = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap
 		[packed("markdown-diff").includes("extension/vendor/mermaid/mermaid.min.js"), packed("pdf-viewer").includes("extension/vendor/pdfjs/pdf.worker.min.mjs"), packed("pull-requests").includes("extension/_/pdf-viewer/vendor/pdfjs/pdf.min.mjs")],
 		[true, true, true],
 	);
+	check(
+		"Disk Space and Cleanup carries the scripts and cache list it runs when nothing else is set",
+		["disk-usage", "vscode-storage-prune", "clearable-caches.json"].map((name) => packed("disk-cleanup").includes(`extension/scripts/${name}`)),
+		[true, true, true],
+	);
 	const pack = JSON.parse(fs.readFileSync(path.join(made.find((m) => m.extension === "extension-pack").stage, "package.json"), "utf8"));
 	check("the extension pack lists every released extension", pack.extensionPack, RELEASED.map((name) => `justinkek.${name}`));
+	const workflow = path.join(EXTENSIONS, ".github", "workflows", "release.yml");
+	if (fs.existsSync(workflow)) {
+		const order = fs.readFileSync(workflow, "utf8").match(/order=\(([^)]*)\)/)[1].split(" ");
+		check("the release workflow publishes every package, Review Comments first and the extension pack last", [[...order].sort(), order[0], order.at(-1)], [[...RELEASED, "extension-pack"].sort(), "review-comments", "extension-pack"]);
+	}
+	check(
+		"every released extension and the pack is named with (Kek) after its name",
+		[...RELEASED.map((name) => sourceOf(name).displayName), pack.displayName].filter((name) => !/^\S.* \(Kek\)$/.test(name)),
+		[],
+	);
+	const otherEditors = /IntelliJ|JetBrains|as GitHub draws|GitHub's rich diff|Claude Code|\bpi\b,/i;
+	check(
+		"no released manifest or README names another editor or tool to compare with",
+		[...RELEASED.map((name) => path.join(EXTENSIONS, name)), path.join(__dirname, "..", "pack")].flatMap((dir) =>
+			["package.json", "README.md"].filter((file) => otherEditors.test(fs.readFileSync(path.join(dir, file), "utf8"))).map((file) => path.relative(EXTENSIONS, path.join(dir, file))),
+		),
+		[],
+	);
 
 	for (const { extension, stage } of made.filter((m) => m.extension !== "extension-pack")) {
 		const fake = fakeVscode({ folders: [] });

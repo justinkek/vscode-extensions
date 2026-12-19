@@ -2,7 +2,7 @@
 // against a stand-in for VS Code: where they show, how they change in place,
 // and what each box's buttons send to GitHub.
 const { fakeVscode, fakeContext, textDocument, settle, checker } = require("../../test-support/fake-vscode");
-const { TextComments, textCommentsOn, hunkLines, oldHunkLines, commentMarkdown, threadsOn, commentContext } = require("../text-comments");
+const { TextComments, textCommentsOn, textCommentsSetting, hunkLines, oldHunkLines, commentMarkdown, threadsOn, commentContext } = require("../text-comments");
 
 const check = checker();
 
@@ -24,6 +24,17 @@ const check = checker();
 check("auto shows them while the GitHub extension isn't there", textCommentsOn("auto", undefined), true);
 check("auto hides them while the GitHub extension is", textCommentsOn("auto", { id: "GitHub.vscode-pull-request-github" }), false);
 check("on and off say so", [textCommentsOn("on", {}), textCommentsOn("off", undefined)], [true, false]);
+{
+	const settingWith = (settings) => {
+		const { vscode } = require("../../test-support/fake-vscode").fakeVscode({ settings });
+		return textCommentsSetting((section) => vscode.workspace.getConfiguration(section));
+	};
+	check(
+		"the setting is reviewComments.textComments, read before markdownDiff.textComments, which is still read while the new one is unset",
+		[settingWith({}), settingWith({ "reviewComments.textComments": "off" }), settingWith({ "markdownDiff.textComments": "on" }), settingWith({ "markdownDiff.textComments": "on", "reviewComments.textComments": "off" })],
+		["auto", "off", "on", "off"],
+	);
+}
 check(
 	"no menu entry sits in a comment menu VS Code keeps for the GitHub extension",
 	Object.keys(require("../package.json").contributes.menus).filter((menu) => menu === "comments/commentThread/additionalActions"),
@@ -115,9 +126,9 @@ const holds = (when, keys) =>
 		return !!keys[t];
 	});
 // The buttons a comment box shows, and the one Cmd+Enter presses
-const buttons = (menu, keys) => menus[menu].filter((m) => holds(m.when, { commentController: "markdownDiff.text", ...keys })).map((m) => m.command);
+const buttons = (menu, keys) => menus[menu].filter((m) => holds(m.when, { commentController: "reviewComments.text", ...keys })).map((m) => m.command);
 const cmdEnter = (menu, keys) => {
-	const shown = menus[menu].filter((m) => holds(m.when, { commentController: "markdownDiff.text", ...keys }));
+	const shown = menus[menu].filter((m) => holds(m.when, { commentController: "reviewComments.text", ...keys }));
 	const group = (m) => m.group.split("@")[0];
 	const order = (m) => Number(m.group.split("@")[1] || 0);
 	const groups = [...new Set(shown.map(group))].sort((a, b) => (a === "navigation" ? -1 : b === "navigation" ? 1 : a.localeCompare(b)));
@@ -129,32 +140,32 @@ const cmdEnter = (menu, keys) => {
 		"Cmd+Enter in a text editor's comment box sends it, as its first button does: a new comment posts at once or joins your review, a reply replies or joins your review, and an edit saves",
 		[
 			cmdEnter("comments/commentThread/context", { commentThreadIsEmpty: true }),
-			cmdEnter("comments/commentThread/context", { commentThreadIsEmpty: true, "markdownDiff.reviewing": true }),
+			cmdEnter("comments/commentThread/context", { commentThreadIsEmpty: true, "reviewComments.reviewing": true }),
 			cmdEnter("comments/commentThread/context", {}),
-			cmdEnter("comments/commentThread/context", { "markdownDiff.reviewing": true }),
+			cmdEnter("comments/commentThread/context", { "reviewComments.reviewing": true }),
 			cmdEnter("comments/comment/context", {}),
 		],
-		["markdownDiff.text.addSingleComment", "markdownDiff.text.addReviewComment", "markdownDiff.text.reply", "markdownDiff.text.addReviewComment", "markdownDiff.text.saveEdit"],
+		["reviewComments.text.addSingleComment", "reviewComments.text.addReviewComment", "reviewComments.text.reply", "reviewComments.text.addReviewComment", "reviewComments.text.saveEdit"],
 	);
 	const inOrder = (keys) =>
 		menus["comments/commentThread/context"]
-			.filter((m) => holds(m.when, { commentController: "markdownDiff.text", ...keys }) && m.group.startsWith("inline@"))
+			.filter((m) => holds(m.when, { commentController: "reviewComments.text", ...keys }) && m.group.startsWith("inline@"))
 			.sort((x, y) => Number(x.group.split("@")[1]) - Number(y.group.split("@")[1]))
 			.map((m) => m.command)
 			.slice(0, 2);
 	check(
 		"a new comment's box shows Add Comment as its main button, with Start Review beside it",
 		inOrder({ commentThreadIsEmpty: true }),
-		["markdownDiff.text.addSingleComment", "markdownDiff.text.startReview"],
+		["reviewComments.text.addSingleComment", "reviewComments.text.startReview"],
 	);
-	const offered = (menu, command, keys) => menus[menu].some((m) => m.command === command && holds(m.when.replace(/&& comment =~ \/previewing\//, ""), { commentController: "markdownDiff.text", ...keys }));
+	const offered = (menu, command, keys) => menus[menu].some((m) => m.command === command && holds(m.when.replace(/&& comment =~ \/previewing\//, ""), { commentController: "reviewComments.text", ...keys }));
 	check(
 		"a new comment, a reply and an edit each offer Preview, and a preview offers Edit",
 		[
-			offered("comments/commentThread/context", "markdownDiff.text.previewReply", { commentThreadIsEmpty: true }),
-			offered("comments/commentThread/context", "markdownDiff.text.previewReply", {}),
-			offered("comments/comment/context", "markdownDiff.text.preview", {}),
-			menus["comments/comment/title"].some((m) => m.command === "markdownDiff.text.backToEdit" && /previewing/.test(m.when)),
+			offered("comments/commentThread/context", "reviewComments.text.previewReply", { commentThreadIsEmpty: true }),
+			offered("comments/commentThread/context", "reviewComments.text.previewReply", {}),
+			offered("comments/comment/context", "reviewComments.text.preview", {}),
+			menus["comments/comment/title"].some((m) => m.command === "reviewComments.text.backToEdit" && /previewing/.test(m.when)),
 		],
 		[true, true, true, true],
 	);
@@ -266,30 +277,30 @@ const cmdEnter = (menu, keys) => {
 
 	// A new thread from the + on line 3, posted at once or into a review
 	const fresh = controller.createCommentThread(uri, new vscode.Range(2, 0, 2, 0), []);
-	await fake.run("markdownDiff.text.addSingleComment", { thread: fresh, text: "Looks off" });
+	await fake.run("reviewComments.text.addSingleComment", { thread: fresh, text: "Looks off" });
 	check("Add Comment posts a new comment on its line at once", calls.at(-1), ["single comment", { path: "src/a.js", start: 3, end: 3, side: "RIGHT", body: "Looks off" }]);
 	check("and its empty box goes, the loaded thread taking its place", fresh.disposed, true);
 	check("and the status bar shows it's sending", fake.progress.at(-1).title, "Sending the comment…");
 	const twice = controller.createCommentThread(uri, new vscode.Range(3, 0, 3, 0), []);
 	const before = calls.length;
 	await Promise.all([
-		fake.run("markdownDiff.text.addSingleComment", { thread: twice, text: "Once only" }),
-		fake.run("markdownDiff.text.addSingleComment", { thread: twice, text: "Once only" }),
+		fake.run("reviewComments.text.addSingleComment", { thread: twice, text: "Once only" }),
+		fake.run("reviewComments.text.addSingleComment", { thread: twice, text: "Once only" }),
 	]);
-	await fake.run("markdownDiff.text.addSingleComment", { thread: twice, text: "Once only" });
+	await fake.run("reviewComments.text.addSingleComment", { thread: twice, text: "Once only" });
 	check("Cmd+Enter pressed twice or three times posts the comment once", calls.length - before, 1);
 	const another = controller.createCommentThread(uri, new vscode.Range(0, 0, 1, 0), []);
-	await fake.run("markdownDiff.text.startReview", { thread: another, text: "Two lines" });
+	await fake.run("reviewComments.text.startReview", { thread: another, text: "Two lines" });
 	check("Start Review adds it to your review, over the lines picked", calls.at(-1), ["review comment", { path: "src/a.js", start: 1, end: 2, side: "RIGHT", body: "Two lines" }]);
 	check("and its empty box goes, the loaded thread taking its place", another.disposed, true);
 
-	await fake.run("markdownDiff.text.reply", { thread: first, text: "Will do" });
+	await fake.run("reviewComments.text.reply", { thread: first, text: "Will do" });
 	check("Reply posts a reply on the thread", calls.at(-1), ["reply", "T1", "Will do", undefined]);
 
 	// Suggest Change: what the box has and the lines as they are, in a
 	// comment to finish, then sent as the box's buttons would
 	const suggested = controller.createCommentThread(uri, new vscode.Range(1, 0, 2, 0), []);
-	await fake.run("markdownDiff.text.suggest", { thread: suggested, text: "Shorter " });
+	await fake.run("reviewComments.text.suggest", { thread: suggested, text: "Shorter " });
 	const draft = suggested.comments[0];
 	check(
 		"Suggest Change on a new box puts its text and its lines as they are into a comment being written",
@@ -298,66 +309,66 @@ const cmdEnter = (menu, keys) => {
 	);
 	draft.body = "Shorter\n\n```suggestion\n2\n3\n```";
 	const sentBefore = calls.length;
-	await fake.run("markdownDiff.text.saveEdit", draft);
+	await fake.run("reviewComments.text.saveEdit", draft);
 	check(
 		"Save sends it as a new comment on those lines",
 		[calls.length - sentBefore, calls.at(-1)[1]],
 		[1, { path: "src/a.js", start: 2, end: 3, side: "RIGHT", body: "Shorter\n\n```suggestion\n2\n3\n```" }],
 	);
 	check("and its box goes, the loaded thread taking its place", !!suggested.disposed, true);
-	await fake.run("markdownDiff.text.suggest", { thread: first, text: "" });
+	await fake.run("reviewComments.text.suggest", { thread: first, text: "" });
 	const onThread = first.comments.at(-1);
 	check("on a thread, it suggests a change of the thread's lines", [onThread.draft, onThread.body], [true, "```suggestion\ntwo\n```"]);
-	await fake.run("markdownDiff.text.cancelEdit", onThread);
+	await fake.run("reviewComments.text.cancelEdit", onThread);
 	check("Cancel puts it away", first.comments.some((c) => c.draft), false);
 
 	// Preview: the text as it will post, a suggested change as a diff of the
 	// lines it replaces; Edit puts the text back as it was
 	const previewed = controller.createCommentThread(uri, new vscode.Range(1, 0, 2, 0), []);
 	const typed = "Shorter\n\n```suggestion\n2\n3\n```";
-	await fake.run("markdownDiff.text.previewReply", { thread: previewed, text: typed });
+	await fake.run("reviewComments.text.previewReply", { thread: previewed, text: typed });
 	const shownDraft = previewed.comments[0];
 	check(
 		"Preview in a new box shows its text as it will post, the suggested change as the lines it replaces and the lines it suggests",
 		[previewed.comments.length, shownDraft.mode === vscode.CommentMode.Preview, shownDraft.body.value, shownDraft.label, /previewing/.test(shownDraft.contextValue)],
 		[1, true, "Shorter\n\n**Suggested change**\n\n```diff\n- two\n- three\n+ 2\n+ 3\n```", "Preview", true],
 	);
-	await fake.run("markdownDiff.text.backToEdit", shownDraft);
+	await fake.run("reviewComments.text.backToEdit", shownDraft);
 	check(
 		"Edit puts the text back in a box being written, nothing lost",
 		[shownDraft.mode === vscode.CommentMode.Editing, shownDraft.body, shownDraft.contextValue, shownDraft.label],
 		[true, typed, "draft", undefined],
 	);
 	shownDraft.body = typed + "\n\nThanks";
-	await fake.run("markdownDiff.text.preview", shownDraft);
+	await fake.run("reviewComments.text.preview", shownDraft);
 	check("Preview in that box shows what it now has", [shownDraft.mode === vscode.CommentMode.Preview, shownDraft.body.value.endsWith("Thanks")], [true, true]);
-	await fake.run("markdownDiff.text.backToEdit", shownDraft);
+	await fake.run("reviewComments.text.backToEdit", shownDraft);
 	const previewSent = calls.length;
-	await fake.run("markdownDiff.text.saveEdit", shownDraft);
+	await fake.run("reviewComments.text.saveEdit", shownDraft);
 	check(
 		"and Save sends the text written, not the preview",
 		[calls.length - previewSent, calls.at(-1)[1]],
 		[1, { path: "src/a.js", start: 2, end: 3, side: "RIGHT", body: typed + "\n\nThanks" }],
 	);
-	await fake.run("markdownDiff.text.previewReply", { thread: first, text: "Plain *reply*" });
+	await fake.run("reviewComments.text.previewReply", { thread: first, text: "Plain *reply*" });
 	const replyPreview = first.comments.at(-1);
 	check("Preview under a thread shows the reply as it will post", [replyPreview.draft, replyPreview.body.value], [true, "Plain *reply*"]);
-	await fake.run("markdownDiff.text.backToEdit", replyPreview);
-	await fake.run("markdownDiff.text.cancelEdit", replyPreview);
+	await fake.run("reviewComments.text.backToEdit", replyPreview);
+	await fake.run("reviewComments.text.cancelEdit", replyPreview);
 	check("and Cancel after Edit puts it away", first.comments.some((c) => c.draft), false);
 	const oldSide = controller.threads.find((t) => comments.about(t).prThread && comments.about(t).prThread.side === "left");
 	if (oldSide) {
-		await fake.run("markdownDiff.text.suggest", { thread: oldSide, text: "" });
+		await fake.run("reviewComments.text.suggest", { thread: oldSide, text: "" });
 		check("on the base side it can't, and says so", fake.messages.at(-1).text, "A change can only be suggested on the pull request's file as it is now.");
 	}
-	await fake.run("markdownDiff.text.startReview", { thread: first, text: "Later" });
+	await fake.run("reviewComments.text.startReview", { thread: first, text: "Later" });
 	check("Start Review on a reply starts your review, then replies into it", calls.slice(-2), [["start review"], ["reply", "T1", "Later", "R1"]]);
 	let release;
 	holdLoad = new Promise((r) => (release = r));
 	const replyBefore = review.reply;
 	review.reply = async (run, r, thread, body) => (calls.push(["reply", thread, body]), { id: "C20", body, state: "SUBMITTED", author: { login: "me" } });
 	const count = controller.threads.find((t) => t === first).comments.length;
-	await fake.run("markdownDiff.text.reply", { thread: first, text: "Shown at once" });
+	await fake.run("reviewComments.text.reply", { thread: first, text: "Shown at once" });
 	check("a reply shows from GitHub's answer, before the review has loaded again", first.comments.length, count + 1);
 	release();
 	holdLoad = undefined;
@@ -365,32 +376,32 @@ const cmdEnter = (menu, keys) => {
 	await settle();
 
 	const mine = first.comments[1];
-	await fake.run("markdownDiff.text.edit", mine);
+	await fake.run("reviewComments.text.edit", mine);
 	check("Edit turns your comment's box into a text box with its text", [mine.mode, mine.body], [vscode.CommentMode.Editing, "Done"]);
 	loaded = { ...loaded, threads: [] };
 	for (const watch of watchers) watch("o/r#7", loaded);
 	check("a load while you edit leaves that thread alone", [controller.threads.includes(first), first.comments[1] === mine], [true, true]);
 	const ownContext = mine.contextValue;
 	mine.body = "Done, *renamed*";
-	await fake.run("markdownDiff.text.preview", mine);
+	await fake.run("reviewComments.text.preview", mine);
 	check(
 		"Preview while editing your comment shows the new text as it will post, offering Edit and none of the comment's own buttons",
 		[mine.mode, mine.body.value, mine.contextValue],
 		[vscode.CommentMode.Preview, "Done, *renamed*", "previewing"],
 	);
-	await fake.run("markdownDiff.text.backToEdit", mine);
+	await fake.run("reviewComments.text.backToEdit", mine);
 	check("and Edit puts the new text back, with the comment's own buttons", [mine.mode, mine.body, mine.contextValue], [vscode.CommentMode.Editing, "Done, *renamed*", ownContext]);
 	mine.body = "Done, renamed";
-	await fake.run("markdownDiff.text.saveEdit", mine);
+	await fake.run("reviewComments.text.saveEdit", mine);
 	check("Save sends the new text", calls.at(-1), ["edit", "C4", "Done, renamed"]);
 	check("and closes the text box, showing the saved text", [mine.mode, String(mine.body.value || mine.body)], [vscode.CommentMode.Preview, "Done, renamed"]);
 	const edits = calls.length;
-	await fake.run("markdownDiff.text.saveEdit", mine);
+	await fake.run("reviewComments.text.saveEdit", mine);
 	check("and Save again a moment later sends nothing more", calls.length, edits);
 	const replies = calls.length;
 	await Promise.all([
-		fake.run("markdownDiff.text.reply", { thread: first, text: "Twice?" }),
-		fake.run("markdownDiff.text.reply", { thread: first, text: "Twice?" }),
+		fake.run("reviewComments.text.reply", { thread: first, text: "Twice?" }),
+		fake.run("reviewComments.text.reply", { thread: first, text: "Twice?" }),
 	]);
 	check("a reply sent twice posts once", calls.slice(replies).filter((c) => c[0] === "reply").length, 1);
 
@@ -420,7 +431,7 @@ const cmdEnter = (menu, keys) => {
 		for (const how of ["Reply clicked", "Cmd+Enter"]) {
 			const thread = controller.threads.find((t) => t.contextValue === "unresolved");
 			const before = shown("comments/commentThread/context", threadKeys(thread));
-			const command = how === "Cmd+Enter" ? cmdEnter("comments/commentThread/context", threadKeys(thread)) : "markdownDiff.text.reply";
+			const command = how === "Cmd+Enter" ? cmdEnter("comments/commentThread/context", threadKeys(thread)) : "reviewComments.text.reply";
 			const release = held("reply");
 			const going = fake.run(command, { thread, text: "Held by " + how });
 			await settle();
@@ -439,7 +450,7 @@ const cmdEnter = (menu, keys) => {
 			const thread = controller.threads.find((t) => t.contextValue === "unresolved");
 			const before = shown("comments/commentThread/context", threadKeys(thread));
 			const release = held("reply");
-			const going = fake.run("markdownDiff.text.reply", { thread, text: "Held through a redraw" });
+			const going = fake.run("reviewComments.text.reply", { thread, text: "Held through a redraw" });
 			await settle();
 			for (const watch of watchers) watch("o/r#7", { ...loaded });
 			await settle();
@@ -453,12 +464,12 @@ const cmdEnter = (menu, keys) => {
 			);
 		}
 		for (const [how, expected, hold] of [
-			["Start Review clicked", "markdownDiff.text.startReview", () => held("addToReview")],
-			["Cmd+Enter", "markdownDiff.text.addSingleComment", () => held("postSingle", comments.deps)],
+			["Start Review clicked", "reviewComments.text.startReview", () => held("addToReview")],
+			["Cmd+Enter", "reviewComments.text.addSingleComment", () => held("postSingle", comments.deps)],
 		]) {
 			const fresh = controller.createCommentThread(uri, new vscode.Range(1, 0, 1, 0), []);
 			const before = shown("comments/commentThread/context", threadKeys(fresh));
-			const command = how === "Cmd+Enter" ? cmdEnter("comments/commentThread/context", threadKeys(fresh)) : "markdownDiff.text.startReview";
+			const command = how === "Cmd+Enter" ? cmdEnter("comments/commentThread/context", threadKeys(fresh)) : "reviewComments.text.startReview";
 			const open = hold();
 			const going = fake.run(command, { thread: fresh, text: "New, held by " + how });
 			await settle();
@@ -470,11 +481,11 @@ const cmdEnter = (menu, keys) => {
 		for (const how of ["Save clicked", "Cmd+Enter"]) {
 			const thread = controller.threads.find((t) => t.comments.some((c) => c.prComment && c.prComment.id === "C4"));
 			const own = thread.comments.find((c) => c.prComment.id === "C4");
-			await fake.run("markdownDiff.text.edit", own);
+			await fake.run("reviewComments.text.edit", own);
 			own.body = "Saved by " + how;
 			const was = own.contextValue;
 			const before = shown("comments/comment/context", { comment: was });
-			const command = how === "Cmd+Enter" ? cmdEnter("comments/comment/context", { comment: was }) : "markdownDiff.text.saveEdit";
+			const command = how === "Cmd+Enter" ? cmdEnter("comments/comment/context", { comment: was }) : "reviewComments.text.saveEdit";
 			const release = held("edit");
 			const going = fake.run(command, own);
 			await settle();
@@ -484,7 +495,7 @@ const cmdEnter = (menu, keys) => {
 			check(
 				`an edit saved with ${how} keeps Save, Cancel and Preview and turns them off until GitHub answers`,
 				[command, during, own.contextValue],
-				["markdownDiff.text.saveEdit", allOff(before), was],
+				["reviewComments.text.saveEdit", allOff(before), was],
 			);
 		}
 	}
@@ -492,37 +503,37 @@ const cmdEnter = (menu, keys) => {
 	fake.clipboardText = "";
 	loaded = { ...loaded, threads: threads() };
 	for (const watch of watchers) watch("o/r#7", loaded);
-	await fake.run("markdownDiff.text.copyLink", controller.threads.find((t) => t.comments[0].prComment.id === "C1").comments[0]);
+	await fake.run("reviewComments.text.copyLink", controller.threads.find((t) => t.comments[0].prComment.id === "C1").comments[0]);
 	check("Copy Comment Link copies its address on GitHub", fake.clipboardText, "https://github.com/o/r/pull/7#discussion_C1");
 	fake.opened.length = 0;
-	await fake.run("markdownDiff.text.openOnGitHub", controller.threads.find((t) => t.comments[0].prComment.id === "C1").comments[0]);
+	await fake.run("reviewComments.text.openOnGitHub", controller.threads.find((t) => t.comments[0].prComment.id === "C1").comments[0]);
 	check("Open on GitHub opens its address on GitHub", fake.opened, ["https://github.com/o/r/pull/7#discussion_C1"]);
 	fake.clipboardText = "";
-	await fake.run("markdownDiff.text.copyMarkdown", controller.threads.find((t) => t.comments[0].prComment.id === "C1").comments[0]);
+	await fake.run("reviewComments.text.copyMarkdown", controller.threads.find((t) => t.comments[0].prComment.id === "C1").comments[0]);
 	check("Copy Markdown copies the comment's own Markdown", fake.clipboardText, controller.threads.find((t) => t.comments[0].prComment.id === "C1").comments[0].prComment.body);
 	fake.opened.length = 0;
-	await fake.run("markdownDiff.text.referenceInNewIssue", controller.threads.find((t) => t.comments[0].prComment.id === "C1").comments[0]);
+	await fake.run("reviewComments.text.referenceInNewIssue", controller.threads.find((t) => t.comments[0].prComment.id === "C1").comments[0]);
 	check("Reference in New Issue opens a new issue on the comment's repository", String(fake.opened[0] || "").startsWith("https://github.com/o/r/issues/new?body="), true);
 	{
 		const { contributes } = require("../package.json");
-		const overflow = contributes.menus["comments/comment/title"].filter((m) => m.group && !m.group.startsWith("inline")).sort((a, b) => a.group.split("@")[0].localeCompare(b.group.split("@")[0]) || Number(a.group.split("@")[1]) - Number(b.group.split("@")[1])).map((m) => `${m.group.split("@")[0]} ${m.command.replace("markdownDiff.text.", "")}`);
+		const overflow = contributes.menus["comments/comment/title"].filter((m) => m.group && !m.group.startsWith("inline")).sort((a, b) => a.group.split("@")[0].localeCompare(b.group.split("@")[0]) || Number(a.group.split("@")[1]) - Number(b.group.split("@")[1])).map((m) => `${m.group.split("@")[0]} ${m.command.replace("reviewComments.text.", "")}`);
 		check(
 			"a code-file comment's ... menu reads in GitHub's order: Copy link, Copy Markdown, Quote reply, Reference in new issue, then Open on GitHub; below a line, Edit, Hide or Unhide, Delete",
 			overflow,
 			["1_github copyLink", "1_github copyMarkdown", "1_github quoteReply", "1_github referenceInNewIssue", "1_github openOnGitHub", "2_mine edit", "2_mine minimize", "2_mine unminimize", "2_mine delete"],
 		);
 	}
-	await fake.run("markdownDiff.text.resolve", controller.threads.find((t) => t.comments[0].prComment.id === "C1"));
+	await fake.run("reviewComments.text.resolve", controller.threads.find((t) => t.comments[0].prComment.id === "C1"));
 	check("Resolve resolves the thread", calls.at(-1), ["resolve", "T1", true]);
 	calls.length = 0;
-	await fake.run("markdownDiff.text.resolve", { thread: controller.threads.find((t) => t.comments[0].prComment.id === "C1"), text: "" });
+	await fake.run("reviewComments.text.resolve", { thread: controller.threads.find((t) => t.comments[0].prComment.id === "C1"), text: "" });
 	check("Resolve under the comment box resolves the thread too", calls.at(-1), ["resolve", "T1", true]);
 	// VS Code empties the box once a button under it has run, so text typed
 	// there goes as a reply before the thread is resolved
 	calls.length = 0;
 	const typedIn = controller.threads.find((t) => t.comments[0].prComment.id === "C1");
-	await fake.run("markdownDiff.text.replyAndResolve", { thread: typedIn, text: "Done, closing" });
-	await fake.run("markdownDiff.text.resolve", { thread: typedIn, text: "Typed, then Resolve" });
+	await fake.run("reviewComments.text.replyAndResolve", { thread: typedIn, text: "Done, closing" });
+	await fake.run("reviewComments.text.resolve", { thread: typedIn, text: "Typed, then Resolve" });
 	check(
 		"Reply and Resolve, or Resolve with text in the box, posts the text as a reply, then resolves the thread",
 		calls.filter((c) => c[0] !== "start review").map((c) => c.slice(0, 3)),
@@ -539,7 +550,7 @@ const cmdEnter = (menu, keys) => {
 			throw new Error("no resolving");
 		};
 		const seen = fake.messages.length;
-		await fake.run("markdownDiff.text.replyAndResolve", { thread: typedIn, text: "In, not resolved" });
+		await fake.run("reviewComments.text.replyAndResolve", { thread: typedIn, text: "In, not resolved" });
 		review.resolve = resolve;
 		check(
 			"a reply GitHub took whose thread it didn't resolve says the reply is in, and what failed",
@@ -551,20 +562,20 @@ const cmdEnter = (menu, keys) => {
 		const box = require("../package.json").contributes.menus["comments/commentThread/context"];
 		const shown = (empty) =>
 			box
-				.filter((m) => /markdownDiff\.text\.(resolve|replyAndResolve)$/.test(m.command))
+				.filter((m) => /reviewComments\.text\.(resolve|replyAndResolve)$/.test(m.command))
 				.filter((m) => (empty ? !/!commentIsEmpty/.test(m.when) : /!commentIsEmpty/.test(m.when)))
 				.map((m) => m.command);
-		check("the box under a thread offers Resolve while it's empty and Reply and Resolve once it has text", [shown(true), shown(false)], [["markdownDiff.text.resolve"], ["markdownDiff.text.replyAndResolve"]]);
+		check("the box under a thread offers Resolve while it's empty and Reply and Resolve once it has text", [shown(true), shown(false)], [["reviewComments.text.resolve"], ["reviewComments.text.replyAndResolve"]]);
 	}
 
 	// The keys on a comment in focus: the thread at the cursor
 	fake.vscode.window.activeTextEditor = { document: doc, selection: { active: new vscode.Position(1, 0) } };
 	fake.clipboardText = "";
-	await fake.run("markdownDiff.text.copyLinkFocused");
+	await fake.run("reviewComments.text.copyLinkFocused");
 	check("c copies the link of the comment at the cursor's thread", fake.clipboardText, "https://github.com/o/r/pull/7#discussion_C1");
 	loaded = { ...loaded, threads: [{ ...threads()[0], comments: { nodes: [comment("C1", "sam", "Rename this?"), comment("C5", "me", "ok")] } }] };
 	for (const watch of watchers) watch("o/r#7", loaded);
-	await fake.run("markdownDiff.text.deleteFocused");
+	await fake.run("reviewComments.text.deleteFocused");
 	check("d deletes your comment there, with no question asked", calls.at(-1), ["delete", "C5"]);
 
 	// A suggested change, applied to the file
@@ -575,7 +586,7 @@ const cmdEnter = (menu, keys) => {
 	for (const watch of watchers) watch("o/r#7", loaded);
 	const suggesting = controller.threads[0].comments[0];
 	check("a suggestion offers Apply Suggestion", /hasSuggestion/.test(suggesting.contextValue), true);
-	await fake.run("markdownDiff.text.applySuggestion", suggesting);
+	await fake.run("reviewComments.text.applySuggestion", suggesting);
 	check(
 		"Apply Suggestion writes it in place of the lines it was left on",
 		calls.at(-1),
@@ -589,8 +600,8 @@ const cmdEnter = (menu, keys) => {
 	for (const watch of watchers) watch("o/r#7", loaded);
 	const onFile = controller.threads.find((t) => !t.disposed && comments.about(t).prThread && comments.about(t).prThread.file);
 	const applies = calls.length;
-	await fake.run("markdownDiff.text.applySuggestion", onFile.comments[0]);
-	await fake.run("markdownDiff.text.suggest", { thread: onFile, text: "" });
+	await fake.run("reviewComments.text.applySuggestion", onFile.comments[0]);
+	await fake.run("reviewComments.text.suggest", { thread: onFile, text: "" });
 	check(
 		"a suggestion in a comment on the whole file offers no Apply Suggestion, applies nothing, and Suggest Change there says why",
 		[/hasSuggestion/.test(onFile.comments[0].contextValue), calls.length - applies, onFile.comments.some((c) => c.draft), fake.messages.at(-1).text],
@@ -626,13 +637,13 @@ const cmdEnter = (menu, keys) => {
 	);
 
 	// The thread's title buttons GitHub's comments had
-	await fake.run("markdownDiff.text.collapseAll");
+	await fake.run("reviewComments.text.collapseAll");
 	check(
 		"Collapse All Comments closes every thread shown",
 		controller.threads.filter((t) => !t.disposed).map((t) => t.collapsibleState),
 		controller.threads.filter((t) => !t.disposed).map(() => vscode.CommentThreadCollapsibleState.Collapsed),
 	);
-	await fake.run("markdownDiff.text.goToReview");
+	await fake.run("reviewComments.text.goToReview");
 	check("Go to Review opens this branch's pull request's overview, whose review box finishes a review", fake.executed.at(-1), "pullRequests.openOverview");
 
 	// The file in the worktree has a line the pull request's head doesn't,
@@ -669,7 +680,7 @@ const cmdEnter = (menu, keys) => {
 			[[2], ["head1"]],
 		);
 		const box = drawn.createCommentThread(file, new vs.Range(3, 0, 3, 0), []);
-		await fake2.run("markdownDiff.text.addSingleComment", { thread: box, text: "On three" });
+		await fake2.run("reviewComments.text.addSingleComment", { thread: box, text: "On three" });
 		check("a new comment on the worktree file's line 4 posts on the head's line 3, as GitHub numbers it", [sent.at(-1).start, sent.at(-1).end], [3, 3]);
 	}
 
@@ -761,8 +772,8 @@ const cmdEnter = (menu, keys) => {
 		boxes.start(fakeContext());
 		await settle();
 		const drawn = fake4.commentControllers[0];
-		await fake4.run("markdownDiff.text.addSingleComment", { thread: drawn.createCommentThread(base, new vs.Range(1, 0, 1, 0), []), text: "Why remove it?" });
-		await fake4.run("markdownDiff.text.startReview", { thread: drawn.createCommentThread(base, new vs.Range(0, 0, 1, 0), []), text: "These two" });
+		await fake4.run("reviewComments.text.addSingleComment", { thread: drawn.createCommentThread(base, new vs.Range(1, 0, 1, 0), []), text: "Why remove it?" });
+		await fake4.run("reviewComments.text.startReview", { thread: drawn.createCommentThread(base, new vs.Range(0, 0, 1, 0), []), text: "These two" });
 		check(
 			"a new comment on the base side goes on the base's lines, as removed lines are, posted at once or into your review",
 			sent.map(([how, c]) => [how, c.side, c.start, c.end]),
@@ -798,7 +809,7 @@ const cmdEnter = (menu, keys) => {
 		vs.window.visibleTextEditors = [{ document: opened }];
 		boxes.start(fakeContext());
 		await settle();
-		const told = () => fake5.executed.filter((e) => Array.isArray(e) && e[0] === "setContext" && e[1] === "markdownDiff.textPrFile").at(-1);
+		const told = () => fake5.executed.filter((e) => Array.isArray(e) && e[0] === "setContext" && e[1] === "reviewComments.textPrFile").at(-1);
 		vs.window.activeTextEditor = { document: textDocument(other, "x\n") };
 		fake5.fireActiveEditor(vs.window.activeTextEditor);
 		await settle();
@@ -809,18 +820,18 @@ const cmdEnter = (menu, keys) => {
 		check("Comment on File shows in the menus only while a pull request file is in front", [offFile[2], told()[2]], [false, true]);
 		const controller = fake5.commentControllers.at(-1);
 		const boxes5 = () => controller.threads.filter((t) => !t.range && !t.comments.length);
-		await fake5.run("markdownDiff.text.commentOnFile");
-		await fake5.run("markdownDiff.text.commentOnFile", file);
+		await fake5.run("reviewComments.text.commentOnFile");
+		await fake5.run("reviewComments.text.commentOnFile", file);
 		const box = boxes5()[0];
 		check(
 			"it opens one empty comment box on the whole file, at its top as a line's box opens, asking nothing in a one-line input",
 			[boxes5().length, box && String(box.uri), box && box.canReply, box && box.collapsibleState, fake5.messages.filter((m) => m.level === "inputBox" || m.level === "quickPick").length],
 			[1, String(file), true, vs.CommentThreadCollapsibleState.Expanded, 0],
 		);
-		await fake5.run("markdownDiff.text.addSingleComment", { thread: box, text: "   " });
-		await fake5.run("markdownDiff.text.addSingleComment", { thread: box, text: "Whole file note" });
-		await fake5.run("markdownDiff.text.commentOnFile", file);
-		await fake5.run("markdownDiff.text.startReview", { thread: boxes5()[0], text: "Into my review" });
+		await fake5.run("reviewComments.text.addSingleComment", { thread: box, text: "   " });
+		await fake5.run("reviewComments.text.addSingleComment", { thread: box, text: "Whole file note" });
+		await fake5.run("reviewComments.text.commentOnFile", file);
+		await fake5.run("reviewComments.text.startReview", { thread: boxes5()[0], text: "Into my review" });
 		check(
 			"its Add Comment posts it on the whole file at once and its Start Review puts it into your review, each closing the box, and an empty one sends nothing",
 			[sent, boxes5().length],
@@ -832,26 +843,26 @@ const cmdEnter = (menu, keys) => {
 				0,
 			],
 		);
-		await fake5.run("markdownDiff.text.commentOnFile", other);
+		await fake5.run("reviewComments.text.commentOnFile", other);
 		check("and on a file not in the pull request, says so", fake5.messages.at(-1).text, "This file isn't in the pull request.");
-		await fake5.run("markdownDiff.text.commentOnFile", file);
-		await fake5.run("markdownDiff.text.suggest", { thread: boxes5()[0], text: "x" });
+		await fake5.run("reviewComments.text.commentOnFile", file);
+		await fake5.run("reviewComments.text.suggest", { thread: boxes5()[0], text: "x" });
 		check("Suggest Change in a whole-file box says the file has no lines to change", fake5.messages.at(-1).text, "A comment on the whole file has no lines to suggest a change to.");
 		// While your review is pending GitHub takes no comment on its own from
 		// you, so a new one goes into the review, as a reply already does
 		at.pendingReview = "R1";
-		await fake5.run("markdownDiff.text.addReviewComment", { thread: boxes5()[0], text: "While reviewing" });
-		const single = require("../package.json").contributes.menus["comments/commentThread/context"].find((m) => m.command === "markdownDiff.text.addSingleComment");
+		await fake5.run("reviewComments.text.addReviewComment", { thread: boxes5()[0], text: "While reviewing" });
+		const single = require("../package.json").contributes.menus["comments/commentThread/context"].find((m) => m.command === "reviewComments.text.addSingleComment");
 		check(
 			"with your review pending, the box's Add Review Comment puts it into the review, and a new comment's box offers no Add Comment",
-			[sent.at(-1), single.when.includes("!markdownDiff.reviewing")],
+			[sent.at(-1), single.when.includes("!reviewComments.reviewing")],
 			[["review", { path: "src/a.js", body: "While reviewing" }], true],
 		);
-		const onTitle = require("../package.json").contributes.menus["editor/title"].find((m) => m.command === "markdownDiff.text.commentOnFile");
+		const onTitle = require("../package.json").contributes.menus["editor/title"].find((m) => m.command === "reviewComments.text.commentOnFile");
 		check(
 			"Comment on File is a button in a pull request diff's title bar, as on the rendered page",
 			onTitle && [onTitle.when, onTitle.group.startsWith("navigation")],
-			["(isInDiffEditor || pullRequests.inFileView) && markdownDiff.textPrFile", true],
+			["(isInDiffEditor || pullRequests.inFileView) && reviewComments.textPrFile", true],
 		);
 	}
 
@@ -889,11 +900,11 @@ const cmdEnter = (menu, keys) => {
 		await settle();
 		const thread = fake6.commentControllers[0].threads.find((t) => !t.disposed);
 		fake6.answers.push((items) => items.find((i) => i.event === "APPROVE"), "  Ship it  ");
-		await fake6.run("markdownDiff.text.submitReview", thread);
+		await fake6.run("reviewComments.text.submitReview", thread);
 		fake6.answers.push(undefined);
-		await fake6.run("markdownDiff.text.submitReview", thread);
+		await fake6.run("reviewComments.text.submitReview", thread);
 		fake6.answers.push((items) => items[0], undefined);
-		await fake6.run("markdownDiff.text.submitReview", thread);
+		await fake6.run("reviewComments.text.submitReview", thread);
 		check(
 			"Finish Review in a thread offers what it does everywhere - Comment, Approve, Request changes and Discard review - takes a comment on the whole review, and submits your pending review, sending nothing when either box is closed",
 			[fake6.messages.filter((m) => m.level === "quickPick")[0].items.map((i) => i.label), asked],
@@ -904,7 +915,7 @@ const cmdEnter = (menu, keys) => {
 		);
 		at.yours = true;
 		fake6.answers.push(undefined);
-		await fake6.run("markdownDiff.text.submitReview", thread);
+		await fake6.run("reviewComments.text.submitReview", thread);
 		check(
 			"and on your own pull request offers only Comment, as GitHub refuses the others there, and Discard review",
 			fake6.messages.filter((m) => m.level === "quickPick").at(-1).items.map((i) => i.label),
@@ -912,14 +923,14 @@ const cmdEnter = (menu, keys) => {
 		);
 		asked.length = 0;
 		fake6.answers.push((items) => items.find((i) => i.discard), "Discard Review");
-		await fake6.run("markdownDiff.text.submitReview", thread);
+		await fake6.run("reviewComments.text.submitReview", thread);
 		check("Discard review there asks, then discards your pending review", asked, [["discard", "R1"]]);
 		{
 			let boxAsked;
 			fake6.commandResults["pullRequests.finishReview"] = (arg) => ((boxAsked = arg), true);
 			const picksBefore = fake6.messages.filter((m) => m.level === "quickPick").length;
 			asked.length = 0;
-			await fake6.run("markdownDiff.text.submitReview", thread);
+			await fake6.run("reviewComments.text.submitReview", thread);
 			check(
 				"when this window's pull request is this one, Finish Review opens the overview's review box instead, asking nothing in a picker",
 				[boxAsked && typeof boxAsked.number, boxAsked && typeof boxAsked.folder, fake6.messages.filter((m) => m.level === "quickPick").length - picksBefore, asked],
@@ -931,15 +942,15 @@ const cmdEnter = (menu, keys) => {
 		const title = require("../package.json").contributes.menus["comments/commentThread/title"];
 		check(
 			"Finish Review sits in a thread's title bar while you have a review in progress",
-			title.find((m) => m.command === "markdownDiff.text.submitReview").when,
-			"commentController == markdownDiff.text && markdownDiff.reviewing",
+			title.find((m) => m.command === "reviewComments.text.submitReview").when,
+			"commentController == reviewComments.text && reviewComments.reviewing",
 		);
 		asked.length = 0;
 		fake6.answers.push(undefined);
-		await fake6.run("markdownDiff.text.discardReview", thread);
+		await fake6.run("reviewComments.text.discardReview", thread);
 		const warned = fake6.messages.filter((m) => m.level === "warning").at(-1);
 		fake6.answers.push("Discard Review");
-		await fake6.run("markdownDiff.text.discardReview", thread);
+		await fake6.run("reviewComments.text.discardReview", thread);
 		check(
 			"Discard Review asks first, saying how many comments go with it, and deletes your pending review only once you say so",
 			[warned.text, asked],
@@ -947,8 +958,8 @@ const cmdEnter = (menu, keys) => {
 		);
 		check(
 			"Discard Review sits in a thread's title bar while you have a review in progress",
-			title.find((m) => m.command === "markdownDiff.text.discardReview").when,
-			"commentController == markdownDiff.text && markdownDiff.reviewing",
+			title.find((m) => m.command === "reviewComments.text.discardReview").when,
+			"commentController == reviewComments.text && reviewComments.reviewing",
 		);
 	}
 
@@ -1054,7 +1065,7 @@ const cmdEnter = (menu, keys) => {
 		check(
 			"a comment hidden on GitHub folds to one line saying why, with Unhide, no reactions, and offers Show",
 			[hidden().body.value, hidden().body.isTrusted, hidden().label, hidden().reactions, /(^| )folded/.test(hidden().contextValue)],
-			["*This comment was marked as off topic.* · [Unhide](command:markdownDiff.text.unminimize?%5B%22C2%22%5D)", { enabledCommands: ["markdownDiff.text.unminimize"] }, "Hidden", [], true],
+			["*This comment was marked as off topic.* · [Unhide](command:reviewComments.text.unminimize?%5B%22C2%22%5D)", { enabledCommands: ["reviewComments.text.unminimize"] }, "Hidden", [], true],
 		);
 		check(
 			"a comment you can hide offers Hide, and a hidden one Unhide",
@@ -1062,7 +1073,7 @@ const cmdEnter = (menu, keys) => {
 			[true, false, true],
 		);
 		fake3.answers.push((items) => items.find((i) => i.label === "Off topic"));
-		await fake3.run("markdownDiff.text.minimize", thread().comments[2]);
+		await fake3.run("reviewComments.text.minimize", thread().comments[2]);
 		check(
 			"Hide asks why, offering GitHub's reasons, and hides it on GitHub with the one picked",
 			[fake3.messages.filter((m) => m.level === "quickPick").at(-1).items.map((i) => i.label), asked.at(-1)],
@@ -1070,30 +1081,30 @@ const cmdEnter = (menu, keys) => {
 		);
 		const beforeHide = asked.length;
 		fake3.answers.push(undefined);
-		await fake3.run("markdownDiff.text.minimize", thread().comments[2]);
+		await fake3.run("reviewComments.text.minimize", thread().comments[2]);
 		check("closing the reasons hides nothing", asked.length, beforeHide);
-		await fake3.run("markdownDiff.text.unminimize", "C2");
+		await fake3.run("reviewComments.text.unminimize", "C2");
 		check("the note's Unhide shows it again on GitHub", asked.at(-1), ["unminimize", "C2"]);
 		const menu = require("../package.json").contributes.menus["comments/comment/title"];
 		check(
 			"Hide and Unhide sit in a comment's ... menu, each only where it applies",
-			["markdownDiff.text.minimize", "markdownDiff.text.unminimize"].map((id) => menu.find((m) => m.command === id).when),
-			["commentController == markdownDiff.text && comment =~ /canMinimize/", "commentController == markdownDiff.text && comment =~ /canUnminimize/"],
+			["reviewComments.text.minimize", "reviewComments.text.unminimize"].map((id) => menu.find((m) => m.command === id).when),
+			["commentController == reviewComments.text && comment =~ /canMinimize/", "commentController == reviewComments.text && comment =~ /canUnminimize/"],
 		);
 		const titles = Object.fromEntries(require("../package.json").contributes.commands.map((c) => [c.command, c.title]));
 		check(
 			"a hidden comment's actions read as the rendered page's: Show to me, and Unhide",
-			[titles["markdownDiff.text.showHidden"], titles["markdownDiff.text.unminimize"]],
+			[titles["reviewComments.text.showHidden"], titles["reviewComments.text.unminimize"]],
 			["Show to me", "Unhide"],
 		);
 		check(
 			"a code file's comment buttons read as the rendered page's: Add Comment, and Unresolve",
-			[titles["markdownDiff.text.addSingleComment"], titles["markdownDiff.text.reopen"]],
+			[titles["reviewComments.text.addSingleComment"], titles["reviewComments.text.reopen"]],
 			["Add Comment", "Unresolve"],
 		);
-		await fake3.run("markdownDiff.text.showHidden", hidden());
+		await fake3.run("reviewComments.text.showHidden", hidden());
 		check("Show puts its text in place of the note, and offers to fold it again", [hidden().body.value, /unfolded/.test(hidden().contextValue)], ["Buy now", true]);
-		await fake3.run("markdownDiff.text.hideHidden", hidden());
+		await fake3.run("reviewComments.text.hideHidden", hidden());
 		check("and folding it brings the note back", hidden().body.value.startsWith("*This comment was marked as off topic.*"), true);
 
 		const fs = require("fs");
@@ -1103,7 +1114,7 @@ const cmdEnter = (menu, keys) => {
 		const picture = path.join(folder, "shot.png");
 		fs.writeFileSync(picture, "picture bytes");
 		fake3.answers.push([vs.Uri.file(picture)]);
-		await fake3.run("markdownDiff.text.attach", { thread: thread(), text: "Look " });
+		await fake3.run("reviewComments.text.attach", { thread: thread(), text: "Look " });
 		check(
 			"Attach File uploads the file picked, as an image, and replies with the box's text and its link",
 			asked.slice(-2),
@@ -1114,11 +1125,11 @@ const cmdEnter = (menu, keys) => {
 		);
 		const box = drawn.createCommentThread(file, new vs.Range(2, 0, 2, 0), []);
 		fake3.answers.push([vs.Uri.file(picture)]);
-		await fake3.run("markdownDiff.text.attach", { thread: box, text: "" });
+		await fake3.run("reviewComments.text.attach", { thread: box, text: "" });
 		check("on a new box it posts a new comment of the link alone", posted.at(-1).body, "![shot.png](https://uploads/shot.png)");
 		const before = asked.length;
 		fake3.answers.push(undefined);
-		await fake3.run("markdownDiff.text.attach", { thread: thread(), text: "Never mind" });
+		await fake3.run("reviewComments.text.attach", { thread: thread(), text: "Never mind" });
 		check("closing the file picker sends nothing", asked.length, before);
 		fs.rmSync(folder, { recursive: true, force: true });
 
@@ -1126,7 +1137,7 @@ const cmdEnter = (menu, keys) => {
 		{
 			const paste = fake3.pasteProviders[0];
 			const drop = fake3.dropProviders[0];
-			const box = textDocument(vs.Uri.from({ scheme: "comment", authority: "markdowndiff.text", path: "/justinkek.markdown-diff/commentinput-2.md" }), "Look ");
+			const box = textDocument(vs.Uri.from({ scheme: "comment", authority: "reviewcomments.text", path: "/justinkek.review-comments/commentinput-2.md" }), "Look ");
 			const theirs = textDocument(vs.Uri.from({ scheme: "comment", authority: "github-browse", path: "/other/commentinput-3.md" }), "");
 			const clipboard = (...files) => files.map(([mime, name, text]) => [mime, { asFile: () => ({ name, data: async () => new TextEncoder().encode(text) }) }]);
 			const token = { isCancellationRequested: false };
@@ -1158,11 +1169,11 @@ const cmdEnter = (menu, keys) => {
 		}
 		check(
 			"Attach File sits in every comment box, after the box's own buttons",
-			require("../package.json").contributes.menus["comments/commentThread/context"].find((m) => m.command === "markdownDiff.text.attach"),
-			{ command: "markdownDiff.text.attach", group: "inline@5", when: "commentController == markdownDiff.text" },
+			require("../package.json").contributes.menus["comments/commentThread/context"].find((m) => m.command === "reviewComments.text.attach"),
+			{ command: "reviewComments.text.attach", group: "inline@5", when: "commentController == reviewComments.text" },
 		);
 
-		await fake3.run("markdownDiff.text.quoteReply", thread().comments[0]);
+		await fake3.run("reviewComments.text.quoteReply", thread().comments[0]);
 		const quoted = thread().comments.at(-1);
 		check(
 			"Quote reply adds a reply of yours being written, marked Draft, starting with the comment quoted",
@@ -1170,13 +1181,13 @@ const cmdEnter = (menu, keys) => {
 			[true, true, "me", "Draft", "> Rename this?\n\n", "draft"],
 		);
 		quoted.body = "> Rename this?\n\nYes, to count";
-		await fake3.run("markdownDiff.text.saveEdit", quoted);
+		await fake3.run("reviewComments.text.saveEdit", quoted);
 		check(
 			"and Save sends it as a reply, then takes the draft away",
 			[asked.at(-1), thread().comments.includes(quoted)],
 			[["reply", "T1", "> Rename this?\n\nYes, to count"], false],
 		);
-		const quoteMenu = require("../package.json").contributes.menus["comments/comment/title"].find((m) => m.command === "markdownDiff.text.quoteReply");
+		const quoteMenu = require("../package.json").contributes.menus["comments/comment/title"].find((m) => m.command === "reviewComments.text.quoteReply");
 		check(
 			"Quote reply sits in a comment's ... menu, but not on a reply still being written",
 			[quoteMenu && !quoteMenu.group.startsWith("inline"), ...["", "canEdit canDelete", "draft", "draft previewing", "previewing"].map((v) => new RegExp(quoteMenu.when.match(/=~ \/(.*)\/$/)[1]).test(v))],
@@ -1195,15 +1206,15 @@ const cmdEnter = (menu, keys) => {
 				.map((m) => m.when);
 		check(
 			"Filter Comments hides a code file's unresolved threads when only resolved ones are asked for, and brings them back, with its button in a pull request diff's title bar, grey with every comment shown and blue while filtered",
-			[resolvedOnly, shownIds(), filterWhen("markdownDiff.filterComments").includes("(isInDiffEditor || pullRequests.inFileView) && markdownDiff.textPrFile && !markdownDiff.commentsFiltered"), filterWhen("markdownDiff.filterCommentsFiltered").includes("(isInDiffEditor || pullRequests.inFileView) && markdownDiff.textPrFile && markdownDiff.commentsFiltered")],
+			[resolvedOnly, shownIds(), filterWhen("reviewComments.filterComments").includes("(isInDiffEditor || pullRequests.inFileView) && reviewComments.textPrFile && !reviewComments.commentsFiltered"), filterWhen("reviewComments.filterCommentsFiltered").includes("(isInDiffEditor || pullRequests.inFileView) && reviewComments.textPrFile && reviewComments.commentsFiltered")],
 			[[], ["C1"], true, true],
 		);
-		const onCodeFile = require("../package.json").contributes.menus["editor/title"].filter((m) => /^(isInDiffEditor|\(isInDiffEditor \|\| pullRequests\.inFileView\)) && (markdownDiff\.textPrFile|pullRequests\.inPullRequestDiff)/.test(m.when) && m.command !== "markdownDiff.show" && m.group.startsWith("navigation"));
+		const onCodeFile = require("../package.json").contributes.menus["editor/title"].filter((m) => /^(isInDiffEditor|\(isInDiffEditor \|\| pullRequests\.inFileView\)) && (reviewComments\.textPrFile|pullRequests\.inPullRequestDiff)/.test(m.when) && m.command !== "markdownDiff.show" && m.group.startsWith("navigation"));
 		const order = (m) => Number(m.group.split("@")[1] || 0);
 		check(
 			"Filter Comments comes first in a code file's title bar, as on the rendered page",
 			onCodeFile.sort((a, b) => order(a) - order(b))[0].command,
-			"markdownDiff.filterComments",
+			"reviewComments.filterComments",
 		);
 		at.threads[0].isResolved = true;
 		at.threads[0].comments.nodes.push(comment("C9", "me", "Still needed?", { state: "PENDING" }));

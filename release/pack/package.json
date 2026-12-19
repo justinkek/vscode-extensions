@@ -1,6 +1,6 @@
 {
 	"name": "extension-pack",
-	"displayName": "Git, Review and Editor Tools",
+	"displayName": "Extension Pack (Kek)",
 	"description": "Installs every extension in this collection at once: pull requests, review comments, rendered Markdown diffs, Git history, search, fold levels, layouts, PDF and HTML viewing, and project switching.",
 	"publisher": "justinkek",
 	"license": "MIT",
@@ -18,10 +18,12 @@
 	"extensionPack": [
 		"justinkek.better-git",
 		"justinkek.better-search",
+		"justinkek.disk-cleanup",
 		"justinkek.fold-levels",
 		"justinkek.html-preview",
 		"justinkek.layout-modes",
 		"justinkek.markdown-diff",
+		"justinkek.markdown-lists",
 		"justinkek.open-project",
 		"justinkek.pdf-viewer",
 		"justinkek.pull-requests",

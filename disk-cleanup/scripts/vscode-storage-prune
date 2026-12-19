@@ -1,0 +1,222 @@
+#!/usr/bin/env bash
+#
+# vscode-storage-prune - list, and with --apply delete, the VS Code
+# workspaceStorage entries whose folder or workspace file no longer exists.
+#
+#   vscode-storage-prune           # dry run: list them, change nothing
+#   vscode-storage-prune --apply   # delete those entry folders
+#   vscode-storage-prune --apply --daily   # only when no --daily run ended
+#                                          # in the last 24 hours
+#
+# VS Code keeps one folder per opened project in
+# ~/Library/Application Support/Code/User/workspaceStorage/<hash>/, with a
+# workspace.json naming the project's folder (or .code-workspace file) as a
+# file:// URI. Deleted git worktrees leave theirs behind for good.
+#
+# The Disk Space and Cleanup extension runs it, --daily when a window opens and --apply
+# after it removes worktrees: a launchd job can't look into ~/Desktop, and
+# VS Code can. A second --apply running at once changes nothing.
+#
+# Both Code and Code - Insiders are checked when present.
+# VSCODE_WORKSPACE_STORAGE names one storage folder to use instead (tests).
+#
+# Only the <hash> folder of an entry whose target is gone is removed. An entry
+# with no workspace.json, or whose URI is not file:// (vscode-remote:// and
+# the like), is kept and listed with the reason. So is one on a disk that is
+# not mounted, behind a link to something missing, or inside a folder this
+# account can't list (macOS keeps some programs out of ~/Desktop and the
+# like), since its folder may still be there. So is one VS Code has open.
+#
+# Each entry deleted is added to ~/.local/state/vscode-storage-prune/removed.log.
+#
+set -uo pipefail
+
+apply=0
+daily=0
+for arg in "$@"; do
+  case "$arg" in
+    --apply) apply=1 ;;
+    --daily) daily=1 ;;
+    -h|--help) sed -n '3,30p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    *) echo "usage: vscode-storage-prune [--apply [--daily]]" >&2; exit 2 ;;
+  esac
+done
+if [ "$daily" -eq 1 ] && [ "$apply" -eq 0 ]; then
+  echo "vscode-storage-prune: --daily goes with --apply" >&2
+  exit 2
+fi
+
+state="$HOME/.local/state/vscode-storage-prune"
+if [ "$apply" -eq 1 ] && [ -z "${VSCODE_STORAGE_PRUNE_LOCKED:-}" ]; then
+  mkdir -p "$state" || exit 1
+  VSCODE_STORAGE_PRUNE_LOCKED=1 lockf -k -s -t 0 "$state/lock" "$0" "$@"
+  status=$?
+  # What lockf exits with when another run has the lock
+  if [ "$status" -eq 75 ]; then
+    echo "vscode-storage-prune: another run is deleting entries, so this one did nothing"
+    exit 0
+  fi
+  exit "$status"
+fi
+
+if [ "$daily" -eq 1 ] && [ -n "$(find "$state/ran-daily" -mmin -1440 2>/dev/null)" ]; then
+  echo "vscode-storage-prune: already ran in the last 24 hours"
+  exit 0
+fi
+
+if [ -n "${VSCODE_WORKSPACE_STORAGE:-}" ]; then
+  dirs=("$VSCODE_WORKSPACE_STORAGE")
+else
+  dirs=()
+  for app in "Code" "Code - Insiders"; do
+    d="$HOME/Library/Application Support/$app/User/workspaceStorage"
+    [ -d "$d" ] && dirs+=("$d")
+  done
+fi
+if [ "${#dirs[@]}" -eq 0 ]; then
+  echo "vscode-storage-prune: no workspaceStorage folder found" >&2
+  exit 1
+fi
+
+# Percent-decode a URI path. Backslashes are doubled first so printf %b
+# only expands the \xHH escapes made from %HH.
+url_decode() {
+  local s="${1//\\/\\\\}"
+  s="$(printf '%s' "$s" | sed -E 's/%([0-9A-Fa-f]{2})/\\x\1/g')"
+  printf '%b' "$s"
+}
+
+# Why a path that can't be found may still be there, or nothing when it is
+# certainly gone: the system says so, and its nearest folder that exists can be
+# listed and doesn't list it. VSCODE_STORAGE_VOLUMES names another folder of
+# mounted disks, for tests.
+cannot_tell() {
+  local volumes="${VSCODE_STORAGE_VOLUMES:-/Volumes}" folder="$1" volume child="" error listing
+  case "$1" in
+    "$volumes"/*)
+      volume="${1#"$volumes"/}"
+      volume="${volume%%/*}"
+      [ -d "$volumes/$volume" ] || { echo "disk not mounted: $volume"; return; }
+      ;;
+  esac
+  if error="$(LC_ALL=C ls -d -- "$1" 2>&1 >/dev/null)"; then
+    echo "a link to something missing: $1"
+    return
+  fi
+  case "$error" in
+    *": No such file or directory"|*": Not a directory") ;;
+    *) echo "can't look for $1"; return ;;
+  esac
+  while [ ! -d "$folder" ] && [ "$folder" != / ]; do
+    child="$(basename "$folder")"
+    folder="$(dirname "$folder")"
+  done
+  if [ ! -x "$folder" ] || ! listing="$(ls -A -- "$folder" 2>/dev/null)"; then
+    echo "can't look into $folder"
+  elif [ -n "$child" ] && [ ! -e "$folder/$child" ] && grep -Fxq -- "$child" <<< "$listing"; then
+    echo "can't look into $folder/$child"
+  fi
+}
+
+# Why the entry folder $1 can't be said to be closed, or nothing when VS Code
+# has no file in it open. VS Code keeps an entry's state.vscdb open for as long
+# as its window is.
+open_files=""
+read_open_files() {
+  [ -n "$open_files" ] || open_files="$(lsof -w -n -P -u "$(id -u)" -F n 2>/dev/null)"
+}
+in_use() {
+  if [ -z "$open_files" ]; then
+    echo "can't tell which folders are open"
+  elif grep -Fq -- "n$1/" <<< "$open_files"; then
+    echo "open in a window"
+  fi
+}
+
+human() {
+  awk -v k="$1" 'BEGIN {
+    if (k >= 1048576) printf "%.1f GB", k / 1048576
+    else if (k >= 1024) printf "%.1f MB", k / 1024
+    else printf "%d KB", k
+  }'
+}
+
+stale=0
+stale_kb=0
+kept=0
+present=0
+removed=0
+kept_lines=""
+
+for dir in "${dirs[@]}"; do
+  [ -d "$dir" ] || { echo "vscode-storage-prune: not a folder: $dir" >&2; exit 1; }
+  echo "== $dir"
+  for entry in "$dir"/*/; do
+    [ -d "$entry" ] || continue
+    entry="${entry%/}"
+    hash="${entry##*/}"
+    json="$entry/workspace.json"
+    if [ ! -f "$json" ]; then
+      kept=$((kept + 1)); kept_lines="$kept_lines  $hash  no workspace.json"$'\n'
+      continue
+    fi
+    # workspace.json is {"folder": "<uri>"} or {"workspace": "<uri>"},
+    # sometimes over several lines
+    uri="$(tr -d '\n' < "$json" | sed -nE 's/.*"(folder|workspace)"[[:space:]]*:[[:space:]]*"([^"]*)".*/\2/p')"
+    case "$uri" in
+      file://*) ;;
+      "")
+        kept=$((kept + 1)); kept_lines="$kept_lines  $hash  no folder or workspace in workspace.json"$'\n'
+        continue ;;
+      *)
+        kept=$((kept + 1)); kept_lines="$kept_lines  $hash  not a local folder: ${uri%%://*}://"$'\n'
+        continue ;;
+    esac
+    path="${uri#file://}"
+    path="${path#localhost}"
+    path="$(url_decode "$path")"
+    if [ "${path:0:1}" != / ]; then
+      kept=$((kept + 1)); kept_lines="$kept_lines  $hash  not a local folder: $path"$'\n'
+      continue
+    fi
+    if [ -e "$path" ]; then
+      present=$((present + 1))
+      continue
+    fi
+    reason="$(cannot_tell "$path")"
+    if [ -z "$reason" ]; then
+      read_open_files
+      reason="$(in_use "$(cd "$dir" && pwd -P)/$hash")"
+    fi
+    if [ -n "$reason" ]; then
+      kept=$((kept + 1)); kept_lines="$kept_lines  $hash  $reason"$'\n'
+      continue
+    fi
+    kb="$(du -sk "$entry" 2>/dev/null | awk '{print $1}')"
+    kb="${kb:-0}"
+    stale=$((stale + 1))
+    stale_kb=$((stale_kb + kb))
+    printf '%10s  %s  %s\n' "$(human "$kb")" "$hash" "$path"
+    if [ "$apply" -eq 1 ] && [ -n "$hash" ]; then
+      if rm -rf "${dir:?}/$hash"; then
+        removed=$((removed + 1))
+        printf '%s  %s  %s  %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$(human "$kb")" "$hash" "$path" >> "$state/removed.log"
+      fi
+    fi
+  done
+done
+
+if [ "$kept" -gt 0 ]; then
+  echo
+  echo "Kept $kept entr$([ "$kept" -eq 1 ] && echo y || echo ies):"
+  printf '%s' "$kept_lines"
+fi
+
+echo
+echo "$stale of $((stale + present + kept)) entries point at a folder that no longer exists ($(human "$stale_kb"))."
+if [ "$apply" -eq 1 ]; then
+  echo "Deleted $removed."
+  [ "$daily" -eq 0 ] || touch "$state/ran-daily"
+elif [ "$stale" -gt 0 ]; then
+  echo "Dry run, nothing deleted. Run with --apply to delete them."
+fi

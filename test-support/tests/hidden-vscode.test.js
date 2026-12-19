@@ -2,9 +2,7 @@ const fs = require("fs");
 const os = require("os");
 const path = require("path");
 const { spawn } = require("child_process");
-const { userDataFolder, removeFolder, stopper, stopTerminals, SOCKET, SOCKET_LIMIT } = require("../hidden-vscode");
-const terminals = require("../../better-terminal/client");
-const { until } = require("../fake-vscode");
+const { userDataFolder, removeFolder, stopper, stopBackgrounds, SOCKET, SOCKET_LIMIT } = require("../hidden-vscode");
 
 let failed = 0;
 function check(name, actual, expected) {
@@ -76,39 +74,17 @@ fs.rmSync(kept, { recursive: true, force: true });
 	);
 	check("stopping twice waits on the same stop", stop() === stop(), true);
 
-	// A stand-in for Better Terminal's background process: detached, listening
-	// on the socket a profile's window would start it on, with a shell of its own
-	const profile = userDataFolder();
-	const socket = terminals.socketFor(path.join(profile, "User", "globalStorage", "justinkek.better-terminal"));
-	fs.mkdirSync(path.dirname(socket), { recursive: true });
-	const listener = `require("net").createServer().listen(process.argv[1]);require("child_process").spawn("sleep",["60"],{stdio:"ignore"});setInterval(()=>{},1000)`;
-	const daemon = spawn(process.execPath, ["-e", listener, socket], { detached: true, stdio: "ignore" });
-	daemon.unref();
-	const shells = () => {
-		try {
-			return require("child_process").execFileSync("pgrep", ["-P", String(daemon.pid)], { encoding: "utf8" }).trim().split("\n").filter(Boolean).map(Number);
-		} catch {
-			return [];
-		}
-	};
-	// It listens, then starts its shell
-	await until(() => fs.existsSync(socket) && shells().length > 0);
-	const started = shells();
-	const alive = (pid) => {
-		try {
-			return process.kill(pid, 0), true;
-		} catch {
-			return false;
-		}
-	};
-	stopTerminals(profile);
-	await until(() => !alive(daemon.pid) && !started.some(alive) && !fs.existsSync(path.dirname(socket)));
-	check(
-		"stopTerminals ends the profile's background process and its shell, and removes its folder",
-		[started.length, alive(daemon.pid), started.some(alive), fs.existsSync(path.dirname(socket))],
-		[1, false, false, false],
-	);
-	fs.rmSync(profile, { recursive: true, force: true });
+	const keeps = path.join(base, "keeps-running");
+	const plain = path.join(base, "plain");
+	const broken = path.join(base, "broken");
+	for (const folder of [keeps, plain, broken]) fs.mkdirSync(folder);
+	const stopped = path.join(base, "stopped");
+	fs.writeFileSync(path.join(keeps, "stop-background.js"), `module.exports = { stopBackground: (userData) => require("fs").appendFileSync(${JSON.stringify(stopped)}, userData) };`);
+	fs.writeFileSync(path.join(broken, "stop-background.js"), `module.exports = { stopBackground: () => { throw new Error("broken"); } };`);
+	stopBackgrounds([broken, plain, keeps], "/profile");
+	check("each extension that keeps something running is told to end what the profile started, past one that fails", fs.readFileSync(stopped, "utf8"), "/profile");
+	stopBackgrounds(plain, "/profile");
+	check("one extension with nothing to end is left alone", fs.readFileSync(stopped, "utf8"), "/profile");
 
 	fs.rmSync(base, { recursive: true, force: true });
 	process.exit(failed ? 1 : 0);

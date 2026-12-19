@@ -1,7 +1,7 @@
 {
 	"name": "better-git",
-	"displayName": "Better Git",
-	"description": "A Commits view of its own in the activity bar, drawn as GitHub draws commits, with a lane graph, search and author and date filters: click one to see its changes, drag to reorder them, and right-click to squash, edit a message, reset, revert, cherry-pick or branch from them, with Undo. Right-click a line number to annotate the file with each line's date and author, as IntelliJ does, or a file to show its history, whose diffs open at the line you were on.",
+	"displayName": "Better Git (Kek)",
+	"description": "A Commits view of its own in the activity bar, grouped by day with each commit's avatars, checks and pull request, with a lane graph, search and author and date filters: click one to see its changes, drag to reorder them, and right-click to squash, edit a message, reset, revert, cherry-pick or branch from them, with Undo. Right-click a line number to annotate the file with each line's date and author, or a file to show its history, whose diffs open at the line you were on.",
 	"publisher": "justinkek",
 	"license": "MIT",
 	"repository": {
@@ -267,12 +267,12 @@
 				},
 				{
 					"command": "betterGit.openPullRequestInWorktree",
-					"when": "webviewId =~ /^betterGit\\.(view|overlay)$/ && webviewSection == 'commit' && !betterGitMulti && betterGitPull && !betterGitPullEnded",
+					"when": "webviewId =~ /^betterGit\\.(view|overlay)$/ && webviewSection == 'commit' && !betterGitMulti && betterGitPull && !betterGitPullEnded && betterGit.openProject",
 					"group": "4_copy@5"
 				},
 				{
 					"command": "betterGit.openPullRequestInWorktreeAtLastCommit",
-					"when": "webviewId =~ /^betterGit\\.(view|overlay)$/ && webviewSection == 'commit' && !betterGitMulti && betterGitPull && betterGitPullEnded",
+					"when": "webviewId =~ /^betterGit\\.(view|overlay)$/ && webviewSection == 'commit' && !betterGitMulti && betterGitPull && betterGitPullEnded && betterGit.openProject",
 					"group": "4_copy@5"
 				}
 			],

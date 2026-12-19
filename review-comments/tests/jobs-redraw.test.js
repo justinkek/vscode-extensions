@@ -30,7 +30,7 @@ function left(storage, name, result) {
 	// Each run of Refresh Comments counted, the command run as registered
 	let refreshed = 0;
 	const register = fake.vscode.commands.registerCommand;
-	fake.vscode.commands.registerCommand = (id, run) => register(id, id === "markdownDiff.refreshComments" ? (...args) => (refreshed++, run(...args)) : run);
+	fake.vscode.commands.registerCommand = (id, run) => register(id, id === "reviewComments.refreshComments" ? (...args) => (refreshed++, run(...args)) : run);
 	load(path.join(__dirname, ".."), fake.vscode).activate(context);
 	const refreshes = () => refreshed;
 	await until(() => refreshes());

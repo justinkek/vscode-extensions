@@ -1,0 +1,17 @@
+[
+	{ "name": "Homebrew", "paths": ["Library/Caches/Homebrew"], "command": ["brew", "cleanup", "-s"] },
+	{ "name": "npm", "paths": [".npm"], "command": ["npm", "cache", "clean", "--force"] },
+	{ "name": "pnpm", "paths": ["Library/pnpm/store"], "command": ["pnpm", "store", "prune"] },
+	{ "name": "uv", "paths": [".cache/uv"], "command": ["uv", "cache", "clean"] },
+	{ "name": "Gradle caches", "paths": [".gradle/caches"], "delete": true, "skipWhileRunning": "GradleDaemon" },
+	{ "name": "Gradle .tmp", "paths": [".gradle/.tmp"], "delete": true, "skipWhileRunning": "GradleDaemon" },
+	{ "name": "Page test browsers", "paths": ["Library/Caches/dotfiles-page-tests"], "delete": true },
+	{ "name": "Playwright browsers", "paths": ["Library/Caches/ms-playwright"], "delete": true },
+	{ "name": "Gradle wrappers", "paths": [".gradle/wrapper/dists"], "how": "gradle --stop, then move it to the Trash" },
+	{ "name": "Maven", "paths": [".m2/repository"], "how": "move it to the Trash; ~/.m2/settings.xml stays" },
+	{ "name": "Colima", "paths": [".colima"], "how": "colima prune; colima delete also removes the VM with every image and volume" },
+	{ "name": "Other ~/.cache", "paths": [".cache"], "how": "the tool's own clean command, else move its subfolder to the Trash" },
+	{ "name": "App caches", "paths": ["Library/Caches"], "how": "quit the app, then move its subfolder to the Trash" },
+	{ "name": "VS Code workspaceStorage", "paths": ["Library/Application Support/Code/User/workspaceStorage"], "how": "Prune VS Code Storage in the command palette" },
+	{ "name": "VS Code caches", "paths": ["Library/Application Support/Code/Cache", "Library/Application Support/Code/CachedExtensionVSIXs", "Library/Application Support/Code/Service Worker"], "how": "quit VS Code, then move them to the Trash" }
+]

@@ -1,0 +1,53 @@
+{
+	"name": "markdown-lists",
+	"displayName": "Markdown Lists (Kek)",
+	"description": "Enter continues a Markdown list and renumbers it, Tab nests an item in a comment box, and lettered lists are coloured as numbered ones are.",
+	"publisher": "justinkek",
+	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/justinkek/vscode-extensions"
+	},
+	"version": "0.0.1",
+	"engines": {
+		"vscode": "^1.80.0"
+	},
+	"categories": [
+		"Programming Languages"
+	],
+	"main": "./extension.js",
+	"activationEvents": [
+		"onStartupFinished",
+		"onCommand:markdownLists.onEnter",
+		"onCommand:markdownLists.onTab",
+		"onCommand:markdownLists.onShiftTab"
+	],
+	"contributes": {
+		"keybindings": [
+			{
+				"key": "enter",
+				"command": "markdownLists.onEnter",
+				"when": "editorTextFocus && !editorReadonly && editorLangId == markdown && !suggestWidgetVisible && !inlineSuggestionVisible && !editorHasMultipleSelections && !inSnippetMode && vim.mode != 'Normal' && vim.mode != 'Visual' && vim.mode != 'VisualBlock' && vim.mode != 'VisualLine' && vim.mode != 'SearchInProgressMode' && vim.mode != 'CommandlineInProgress' && vim.mode != 'Replace' && vim.mode != 'EasyMotionMode' && vim.mode != 'EasyMotionInputMode' && vim.mode != 'SurroundInputMode'"
+			},
+			{
+				"key": "tab",
+				"command": "markdownLists.onTab",
+				"when": "commentEditorFocused && editorTextFocus && !editorReadonly && !suggestWidgetVisible && !inlineSuggestionVisible && !inSnippetMode && !editorTabMovesFocus"
+			},
+			{
+				"key": "shift+tab",
+				"command": "markdownLists.onShiftTab",
+				"when": "commentEditorFocused && editorTextFocus && !editorReadonly && !suggestWidgetVisible && !inlineSuggestionVisible && !inSnippetMode && !editorTabMovesFocus"
+			}
+		],
+		"grammars": [
+			{
+				"scopeName": "markdown.lettered-lists.injection",
+				"path": "./syntaxes/lettered-lists.tmLanguage.json",
+				"injectTo": [
+					"text.html.markdown"
+				]
+			}
+		]
+	}
+}

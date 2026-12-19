@@ -34,7 +34,7 @@ const plainUri = vscode.Uri.file("/repo/.github/ci.yml");
 
 	const opened = [];
 	const marks = outdatedMarks(vscode, { openLatest: async (found, uri) => opened.push([found.path, uri.toString()]) });
-	const item = fake.statusBarItems.find((i) => i.id === "markdownDiff.outdated");
+	const item = fake.statusBarItems.find((i) => i.id === "reviewComments.outdated");
 	check("with nothing open the status bar item is hidden", item.visible, false);
 
 	const decoration = fake.fileDecorationProviders.at(-1).provideFileDecoration(outdatedUri);
@@ -45,7 +45,7 @@ const plainUri = vscode.Uri.file("/repo/.github/ci.yml");
 	check(
 		"a line above line 1 says it's outdated and opens the latest",
 		lenses.map((l) => [l.range.start.line, l.command.title, l.command.command, l.command.arguments]),
-		[[0, "$(warning) Outdated - showing abc1234 · Open latest", "markdownDiff.openLatest", [outdatedUri.toString()]]],
+		[[0, "$(warning) Outdated - showing abc1234 · Open latest", "reviewComments.openLatest", [outdatedUri.toString()]]],
 	);
 	check("the file on disk gets no such line", fake.codeLensProviders.at(-1).provider.provideCodeLenses({ uri: plainUri }), []);
 
@@ -55,24 +55,24 @@ const plainUri = vscode.Uri.file("/repo/.github/ci.yml");
 	fake.answers.push(undefined);
 	marks.update();
 	check("in front, the status bar item shows, yellow", [item.visible, item.text, item.backgroundColor.id], [true, "$(warning) Outdated - showing abc1234 · Open latest", "statusBarItem.warningBackground"]);
-	check("and opens the latest", [item.command.command, item.command.arguments], ["markdownDiff.openLatest", [outdatedUri.toString()]]);
-	const contexts = fake.executed.filter((c) => Array.isArray(c) && c[0] === "setContext" && c[1] === "markdownDiff.outdatedFiles");
+	check("and opens the latest", [item.command.command, item.command.arguments], ["reviewComments.openLatest", [outdatedUri.toString()]]);
+	const contexts = fake.executed.filter((c) => Array.isArray(c) && c[0] === "setContext" && c[1] === "reviewComments.outdatedFiles");
 	check("the title bar button's context key holds the tab's file", contexts.at(-1)[2], [outdatedUri.toString()]);
 	const warnings = () => fake.messages.filter((m) => m.level === "warning").map((m) => [m.text, m.items]);
 	check("opening it warns once, with Open Latest", warnings(), [["This file is outdated: showing abc1234", ["Open Latest"]]]);
 	marks.update();
 	check("coming back to it doesn't warn again", warnings().length, 1);
 
-	await vscode.commands.executeCommand("markdownDiff.openLatest", outdatedUri.toString());
+	await vscode.commands.executeCommand("reviewComments.openLatest", outdatedUri.toString());
 	check("Open latest opens the file as it is now", opened, [[".github/ci.yml", outdatedUri.toString()]]);
 	opened.length = 0;
-	await vscode.commands.executeCommand("markdownDiff.openLatest");
+	await vscode.commands.executeCommand("reviewComments.openLatest");
 	check("the title bar button opens the tab in front's", opened.length, 1);
 
 	vscode.window.tabGroups.all = [];
 	vscode.window.tabGroups.activeTabGroup = { activeTab: undefined };
 	marks.update();
-	check("closed, the status bar item hides and the context key empties", [item.visible, fake.executed.filter((c) => Array.isArray(c) && c[1] === "markdownDiff.outdatedFiles").at(-1)[2]], [false, []]);
+	check("closed, the status bar item hides and the context key empties", [item.visible, fake.executed.filter((c) => Array.isArray(c) && c[1] === "reviewComments.outdatedFiles").at(-1)[2]], [false, []]);
 	vscode.window.tabGroups.all = [{ tabs: [tab] }];
 	vscode.window.tabGroups.activeTabGroup = { activeTab: tab };
 	fake.answers.push("Open Latest");
@@ -84,7 +84,7 @@ const plainUri = vscode.Uri.file("/repo/.github/ci.yml");
 	vscode.window.tabGroups.all = [{ tabs: [diff] }];
 	vscode.window.tabGroups.activeTabGroup = { activeTab: diff };
 	marks.update();
-	check("in a diff, both sides carry the title bar button", fake.executed.filter((c) => Array.isArray(c) && c[1] === "markdownDiff.outdatedFiles").at(-1)[2].sort(), [outdatedUri.toString(), baseUri.toString()].sort());
+	check("in a diff, both sides carry the title bar button", fake.executed.filter((c) => Array.isArray(c) && c[1] === "reviewComments.outdatedFiles").at(-1)[2].sort(), [outdatedUri.toString(), baseUri.toString()].sort());
 	check("and the status bar item shows", item.visible, true);
 	check.done();
 })();

@@ -48,7 +48,7 @@ const rows = fileTree(view.detail.files);
 const row = (name) => rows.find((r) => r.name === name);
 const entries = (extension) => require(`../../${extension}/package.json`).contributes.menus["view/item/context"];
 const offered = (name) =>
-	[...entries("pull-requests"), ...entries("open-project")]
+	entries("pull-requests")
 		.filter((m) => {
 			const rx = m.when.match(/viewItem =~ \/(.+?)\/( |$)/);
 			return rx && m.when.includes("pullRequests.files") && new RegExp(rx[1]).test(view.fileItem(row(name)).contextValue || "");
@@ -59,8 +59,8 @@ const unzip = (...args) => execFileSync("unzip", args, { encoding: "utf8" });
 
 (async () => {
 	const links = ["openFolderOnGitHub", "copyGitHubFolderLink", "exportFolderZip"];
-	const reveal = ["revealPullRequestFileInOS", "revealPullRequestFileInExplorer"];
-	const copy = ["copyPullRequestFilePath", "copyPullRequestFileRelativePath"];
+	const reveal = ["revealFileInOS", "revealFileInExplorer"];
+	const copy = ["copyFilePath", "copyFileRelativePath"];
 	check("a folder in the worktree, one row for app and lib, offers everything", offered("app/lib"), [...links, ...reveal, ...copy]);
 	check("one only in the pull request's head can't be revealed", offered("away"), [...links, ...copy]);
 	check("one the pull request deletes whole only has its path to copy", offered("gone"), copy);

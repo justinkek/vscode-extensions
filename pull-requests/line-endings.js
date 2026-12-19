@@ -1,7 +1,7 @@
 // Which lines of a file change only their line ending between two versions,
 // with no VS Code in it: VS Code reads a file with one line ending
 // throughout, so its diff shows these lines as unchanged
-const { pairLines } = require("../better-git/map-line");
+const { pairLines } = require("../shared/map-line");
 
 // Each line's text and the ending after it: "\r\n", "\n", or "" for a last
 // line with none

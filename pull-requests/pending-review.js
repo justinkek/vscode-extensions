@@ -6,8 +6,8 @@
 // overall comment typed in the overview's review box is kept, one draft per
 // pull request, for the next window. The pending review is Markdown Diff's,
 // the same one its rendered pages and the editors' comment boxes add to:
-//   markdownDiff.reviewState(folder)   { number, pending, yours, comments } or undefined
-//   markdownDiff.finishReview({ folder, discard: true })
+//   reviewComments.reviewState(folder)   { number, pending, yours, comments } or undefined
+//   reviewComments.finishReview({ folder, discard: true })
 // Markdown Diff runs pullRequests.reviewChanged when the review changes.
 // Its Finish Review buttons run pullRequests.finishReview({ folder, number }),
 // which opens the overview at its review box and says whether it did.
@@ -149,7 +149,7 @@ class PendingReview {
 		let state;
 		if (pr && !this.owner.signedOut && this.owner.dir) {
 			try {
-				state = await vscode.commands.executeCommand("markdownDiff.reviewState", this.owner.dir);
+				state = await vscode.commands.executeCommand("reviewComments.reviewState", this.owner.dir);
 			} catch {}
 		}
 		// An answer to an older ask, overtaken by a newer one, is dropped
@@ -221,7 +221,7 @@ class PendingReview {
 	async discard() {
 		const pr = this.owner.current;
 		if (!pr || !this.owner.dir) return void vscode.window.showInformationMessage("This branch has no pull request.");
-		await vscode.commands.executeCommand("markdownDiff.finishReview", { folder: this.owner.dir, discard: true });
+		await vscode.commands.executeCommand("reviewComments.finishReview", { folder: this.owner.dir, discard: true });
 		await this.update();
 	}
 }

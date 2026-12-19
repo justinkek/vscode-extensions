@@ -283,8 +283,8 @@ check("a comment in your pending review offers no reactions, as a code file's co
 	const on = (key, when) => new RegExp("(^|&& )" + key.replace(".", "\\.") + "( |$)").test(when);
 	const group = (m) => Number(m.group.split("@")[1]);
 	const native = pkg.contributes.menus["comments/commentThread/context"]
-		.filter((m) => m.command !== "markdownDiff.text.previewReply")
-		.filter((m) => !on("commentThreadIsEmpty", m.when) && !on("markdownDiff.reviewing", m.when))
+		.filter((m) => m.command !== "reviewComments.text.previewReply")
+		.filter((m) => !on("commentThreadIsEmpty", m.when) && !on("reviewComments.reviewing", m.when))
 		.sort((x, y) => group(y) - group(x))
 		.map((m) => titles[m.command]);
 	const html = threadHtml({ id: "T1", side: "right", start: 2, end: 2, comments: [{ id: "C1", author: "amy", body: "b", reactions: [] }] }, ["<p>b</p>"]);

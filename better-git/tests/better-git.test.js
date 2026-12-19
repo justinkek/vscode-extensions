@@ -1131,10 +1131,10 @@ const lastMessage = (fake) => fake.messages.at(-1);
 		const menus = require("../package.json").contributes.menus;
 		const entry = (command) => menus["webview/context"].find((m) => m.command === command);
 		check(
-			"the right-click menu offers the worktree for an open pull request, and its last commit for a merged or closed one, only with a pull request",
+			"the right-click menu offers the worktree for an open pull request, and its last commit for a merged or closed one, only with a pull request and with Open Project there to open it",
 			[
-				/!betterGitMulti && betterGitPull && !betterGitPullEnded$/.test(entry("betterGit.openPullRequestInWorktree").when),
-				/!betterGitMulti && betterGitPull && betterGitPullEnded$/.test(entry("betterGit.openPullRequestInWorktreeAtLastCommit").when),
+				/!betterGitMulti && betterGitPull && !betterGitPullEnded && betterGit\.openProject$/.test(entry("betterGit.openPullRequestInWorktree").when),
+				/!betterGitMulti && betterGitPull && betterGitPullEnded && betterGit\.openProject$/.test(entry("betterGit.openPullRequestInWorktreeAtLastCommit").when),
 				entry("betterGit.openPullRequestInWorktree").group === entry("betterGit.openPullRequestOnGitHub").group.replace(/@\d+$/, "@5"),
 			],
 			[true, true, true],
@@ -1188,7 +1188,7 @@ const lastMessage = (fake) => fake.messages.at(-1);
 		const menu = require("../package.json").contributes.menus["webview/context"];
 		check(
 			"so the worktree entry shows for a pull request not known to be merged or closed",
-			/betterGitPull && !betterGitPullEnded$/.test(menu.find((m) => m.command === "betterGit.openPullRequestInWorktree").when),
+			/betterGitPull && !betterGitPullEnded && betterGit\.openProject$/.test(menu.find((m) => m.command === "betterGit.openPullRequestInWorktree").when),
 			true,
 		);
 	}

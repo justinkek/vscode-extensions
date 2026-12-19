@@ -1208,7 +1208,7 @@ function block(html, number) {
 		const reopened = fake.panels.find((p) => p.viewType === "pullRequests.overlay" && !p.disposed);
 		await reopened.receive({ type: "close" });
 		check("Escape closes it", reopened.disposed, true);
-		// Another extension's overlay, as Better Terminal's opens
+		// Another extension's overlay
 		const { inOverlay, revealOverlay } = require("../../shared/overlay");
 		await fake.run("pullRequests.openList");
 		const list = fake.panels.find((p) => p.viewType === "pullRequests.overlay" && !p.disposed);
@@ -1512,15 +1512,15 @@ function block(html, number) {
 		);
 		// Markdown Diff's pending review, counted on the view's title line, and
 		// the overview's draft, kept for the next window
-		fake.commandResults["markdownDiff.reviewState"] = () => ({ number: 3, pending: 2 });
+		fake.commandResults["reviewComments.reviewState"] = () => ({ number: 3, pending: 2 });
 		await fake.run("pullRequests.reviewChanged");
 		await settle();
 		check("the view's title line counts the comments waiting in your review", fake.currentView.description, "2 pending comments");
-		fake.commandResults["markdownDiff.reviewState"] = () => ({ number: 3, pending: 1 });
+		fake.commandResults["reviewComments.reviewState"] = () => ({ number: 3, pending: 1 });
 		await fake.run("pullRequests.reviewChanged");
 		await settle();
 		check("and says comment for one", fake.currentView.description, "1 pending comment");
-		fake.commandResults["markdownDiff.reviewState"] = () => ({ number: 3, pending: 0 });
+		fake.commandResults["reviewComments.reviewState"] = () => ({ number: 3, pending: 0 });
 		await fake.run("pullRequests.reviewChanged");
 		await settle();
 		check("and nothing once none wait", fake.currentView.description, undefined);
@@ -1547,7 +1547,7 @@ function block(html, number) {
 				{ id: "C1", path: "docs/guide.md", line: 12, side: "right", summary: "Reword this", root: "/repo" },
 				{ id: "C2", path: "src/a.js", line: 0, file: true, side: "right", summary: "Split this file\nlater", root: "/repo" },
 			];
-			fake.commandResults["markdownDiff.reviewState"] = () => ({ number: 3, pending: 2, comments });
+			fake.commandResults["reviewComments.reviewState"] = () => ({ number: 3, pending: 2, comments });
 			await fake.run("pullRequests.reviewChanged");
 			await settle();
 			check(
@@ -1556,7 +1556,7 @@ function block(html, number) {
 				[true, "$(comment-discussion) 2 pending · Finish Review", "pullRequests.finishReview", true],
 			);
 			let asked;
-			fake.commandResults["markdownDiff.finishReview"] = (arg) => ((asked = arg), undefined);
+			fake.commandResults["reviewComments.finishReview"] = (arg) => ((asked = arg), undefined);
 			{
 				const toBox = () => overviewPanel.posted.filter((m) => m.type === "reviewBox").length;
 				const picksBefore = fake.messages.filter((m) => m.level === "quickPick").length;
@@ -1579,16 +1579,16 @@ function block(html, number) {
 			await fake.run("pullRequests.discardReview");
 			await settle();
 			check("Discard Review asks Markdown Diff to discard only", asked, { folder: "/repo", discard: true });
-			fake.commandResults["markdownDiff.reviewState"] = () => ({ number: 3, pending: 0, comments: [] });
+			fake.commandResults["reviewComments.reviewState"] = () => ({ number: 3, pending: 0, comments: [] });
 			await fake.run("pullRequests.reviewChanged");
 			await settle();
 			check("the status bar item goes once none wait", [status.visible, contextOf()], [false, false]);
 			{
 				let answerSlow;
-				fake.commandResults["markdownDiff.reviewState"] = () => new Promise((resolve) => (answerSlow = resolve));
+				fake.commandResults["reviewComments.reviewState"] = () => new Promise((resolve) => (answerSlow = resolve));
 				const slow = fake.run("pullRequests.reviewChanged");
 				await settle();
-				fake.commandResults["markdownDiff.reviewState"] = () => ({ number: 3, pending: 1, comments: comments.slice(0, 1) });
+				fake.commandResults["reviewComments.reviewState"] = () => ({ number: 3, pending: 1, comments: comments.slice(0, 1) });
 				await fake.run("pullRequests.reviewChanged");
 				await settle();
 				answerSlow({ number: 3, pending: 0, comments: [] });

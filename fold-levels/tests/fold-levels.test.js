@@ -3,6 +3,7 @@
 const fs = require("fs");
 const path = require("path");
 const { fakeVscode, fakeContext, load, checker } = require("../../test-support/fake-vscode");
+const { userFile } = require("../../test-support/user-config");
 
 const check = checker();
 
@@ -76,10 +77,10 @@ const check = checker();
 	check("a fold that moves the cursor to its region's first line keeps that line on its row", [editor.selection.active.line, row(editor)], [28, 18]);
 	for (const id of ["editor.unfoldAll", "editorScroll", "editor.foldLevel1", "editor.fold"]) delete fake.commandResults[id];
 
-	if (fs.existsSync(path.join(__dirname, "../../../tests/bindings.js"))) {
+	if (userFile("tests", "bindings.js")) {
 		const { KEEPING_ROW } = require("../extension.js");
 		const pkg = require("../package.json").contributes;
-		const ours = require("../../../tests/bindings").macBindings().filter((k) => k.command.startsWith("foldLevels."));
+		const ours = require(userFile("tests", "bindings.js")).macBindings().filter((k) => k.command.startsWith("foldLevels."));
 		const wrapped = ours.filter((k) => !["foldLevels.foldAll", "foldLevels.unfoldLevel"].includes(k.command));
 		check(
 			"each fold key the user has runs through Fold Levels, which declares the command, out of the Command Palette",

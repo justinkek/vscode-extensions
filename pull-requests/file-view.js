@@ -6,7 +6,7 @@
 // the group it was opened in, is drawn on.
 const vscode = require("vscode");
 const { unify, lineMover } = require("../shared/review/head-lines");
-const { pairLines } = require("../better-git/map-line");
+const { pairLines } = require("../shared/map-line");
 
 const REDRAW_MS = 150;
 

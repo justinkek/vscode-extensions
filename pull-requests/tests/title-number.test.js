@@ -5,6 +5,7 @@ const fs = require("fs");
 const os = require("os");
 const path = require("path");
 const { fakeVscode, fakeContext, load, until, checker } = require("../../test-support/fake-vscode");
+const { userFile } = require("../../test-support/user-config");
 
 const check = checker();
 const root = fs.mkdtempSync(path.join(os.tmpdir(), "title-number."));
@@ -68,8 +69,8 @@ const start = async (missing) => {
 	const without = await start(true);
 	check("a VS Code without the command still starts the extension", without.number(), "  #355");
 
-	const settings = path.join(__dirname, "../../../settings.json");
-	if (fs.existsSync(settings)) {
+	const settings = userFile("settings.json");
+	if (settings) {
 		const title = fs.readFileSync(settings, "utf8").match(/"window\.title": "(.*)"/)[1];
 		check("window.title names it straight after the branch", title.includes("${activeRepositoryBranchName}${pullRequestNumber}${separator}"), true);
 	}

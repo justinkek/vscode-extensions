@@ -5,6 +5,7 @@ const fs = require("fs");
 const os = require("os");
 const path = require("path");
 const { fakeVscode, fakeContext, load, settle, checker } = require("../../test-support/fake-vscode");
+const { userFile } = require("../../test-support/user-config");
 
 const check = checker();
 const jobs = require("../../shared/background-jobs");
@@ -214,12 +215,12 @@ const wait = () => new Promise((r) => setTimeout(r, 250)).then(() => settle());
 		fake.executed.slice(sinceFold).filter((e) => Array.isArray(e) && e[0] === "editorScroll"),
 		[["editorScroll", { to: "up", by: "wrappedLine", value: 3 }]],
 	);
-	if (fs.existsSync(path.join(__dirname, "../../../keybindings.json"))) {
+	if (userFile("keybindings.json")) {
 		const { FOLDS, WHEN } = require("../fold-in-file");
 		const pkg = require("../package.json").contributes;
 		const commands = new Set(fake.registered());
 		const strip = (text) => text.replace(/\/\/.*$/gm, "").replace(/,(\s*[}\]])/g, "$1");
-		const user = JSON.parse(strip(fs.readFileSync(path.join(__dirname, "../../../keybindings.json"), "utf8")));
+		const user = JSON.parse(strip(fs.readFileSync(userFile("keybindings.json"), "utf8")));
 		const removed = new Set(user.filter((k) => k.command.startsWith("-")).map((k) => `${k.key} ${k.command.slice(1)}`));
 		const bound = [...pkg.keybindings, ...user].filter((k) => k.command.startsWith("pullRequests.inFile."));
 		const foldKeys = user.filter((k) => /^(editor\.(un)?fold|editor\.toggleFold|foldLevels\.)/.test(k.command));

@@ -21,9 +21,9 @@ The keys as macOS has them. On Windows and Linux, Ctrl takes the place of Cmd.
 
 ## Settings
 
-| Setting                     | Default  | What it does                                                                                                                   |
-| --------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `markdownDiff.textComments` | `"auto"` | Show the pull request's review threads in VS Code's comment boxes on text files and diffs. Takes effect after a window reload. |
+| Setting                       | Default  | What it does                                                                                                                   |
+| ----------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `reviewComments.textComments` | `"auto"` | Show the pull request's review threads in VS Code's comment boxes on text files and diffs. Takes effect after a window reload. |
 
 ## License
 

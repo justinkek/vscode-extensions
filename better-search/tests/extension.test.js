@@ -684,15 +684,15 @@ const previews = (panel) => panel.posted.filter((m) => m.type === "preview");
 			true,
 		);
 		panel.dispose();
-		const copies = ["better-search", "better-terminal", "markdown-diff"].map((name) => fs.readFileSync(path.join(__dirname, "..", "..", name, "codicons.js"), "utf8"));
-		check("the three extensions carry the same copy of the icon font's code", copies.every((c) => c === copies[0]), true);
+		const copies = ["better-search", "markdown-diff"].map((name) => fs.readFileSync(path.join(__dirname, "..", "..", name, "codicons.js"), "utf8"));
+		check("the two extensions carry the same copy of the icon font's code", copies.every((c) => c === copies[0]), true);
 	}
 	if (rg) {
 		// The pull request's review comments, from Markdown Diff, under the files
 		{
 			const t = start({ appRoot });
 			const open = { root, path: "docs/notes.md", line: 9, side: "right", commit: "abc1234", outdated: true };
-			t.fake.commandResults["markdownDiff.commentsFor"] = () => [
+			t.fake.commandResults["reviewComments.commentsFor"] = () => [
 				{ ...open, resolved: true, comments: [{ author: "octo-reader", body: "Why a Bar here?\n\nIt reads oddly." }, { author: "octo-writer", body: "Renamed it." }] },
 				{ root, path: "docs/notes.md", line: 3, side: "right", commit: "def5678", outdated: false, resolved: false, comments: [{ author: "barbara", body: "Looks fine." }] },
 			];
@@ -712,7 +712,7 @@ const previews = (panel) => panel.posted.filter((m) => m.type === "preview");
 			);
 			check("the match is marked", section.html.includes("Why a <mark>Bar</mark> here?"), true);
 			check("with the count", section.count, 2);
-			check("asked of Markdown Diff for the folder", t.fake.executed.find((e) => e[0] === "markdownDiff.commentsFor"), ["markdownDiff.commentsFor", root]);
+			check("asked of Markdown Diff for the folder", t.fake.executed.find((e) => e[0] === "reviewComments.commentsFor"), ["reviewComments.commentsFor", root]);
 			await panel.receive({ type: "preview", index: found.count + 1 });
 			await settle();
 			check(
@@ -728,8 +728,8 @@ const previews = (panel) => panel.posted.filter((m) => m.type === "preview");
 			await settle();
 			check(
 				"Enter on a comment closes the view and opens it where the Review Comments list would",
-				[panel.disposed, t.fake.executed.filter((e) => e[0] === "markdownDiff.openComment")],
-				[true, [["markdownDiff.openComment", open]]],
+				[panel.disposed, t.fake.executed.filter((e) => e[0] === "reviewComments.openComment")],
+				[true, [["reviewComments.openComment", open]]],
 			);
 		}
 		{
@@ -737,7 +737,7 @@ const previews = (panel) => panel.posted.filter((m) => m.type === "preview");
 			fs.mkdirSync(path.join(other, "lib"), { recursive: true });
 			fs.writeFileSync(path.join(other, "lib", "Baz.java"), "class Baz extends Bar {}\n");
 			const t = start({ appRoot, folders: [root, other] });
-			t.fake.commandResults["markdownDiff.commentsFor"] = (folder) =>
+			t.fake.commandResults["reviewComments.commentsFor"] = (folder) =>
 				folder === other ? [{ root: other, path: "lib/Baz.java", line: 1, side: "right", commit: "abc1234", outdated: false, resolved: false, comments: [{ author: "dana", body: "Why extend Bar?" }] }] : [];
 			await t.fake.run("betterSearch.search");
 			const [panel] = t.fake.panels;
@@ -870,7 +870,7 @@ const previews = (panel) => panel.posted.filter((m) => m.type === "preview");
 			{
 				sh("update-ref", "-d", "refs/remotes/origin/main");
 				const { t, panel } = await opened();
-				t.fake.commandResults["markdownDiff.pullRequestBase"] = () => ({ base: "nowhere", baseOid: baseSha });
+				t.fake.commandResults["reviewComments.pullRequestBase"] = () => ({ base: "nowhere", baseOid: baseSha });
 				const { removed } = await searchRemoved(panel);
 				check("the open pull request's base is diffed from when Markdown Diff knows it", removed.count, 4);
 			}

@@ -1,6 +1,6 @@
 {
 	"name": "pdf-viewer",
-	"displayName": "PDF Viewer",
+	"displayName": "PDF Viewer (Kek)",
 	"description": "A PDF file opens as its pages, drawn by Mozilla's PDF.js, with text you can select, copy and find, instead of VS Code's binary file message.",
 	"publisher": "justinkek",
 	"license": "MIT",

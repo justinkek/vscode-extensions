@@ -15,11 +15,12 @@ Module._load = (request, ...rest) => (request in stubs ? stubs[request] : loader
 
 // Loads the extension in `dir` afresh, its own files run again so no state is
 // left from an earlier test, with `vscode` and any other `modules` swapped.
-// One that depends on another has that one activated first, with the same
-// context, and its exports there to take, as in VS Code.
-function load(dir, vscode, modules = {}) {
+// One that depends on or works with another has that one activated first, with
+// the same context, and its exports there to take, as in VS Code; alone: only
+// itself.
+function load(dir, vscode, modules = {}, { alone = false } = {}) {
 	const loaded = fresh(dir, vscode, modules);
-	const needs = dependenciesOf(dir);
+	const needs = alone ? [] : dependenciesOf(dir);
 	if (!needs.length) return loaded;
 	let first = [];
 	const activate = (context) => {
@@ -37,11 +38,13 @@ function fresh(dir, vscode, modules) {
 	stubs = { vscode, ...modules };
 	return require(path.join(dir, "extension.js"));
 }
-// The extensions of this folder that the one in `dir` depends on, as [id, folder]
+// The extensions of this folder that the one in `dir` depends on, or works
+// with when both are installed, as [id, folder]
+const WORKS_WITH = { "markdown-diff": ["justinkek.review-comments"] };
 function dependenciesOf(dir) {
 	if (!fs.existsSync(path.join(dir, "package.json"))) return [];
-	const { extensionDependencies = [] } = JSON.parse(fs.readFileSync(path.join(dir, "package.json"), "utf8"));
-	return extensionDependencies
+	const { name, extensionDependencies = [] } = JSON.parse(fs.readFileSync(path.join(dir, "package.json"), "utf8"));
+	return [...extensionDependencies, ...(WORKS_WITH[name] || [])]
 		.filter((id) => id.startsWith("justinkek.") && fs.existsSync(path.join(__dirname, "..", id.split(".")[1], "package.json")))
 		.map((id) => [id, path.join(__dirname, "..", id.split(".")[1])]);
 }
