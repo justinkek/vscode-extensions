@@ -40,13 +40,25 @@ function fresh(dir, vscode, modules) {
 }
 // The extensions of this folder that the one in `dir` depends on, or works
 // with when both are installed, as [id, folder]
-const WORKS_WITH = { "markdown-diff": ["justinkek.review-comments"] };
+const WORKS_WITH = { "markdown-diff-kek": ["justinkek.review-comments-kek"] };
+function foldersById() {
+	const root = path.join(__dirname, "..");
+	const found = new Map();
+	for (const folder of fs.readdirSync(root)) {
+		const file = path.join(root, folder, "package.json");
+		if (!fs.existsSync(file)) continue;
+		const { publisher, name } = JSON.parse(fs.readFileSync(file, "utf8"));
+		if (publisher) found.set(`${publisher}.${name}`, path.join(root, folder));
+	}
+	return found;
+}
 function dependenciesOf(dir) {
 	if (!fs.existsSync(path.join(dir, "package.json"))) return [];
 	const { name, extensionDependencies = [] } = JSON.parse(fs.readFileSync(path.join(dir, "package.json"), "utf8"));
-	return [...extensionDependencies, ...(WORKS_WITH[name] || [])]
-		.filter((id) => id.startsWith("justinkek.") && fs.existsSync(path.join(__dirname, "..", id.split(".")[1], "package.json")))
-		.map((id) => [id, path.join(__dirname, "..", id.split(".")[1])]);
+	const needed = [...extensionDependencies, ...(WORKS_WITH[name] || [])];
+	if (!needed.length) return [];
+	const folders = foldersById();
+	return needed.filter((id) => folders.has(id)).map((id) => [id, folders.get(id)]);
 }
 // The package.json of the extension in `dir`, with what the extensions it
 // depends on contribute beside its own

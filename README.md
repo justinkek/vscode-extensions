@@ -30,6 +30,6 @@ Each extension is a folder of plain JavaScript that VS Code loads as it is, with
 
 Build every extension into a `.vsix` with `./package-all`.
 
-Pushing a tag that starts with `v` runs `.github/workflows/release.yml`, which builds every extension and publishes each one to the Marketplace through trusted publishing, with no access token. A version already on the Marketplace is skipped, so bump an extension's `version` to release it. A new extension goes in `RELEASED` in `release/build.js`, in `release/pack/package.json` and in the workflow's publish order.
+Pushing a tag that starts with `v` runs `.github/workflows/release.yml`, which builds every extension and publishes each one to the Marketplace through trusted publishing, with no access token. A version already on the Marketplace is skipped, so bump an extension's `version` to release it. A new extension goes in `RELEASED` in `release/build.js`, in `release/pack/package.json` and in the workflow's publish order, the last two by the `name` in its `package.json`. That name ends in `-kek` where another publisher already has the plain one, so it can differ from the folder's.
 
 MIT licensed.

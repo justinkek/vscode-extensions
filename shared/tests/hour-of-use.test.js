@@ -296,7 +296,7 @@ async function openWindow() {
 	const extensions = {};
 	for (const name of ["pull-requests", "markdown-diff", "better-git"]) {
 		const dir = path.join(ROOT, name);
-		const context = fakeContext({ globalStorage: path.join(storage, `justinkek.${name}`) });
+		const context = fakeContext({ globalStorage: path.join(storage, `justinkek.${require(path.join(ROOT, name, "package.json")).name}`) });
 		context.extensionUri = vscode.Uri.file(dir);
 		context.extensionPath = dir;
 		extensions[name] = load(dir, vscode, { child_process });

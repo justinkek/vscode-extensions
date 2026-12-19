@@ -64,7 +64,7 @@ function place() {
 	git("init", "-q", "-b", "topic");
 	git("-c", "user.name=T", "-c", "user.email=t@example.com", "commit", "-q", "--allow-empty", "-m", "first");
 	git("remote", "add", "origin", "https://github.com/acme/shop.git");
-	return { dir, storage: path.join(root, "storage", "justinkek.markdown-diff"), log: path.join(root, "log") };
+	return { dir, storage: path.join(root, "storage", "justinkek.markdown-diff-kek"), log: path.join(root, "log") };
 }
 const lines = (log) => (fs.existsSync(log) ? fs.readFileSync(log, "utf8").trim().split("\n") : []);
 const done = (log) => lines(log).filter((l) => l.startsWith("done ")).map((l) => l.slice(5));

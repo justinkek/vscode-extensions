@@ -36,7 +36,7 @@ jobs:
         run: |
           set -euo pipefail
           vsce=release/node_modules/@vscode/vsce/vsce
-          order=(review-comments better-git better-search disk-cleanup fold-levels html-preview layout-modes markdown-diff markdown-lists open-project pdf-viewer pull-requests terminal-image-paste extension-pack)
+          order=(review-comments-kek better-git better-search-kek disk-cleanup fold-levels html-preview-kek layout-modes markdown-diff-kek markdown-lists open-project-kek pdf-viewer-kek pull-requests terminal-image-paste-kek extension-pack-kek)
           built=$(ls release/out/*.vsix | wc -l)
           if [ "$built" -ne "${#order[@]}" ]; then
             echo "Built $built packages but the publish order names ${#order[@]}; add the new one to the order." >&2

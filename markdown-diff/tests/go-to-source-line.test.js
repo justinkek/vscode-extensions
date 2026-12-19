@@ -74,7 +74,7 @@ const wait = (test) => `for (let i = 0; i < 50 && !(${test}); i++) await new Pro
 			[opened(fake, from), fake.panels[0].disposed || false],
 			[[["vscode.openWith", String(vscode.Uri.parse("new:/repo/page.html")), 2, false]], false],
 		);
-		fake.installed["justinkek.html-preview"] = {};
+		fake.installed["justinkek.html-preview-kek"] = {};
 		from = fake.executed.length;
 		await fake.run("markdownDiff.goToSourceLine", { webview: "markdownDiff.page", markdownDiffSource: true, markdownDiffSourceLine: 2 });
 		check("with HTML Preview installed, it opens through HTML Preview's own text editor, which keeps it as text", opened(fake, from), [["htmlPreview.openSource", String(vscode.Uri.parse("new:/repo/page.html")), 1, false]]);

@@ -11,7 +11,7 @@ const told = (fake) => fake.executed.filter(([id, key]) => id === "setContext" &
 
 (async () => {
 	const results = [];
-	for (const installed of [{}, { "justinkek.open-project": { id: "justinkek.open-project" } }]) {
+	for (const installed of [{}, { "justinkek.open-project-kek": { id: "justinkek.open-project-kek" } }]) {
 		const fake = fakeVscode({ folders: [] });
 		fake.installed = installed;
 		fake.vscode.window.registerWebviewViewProvider = () => ({ dispose() {} });

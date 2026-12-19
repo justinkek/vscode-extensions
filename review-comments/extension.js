@@ -601,7 +601,7 @@ function setCommentText(list, text) {
 // Where the reviews, jobs and answers are kept: Markdown Diff's folder, which
 // had them before this extension, so a send started by a window from before
 // it finishes and is told, and what was saved is drawn
-const storageOf = (context) => context.globalStorageUri && path.join(path.dirname(context.globalStorageUri.fsPath), "justinkek.markdown-diff");
+const storageOf = (context) => context.globalStorageUri && path.join(path.dirname(context.globalStorageUri.fsPath), "justinkek.markdown-diff-kek");
 
 function activate(context) {
 	state = context.globalState;

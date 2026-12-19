@@ -1,5 +1,5 @@
 {
-	"name": "extension-pack",
+	"name": "extension-pack-kek",
 	"displayName": "Extension Pack (Kek)",
 	"description": "Installs every extension in this collection at once: pull requests, review comments, rendered Markdown diffs, Git history, search, fold levels, layouts, PDF and HTML viewing, and project switching.",
 	"publisher": "justinkek",
@@ -17,17 +17,17 @@
 	],
 	"extensionPack": [
 		"justinkek.better-git",
-		"justinkek.better-search",
+		"justinkek.better-search-kek",
 		"justinkek.disk-cleanup",
 		"justinkek.fold-levels",
-		"justinkek.html-preview",
+		"justinkek.html-preview-kek",
 		"justinkek.layout-modes",
-		"justinkek.markdown-diff",
+		"justinkek.markdown-diff-kek",
 		"justinkek.markdown-lists",
-		"justinkek.open-project",
-		"justinkek.pdf-viewer",
+		"justinkek.open-project-kek",
+		"justinkek.pdf-viewer-kek",
 		"justinkek.pull-requests",
-		"justinkek.review-comments",
-		"justinkek.terminal-image-paste"
+		"justinkek.review-comments-kek",
+		"justinkek.terminal-image-paste-kek"
 	]
 }

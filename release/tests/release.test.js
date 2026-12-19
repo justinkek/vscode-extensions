@@ -86,11 +86,29 @@ const filesUnder = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap
 		[true, true, true],
 	);
 	const pack = JSON.parse(fs.readFileSync(path.join(made.find((m) => m.extension === "extension-pack").stage, "package.json"), "utf8"));
-	check("the extension pack lists every released extension", pack.extensionPack, RELEASED.map((name) => `justinkek.${name}`));
+	check("the extension pack lists every released extension", pack.extensionPack, RELEASED.map((name) => `justinkek.${sourceOf(name).name}`));
+	check(
+		"the extensions whose names other publishers hold on the Marketplace end in -kek, and the rest keep theirs",
+		[...RELEASED.map((name) => sourceOf(name).name), pack.name].sort(),
+		["better-git", "better-search-kek", "disk-cleanup", "extension-pack-kek", "fold-levels", "html-preview-kek", "layout-modes", "markdown-diff-kek", "markdown-lists", "open-project-kek", "pdf-viewer-kek", "pull-requests", "review-comments-kek", "terminal-image-paste-kek"],
+	);
+	const sharedStorage = ["justinkek.github-limit", "justinkek.overlay", "justinkek.review-seen"];
+	const named = new Set([...RELEASED.map((name) => `justinkek.${sourceOf(name).name}`), ...sharedStorage]);
+	const code = [...RELEASED, "shared", "test-support"].flatMap((name) => childProcess.execFileSync("git", ["-C", EXTENSIONS, "ls-files", "-z", name], { encoding: "utf8" }).split("\0")).filter((file) => file.endsWith(".js") && !file.includes("/tests/"));
+	check(
+		"every extension the code names by its ID is one of these",
+		code.flatMap((file) => [...fs.readFileSync(path.join(EXTENSIONS, file), "utf8").matchAll(/(?<![\w.])justinkek\.[a-z-]+/g)].map(([id]) => id).filter((id) => !named.has(id)).map((id) => `${file}: ${id}`)),
+		[],
+	);
 	const workflow = path.join(EXTENSIONS, ".github", "workflows", "release.yml");
 	if (fs.existsSync(workflow)) {
 		const order = fs.readFileSync(workflow, "utf8").match(/order=\(([^)]*)\)/)[1].split(" ");
-		check("the release workflow publishes every package, Review Comments first and the extension pack last", [[...order].sort(), order[0], order.at(-1)], [[...RELEASED, "extension-pack"].sort(), "review-comments", "extension-pack"]);
+		check("the release workflow publishes every package, Review Comments first and the extension pack last", [[...order].sort(), order[0], order.at(-1)], [[...RELEASED.map((name) => sourceOf(name).name), pack.name].sort(), "review-comments-kek", "extension-pack-kek"]);
+		check(
+			"and each name in its order is the name of one built .vsix",
+			[...order].sort(),
+			made.map(({ vsix }) => path.basename(vsix).match(/^justinkek\.(.+)-\d+\.\d+\.\d+\.vsix$/)[1]).sort(),
+		);
 	}
 	check(
 		"every released extension and the pack is named with (Kek) after its name",
