@@ -100,16 +100,13 @@ const filesUnder = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap
 		code.flatMap((file) => [...fs.readFileSync(path.join(EXTENSIONS, file), "utf8").matchAll(/(?<![\w.])justinkek\.[a-z-]+/g)].map(([id]) => id).filter((id) => !named.has(id)).map((id) => `${file}: ${id}`)),
 		[],
 	);
-	const workflow = path.join(EXTENSIONS, ".github", "workflows", "release.yml");
-	if (fs.existsSync(workflow)) {
-		const order = fs.readFileSync(workflow, "utf8").match(/order=\(([^)]*)\)/)[1].split(" ");
-		check("the release workflow publishes every package, Review Comments first and the extension pack last", [[...order].sort(), order[0], order.at(-1)], [[...RELEASED.map((name) => sourceOf(name).name), pack.name].sort(), "review-comments-kek", "extension-pack-kek"]);
-		check(
-			"and each name in its order is the name of one built .vsix",
-			[...order].sort(),
-			made.map(({ vsix }) => path.basename(vsix).match(/^justinkek\.(.+)-\d+\.\d+\.\d+\.vsix$/)[1]).sort(),
-		);
-	}
+	const order = fs.readFileSync(path.join(__dirname, "..", "publish-order.txt"), "utf8").trim().split("\n");
+	check("the publish order names every package, Review Comments first and the extension pack last", [[...order].sort(), order[0], order.at(-1)], [[...RELEASED.map((name) => sourceOf(name).name), pack.name].sort(), "review-comments-kek", "extension-pack-kek"]);
+	check(
+		"and each name in its order is the name of one built .vsix",
+		[...order].sort(),
+		made.map(({ vsix }) => path.basename(vsix).match(/^justinkek\.(.+)-\d+\.\d+\.\d+\.vsix$/)[1]).sort(),
+	);
 	check(
 		"every released extension and the pack is named with (Kek) after its name",
 		[...RELEASED.map((name) => sourceOf(name).displayName), pack.displayName].filter((name) => !/^\S.* \(Kek\)$/.test(name)),
