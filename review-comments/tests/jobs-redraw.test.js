@@ -15,7 +15,7 @@ async function until(ready, ms = 10000) {
 }
 // A send left by a window that has gone, already answered
 function left(storage, name, result) {
-	const dir = path.join(storage, "justinkek.markdown-diff", "jobs", name);
+	const dir = path.join(storage, "justinkek.markdown-diff-kek", "jobs", name);
 	fs.mkdirSync(dir, { recursive: true });
 	fs.writeFileSync(path.join(dir, "job.json"), JSON.stringify({ module: "send-job", job: "send", key: name, lane: `send:${name}`, repo: home, label: "Your reply", report: true, at: Date.now(), waiter: { pid: 999999, start: "gone" } }));
 	fs.writeFileSync(path.join(dir, "result.json"), JSON.stringify(result));
@@ -26,7 +26,7 @@ function left(storage, name, result) {
 	left(storage, "1", { value: {} });
 	left(storage, "2", { error: { message: "no such thread" } });
 	const fake = fakeVscode({ folders: [home] });
-	const context = fakeContext({ globalStorage: path.join(storage, "justinkek.review-comments") });
+	const context = fakeContext({ globalStorage: path.join(storage, "justinkek.review-comments-kek") });
 	// Each run of Refresh Comments counted, the command run as registered
 	let refreshed = 0;
 	const register = fake.vscode.commands.registerCommand;

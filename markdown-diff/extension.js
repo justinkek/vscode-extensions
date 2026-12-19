@@ -79,7 +79,7 @@ const pageSends = sendOnce();
 // the loaded reviews, the sends and the comment filter. Without it the pages
 // have no comments. `own` is its reviews, and places where a file sits in its
 // pull request
-const REVIEW_COMMENTS = "justinkek.review-comments";
+const REVIEW_COMMENTS = "justinkek.review-comments-kek";
 let comments;
 let own;
 let places;
@@ -832,7 +832,7 @@ async function drawPage(panel, { original, modified, label, pr, folder }) {
 		const options = at ? { selection: new vscode.Range(at, at) } : {};
 		if (original.toString() === modified.toString()) {
 			// HTML Preview would show an HTML file's page in place of its text
-			if (asHtml && vscode.extensions.getExtension("justinkek.html-preview"))
+			if (asHtml && vscode.extensions.getExtension("justinkek.html-preview-kek"))
 				await vscode.commands.executeCommand("htmlPreview.openSource", modified, options);
 			else await vscode.commands.executeCommand("vscode.openWith", modified, "default", options);
 			return panel.dispose();
@@ -854,7 +854,7 @@ async function drawPage(panel, { original, modified, label, pr, folder }) {
 		const target = modified.scheme === "file" ? modified : local && fs.existsSync(local) ? vscode.Uri.file(local) : modified;
 		const at = new vscode.Position(line - 1, 0);
 		const options = { selection: new vscode.Range(at, at), preview: false, viewColumn: panel.viewColumn };
-		if (asHtml && vscode.extensions.getExtension("justinkek.html-preview")) return vscode.commands.executeCommand("htmlPreview.openSource", target, options);
+		if (asHtml && vscode.extensions.getExtension("justinkek.html-preview-kek")) return vscode.commands.executeCommand("htmlPreview.openSource", target, options);
 		return vscode.commands.executeCommand("vscode.openWith", target, "default", options);
 	};
 	activePage = page;

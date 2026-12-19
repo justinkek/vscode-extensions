@@ -1137,7 +1137,7 @@ const cmdEnter = (menu, keys) => {
 		{
 			const paste = fake3.pasteProviders[0];
 			const drop = fake3.dropProviders[0];
-			const box = textDocument(vs.Uri.from({ scheme: "comment", authority: "reviewcomments.text", path: "/justinkek.review-comments/commentinput-2.md" }), "Look ");
+			const box = textDocument(vs.Uri.from({ scheme: "comment", authority: "reviewcomments.text", path: "/justinkek.review-comments-kek/commentinput-2.md" }), "Look ");
 			const theirs = textDocument(vs.Uri.from({ scheme: "comment", authority: "github-browse", path: "/other/commentinput-3.md" }), "");
 			const clipboard = (...files) => files.map(([mime, name, text]) => [mime, { asFile: () => ({ name, data: async () => new TextEncoder().encode(text) }) }]);
 			const token = { isCancellationRequested: false };

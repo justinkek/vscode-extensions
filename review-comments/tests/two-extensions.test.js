@@ -24,7 +24,7 @@ const source = (name) =>
 
 function activate(name, { globalState, storage }) {
 	const fake = fakeVscode({ folders: [home] });
-	const exports = load(path.join(extensions, name), fake.vscode).activate(fakeContext({ globalState, globalStorage: path.join(storage, `justinkek.${name}`) }));
+	const exports = load(path.join(extensions, name), fake.vscode).activate(fakeContext({ globalState, globalStorage: path.join(storage, `justinkek.${manifest(name).name}`) }));
 	return { fake, exports };
 }
 
@@ -61,7 +61,7 @@ function activate(name, { globalState, storage }) {
 		const storage = fs.mkdtempSync(path.join(home, "storage."));
 		const pr = { owner: "acme", repo: "shop", number: 9 };
 		const { reviewsOf } = require("../../shared/review/reviews");
-		const saved = reviewsOf({ storageDir: path.join(storage, "justinkek.markdown-diff") });
+		const saved = reviewsOf({ storageDir: path.join(storage, "justinkek.markdown-diff-kek") });
 		saved.writeCache("review", saved.reviewKey(pr), { threads: [1] });
 		await saved.cacheWritten();
 		const { exports } = activate("review-comments", { storage });

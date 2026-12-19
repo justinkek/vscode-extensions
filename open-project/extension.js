@@ -1286,7 +1286,7 @@ async function activate(context) {
 		vscode.commands.registerCommand("openProject.cleanMergedWorktrees", () => cleanMergedWorktrees()),
 		vscode.commands.registerCommand("openProject.cleanUpWorktrees", () => cleanUpWorktrees(context)),
 	);
-	// vscode://justinkek.open-project/pr?url=<pull request link>, from the
+	// vscode://justinkek.open-project-kek/pr?url=<pull request link>, from the
 	// "Open in VS Code" button the Chrome extension adds to pull request pages
 	context.subscriptions.push(
 		vscode.window.registerUriHandler({

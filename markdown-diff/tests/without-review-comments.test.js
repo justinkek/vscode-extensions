@@ -82,13 +82,13 @@ const withComments = (fake) => fake.executed.filter((e) => e[0] === "setContext"
 			there.isActive = true;
 			return there.exports;
 		};
-		fake.installed["justinkek.review-comments"] = there;
+		fake.installed["justinkek.review-comments-kek"] = there;
 		await extensionOn(fake).activate(fakeContext());
 		check("with Review Comments installed and not started yet, it's started first and the pages have comments", [starts, withComments(fake), fake.registered().includes("markdownDiff.show")], [1, [true], true]);
 	}
 	{
 		const fake = fakeVscode({ appRoot: "/app", folders: ["/repo"] });
-		fake.installed["justinkek.review-comments"] = { isActive: false, activate: async () => Promise.reject(new Error("broken")) };
+		fake.installed["justinkek.review-comments-kek"] = { isActive: false, activate: async () => Promise.reject(new Error("broken")) };
 		await extensionOn(fake).activate(fakeContext());
 		check("and when it can't start, the pages open with no comments", [withComments(fake), fake.registered().includes("markdownDiff.show")], [[false], true]);
 	}

@@ -2254,7 +2254,7 @@ function start({ before, after, tab = true, original = "old:/repo/README.md", mo
 	{
 		const fs = require("fs");
 		const os = require("os");
-		const storage = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "markdown-diff.")), "justinkek.markdown-diff");
+		const storage = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "markdown-diff.")), "justinkek.markdown-diff-kek");
 		const saved = gh.threads;
 		const comment = (id, body) => ({
 			id: `${id}c0`,
@@ -2416,7 +2416,7 @@ function start({ before, after, tab = true, original = "old:/repo/README.md", mo
 		const fs = require("fs");
 		const os = require("os");
 		const root = fs.mkdtempSync(path.join(os.tmpdir(), "markdown-diff-seen."));
-		const storage = path.join(root, "justinkek.markdown-diff");
+		const storage = path.join(root, "justinkek.markdown-diff-kek");
 		fs.mkdirSync(storage);
 		const seenPath = path.join(root, "justinkek.review-seen", "seen.json");
 		const seen = () => JSON.parse(fs.readFileSync(seenPath, "utf8"));
@@ -2524,7 +2524,7 @@ function start({ before, after, tab = true, original = "old:/repo/README.md", mo
 		const fs = require("fs");
 		const os = require("os");
 		const root = fs.mkdtempSync(path.join(os.tmpdir(), "markdown-diff-page-seen."));
-		const storage = path.join(root, "justinkek.markdown-diff");
+		const storage = path.join(root, "justinkek.markdown-diff-kek");
 		fs.mkdirSync(storage);
 		const seenPath = path.join(root, "justinkek.review-seen", "seen.json");
 		const hoursAgo = (h) => new Date(Date.now() - h * 3600000).toISOString();
@@ -2831,7 +2831,7 @@ function start({ before, after, tab = true, original = "old:/repo/README.md", mo
 	{
 		const fs = require("fs");
 		const os = require("os");
-		const storage = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "markdown-diff.")), "justinkek.markdown-diff");
+		const storage = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "markdown-diff.")), "justinkek.markdown-diff-kek");
 		const fake = start({ before: "a", after: "b", tab: false, storage });
 		fake.vscode.workspace.registerTextDocumentContentProvider("file", { provideTextDocumentContent: () => "b" });
 		gh.rateLimited = true;

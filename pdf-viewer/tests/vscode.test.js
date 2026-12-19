@@ -29,7 +29,7 @@ const LINES = ["Alpha page one", "Bravo page two"];
 				await vscode.commands.executeCommand("vscode.open", uri);
 				const tab = vscode.window.tabGroups.activeTabGroup.activeTab;
 				said.viewType = tab && tab.input && tab.input.viewType;
-				const viewer = vscode.extensions.getExtension("justinkek.pdf-viewer");
+				const viewer = vscode.extensions.getExtension("justinkek.pdf-viewer-kek");
 				for (const started = Date.now(); Date.now() - started < 30000 && !(viewer.isActive && viewer.exports.drawn(uri)); ) await new Promise((r) => setTimeout(r, 200));
 				said.drawn = viewer.isActive ? viewer.exports.drawn(uri) : undefined;
 				// A comment on the second page's line, as its page sends one
