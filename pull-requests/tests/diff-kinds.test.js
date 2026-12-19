@@ -489,7 +489,7 @@ const LINES = "1\n2\n3\n4\n5\n6\n7\n8\n";
 		await pr.ask();
 		const offered = async (name) => {
 			await pr.opened(name);
-			const found = /href="command:markdownDiff\.commentOnFile\?([^"]*)"/.exec(pr.pages("pullRequests.unchanged").at(-1).webview.html);
+			const found = /href="command:reviewComments\.commentOnFile\?([^"]*)"/.exec(pr.pages("pullRequests.unchanged").at(-1).webview.html);
 			return found && JSON.parse(decodeURIComponent(found[1]));
 		};
 		check("a file whose permissions alone change, or only moved, offers Comment on File on its page", [await offered("a.sh"), await offered("new.txt")], [[{ path: "a.sh" }], [{ path: "new.txt" }]]);

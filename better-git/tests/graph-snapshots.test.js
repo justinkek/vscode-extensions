@@ -5,7 +5,7 @@
 // the lines that differ.
 //
 // To accept a change on purpose, write the snapshots again:
-//   UPDATE_SNAPSHOTS=1 node vscode/extensions/better-git/tests/graph-snapshots.test.js
+//   UPDATE_SNAPSHOTS=1 node better-git/tests/graph-snapshots.test.js
 const childProcess = require("child_process");
 const fs = require("fs");
 const os = require("os");

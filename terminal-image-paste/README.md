@@ -1,6 +1,6 @@
 # Terminal Image Paste
 
-Cmd+V in the terminal types the paths of copies of files copied in Finder, kept in a folder a sandboxed agent may read (terminalImagePaste.pasteFolder), and sends Ctrl+V when the clipboard holds an image and no text, so tools that read images on Ctrl+V (pi, Claude Code) get it.
+Cmd+V in the terminal types the paths of copies of files copied in Finder, kept in a folder a sandboxed agent may read (terminalImagePaste.pasteFolder), and sends Ctrl+V when the clipboard holds an image and no text, so terminal tools that read an image on Ctrl+V get it.
 
 ## Requirements
 

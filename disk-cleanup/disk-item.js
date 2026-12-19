@@ -16,7 +16,7 @@ const VERY_LOW_KB = 5 * 1024 * 1024;
 
 const PRUNE_LABEL = "$(trash) Prune VS Code Storage";
 
-const SHIPPED_CACHES = require("./clearable-caches.json");
+const SHIPPED_CACHES = require("./settings").SHIPPED_CACHES;
 
 function human(kb) {
 	if (kb >= 1048576) return `${(kb / 1048576).toFixed(1)}G`;
@@ -140,7 +140,7 @@ function diskItem(vscode, { run, fs, home, live, prune, where }) {
 		const tilde = (p) => (p === home ? "~" : p.startsWith(home + path.sep) ? "~" + p.slice(home.length) : p);
 		return repositories && agentWorktrees ? `${tilde(repositories)}/*/${agentWorktrees}` : "none set";
 	};
-	const item = live ? vscode.window.createStatusBarItem("openProject.diskSpace", vscode.StatusBarAlignment.Right, 98) : undefined;
+	const item = live ? vscode.window.createStatusBarItem("diskCleanup.diskSpace", vscode.StatusBarAlignment.Right, 98) : undefined;
 	let sizes;
 	let measuring;
 	const draw = () => {
@@ -160,7 +160,7 @@ function diskItem(vscode, { run, fs, home, live, prune, where }) {
 	const timers = [];
 	if (live) {
 		item.name = "Disk Space";
-		item.command = "openProject.diskSpace";
+		item.command = "diskCleanup.diskSpace";
 		draw();
 		item.show();
 		timers.push(setTimeout(refresh, FIRST_MS), setInterval(refresh, EVERY_MS));
@@ -184,11 +184,11 @@ function diskItem(vscode, { run, fs, home, live, prune, where }) {
 			if (!open) return;
 			qp.busy = false;
 			if (unset) {
-				qp.placeholder = "Set openProject.diskUsageScript to a script that prints what fills the disk, to list it here";
+				qp.placeholder = "Set diskCleanup.diskUsageScript to a script that prints what fills the disk, to list it here";
 				return;
 			}
 			if (err && err.code === "ENOENT" && !out) {
-				qp.placeholder = `There is no disk-usage script at ${script}. Set openProject.diskUsageScript to one, to list what fills the disk here`;
+				qp.placeholder = `There is no disk-usage script at ${script}. Set diskCleanup.diskUsageScript to one, to list what fills the disk here`;
 				return;
 			}
 			if (err && !out) {

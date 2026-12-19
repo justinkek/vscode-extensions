@@ -116,7 +116,8 @@ async function reactedIds(run, pr) {
 
 // What REST needs to name a comment GraphQL gave: its repository, database
 // id and whether it's still pending, kept as each review loads
-const named = new Map();
+const NAMED = Symbol.for("dotfiles.shared.reviewNamed");
+const named = (globalThis[NAMED] = globalThis[NAMED] || new Map());
 function remember(pr, threads) {
 	for (const t of threads)
 		for (const c of (t.comments && t.comments.nodes) || []) if (c && c.id && c.databaseId) named.set(c.id, { owner: pr.owner, repo: pr.repo, db: c.databaseId, pending: c.state === "PENDING" });

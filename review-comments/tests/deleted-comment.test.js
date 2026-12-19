@@ -55,7 +55,7 @@ async function boxes(first) {
 	const one = { id: "PR7", pendingReview: "R1", viewer: { login: "me" }, threads: [thread("T1", 1, pending("C1", "first"))] };
 	const add = async (at) => {
 		const box = at.controller.createCommentThread(at.uri, new at.vscode.Range(1, 0, 1, 0), []);
-		await at.fake.run("markdownDiff.text.addReviewComment", { thread: box, text: "new" });
+		await at.fake.run("reviewComments.text.addReviewComment", { thread: box, text: "new" });
 		await settle();
 	};
 	{
@@ -65,7 +65,7 @@ async function boxes(first) {
 		await add(at);
 		const added = at.shown();
 		at.github.fail = false;
-		await at.fake.run("markdownDiff.text.delete", at.find("C2"));
+		await at.fake.run("reviewComments.text.delete", at.find("C2"));
 		await settle();
 		check("a comment added and deleted between two loads that say the same goes", [added, at.shown(), at.github.removed], [[["first"], ["new"]], [["first"]], ["C2"]]);
 	}
@@ -77,16 +77,16 @@ async function boxes(first) {
 	{
 		const at = await boxes(one);
 		at.github.fail = true;
-		await at.fake.run("markdownDiff.text.delete", at.find("C1"));
+		await at.fake.run("reviewComments.text.delete", at.find("C1"));
 		await settle();
 		check("a deleted comment goes though the comments can't load again", at.shown(), []);
 	}
 	{
 		const at = await boxes(one);
 		const comment = at.find("C1");
-		await at.fake.run("markdownDiff.text.edit", comment);
+		await at.fake.run("reviewComments.text.edit", comment);
 		at.github.now = { ...one, threads: [] };
-		await at.fake.run("markdownDiff.text.delete", comment);
+		await at.fake.run("reviewComments.text.delete", comment);
 		await settle();
 		check("a comment deleted while it's being edited goes with its box", at.shown(), []);
 	}
@@ -95,27 +95,27 @@ async function boxes(first) {
 		// buttons run, Cancel included
 		const at = await boxes(one);
 		const comment = at.find("C1");
-		await at.fake.run("markdownDiff.text.edit", comment);
+		await at.fake.run("reviewComments.text.edit", comment);
 		comment.body = "";
-		await at.fake.run("markdownDiff.text.cancelEdit", comment);
+		await at.fake.run("reviewComments.text.cancelEdit", comment);
 		check("Cancel on an emptied edit shows the comment's own text", at.shown(), [["first"]]);
 		const again = at.find("C1");
-		await at.fake.run("markdownDiff.text.edit", again);
+		await at.fake.run("reviewComments.text.edit", again);
 		at.github.now = { ...one, threads: [] };
 		await at.load();
 		again.body = "";
-		await at.fake.run("markdownDiff.text.cancelEdit", again);
+		await at.fake.run("reviewComments.text.cancelEdit", again);
 		check("a comment gone from GitHub while it was being edited goes once the edit is cancelled", at.shown(), []);
 	}
 	{
 		const at = await boxes(one);
 		const comment = at.find("C1");
-		await at.fake.run("markdownDiff.text.edit", comment);
+		await at.fake.run("reviewComments.text.edit", comment);
 		comment.body = "  ";
-		await at.fake.run("markdownDiff.text.saveEdit", comment);
+		await at.fake.run("reviewComments.text.saveEdit", comment);
 		const emptied = [comment.mode === at.vscode.CommentMode.Editing, at.github.edits.length];
 		comment.body = "first";
-		await at.fake.run("markdownDiff.text.saveEdit", comment);
+		await at.fake.run("reviewComments.text.saveEdit", comment);
 		check("Save on an emptied box sends nothing and keeps it open, and on an unchanged one closes it", [emptied, at.find("C1").mode === at.vscode.CommentMode.Preview, at.github.edits], [[true, 0], true, []]);
 	}
 	{

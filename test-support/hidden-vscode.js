@@ -15,9 +15,8 @@ const fs = require("fs");
 const os = require("os");
 const path = require("path");
 const net = require("net");
-const { spawn, execFileSync } = require("child_process");
+const { spawn } = require("child_process");
 const { binary, frontApp, inspect, blockOpening } = require("../markdown-diff/tests/page-window");
-const terminals = require("../better-terminal/client");
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -52,35 +51,14 @@ function removeFolder(folder) {
 	} catch {}
 }
 
-const pidsOf = (command, args) => {
-	try {
-		return execFileSync(command, args, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] })
-			.split("\n")
-			.filter(Boolean)
-			.map(Number);
-	} catch {
-		return [];
-	}
-};
-
-// Better Terminal's background process outlives VS Code on purpose, in a
-// process group of its own, so the one a profile started is found by the
-// socket it listens on and ended with its shells, then its folder removed.
-// Your own VS Code's socket is never touched.
-function stopTerminals(userData) {
-	const socket = terminals.socketFor(path.join(userData, "User", "globalStorage", "justinkek.better-terminal"));
-	if (socket === terminals.SOCKET) return;
-	for (const pid of pidsOf("lsof", ["-t", socket])) {
-		for (const shell of pidsOf("pgrep", ["-P", String(pid)]))
-			for (const target of [-shell, shell])
-				try {
-					process.kill(target, "SIGKILL");
-				} catch {}
+function stopBackgrounds(extension, userData) {
+	for (const folder of [extension].flat()) {
+		const file = path.join(folder, "stop-background.js");
+		if (!fs.existsSync(file)) continue;
 		try {
-			process.kill(pid, "SIGKILL");
+			require(file).stopBackground(userData);
 		} catch {}
 	}
-	removeFolder(path.dirname(socket));
 }
 
 // Ending a process started `detached`, with every process it started, then
@@ -203,7 +181,7 @@ async function start({ extension, tests, folder, dir, settings = {}, env = {}, p
 		env: guardEnv({ env, dir }),
 	});
 	child.unref();
-	const { stop, stopNow } = stopper(child, profile ? undefined : userData, 5000, profile ? undefined : () => stopTerminals(userData));
+	const { stop, stopNow } = stopper(child, profile ? undefined : userData, 5000, profile ? undefined : () => stopBackgrounds(extension, userData));
 	process.on("exit", stopNow);
 	let session;
 	for (let i = 0; !(session = await inspect(port)); i++) {
@@ -293,4 +271,4 @@ async function start({ extension, tests, folder, dir, settings = {}, env = {}, p
 	return { window, capture, opened, refused, exited, stop, pid: child.pid, session, userData };
 }
 
-module.exports = { start, freePort, guardEnv, launchArgs, GUARD_BIN, userDataFolder, removeFolder, stopper, stopTerminals, SOCKET, SOCKET_LIMIT };
+module.exports = { start, freePort, guardEnv, launchArgs, GUARD_BIN, userDataFolder, removeFolder, stopper, stopBackgrounds, SOCKET, SOCKET_LIMIT };

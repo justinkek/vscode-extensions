@@ -1,0 +1,93 @@
+{
+	"name": "disk-cleanup",
+	"displayName": "Disk Space and Cleanup (Kek)",
+	"description": "The space free on the disk in the status bar, what fills it, and commands that clear caches and prune VS Code's storage of folders that are gone.",
+	"publisher": "justinkek",
+	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/justinkek/vscode-extensions"
+	},
+	"version": "0.0.1",
+	"engines": {
+		"vscode": "^1.80.0"
+	},
+	"categories": [
+		"Other"
+	],
+	"main": "./extension.js",
+	"activationEvents": [
+		"onStartupFinished"
+	],
+	"contributes": {
+		"commands": [
+			{
+				"command": "diskCleanup.pruneStorage",
+				"title": "Prune VS Code Storage",
+				"category": "Storage Cleanup"
+			},
+			{
+				"command": "diskCleanup.diskSpace",
+				"title": "Disk Space",
+				"category": "Storage Cleanup"
+			},
+			{
+				"command": "diskCleanup.clearCaches",
+				"title": "Clear Caches",
+				"category": "Storage Cleanup"
+			},
+			{
+				"command": "diskCleanup.pruneStorageQuietly",
+				"title": "Prune VS Code Storage Quietly",
+				"category": "Storage Cleanup"
+			}
+		],
+		"configuration": {
+			"title": "Disk Space and Cleanup",
+			"properties": {
+				"diskCleanup.repositoriesFolder": {
+					"type": "string",
+					"default": "~/Desktop/Repositories",
+					"description": "The folder holding your repositories. The disk space item sizes the agent worktree folder of each repository in it. Leave it empty to size none."
+				},
+				"diskCleanup.agentWorktreesFolder": {
+					"type": "string",
+					"default": ".claude/worktrees",
+					"description": "Where an agent keeps its worktrees inside each repository, relative to the repository's folder."
+				},
+				"diskCleanup.clearableCachesFile": {
+					"type": [
+						"string",
+						"null"
+					],
+					"default": null,
+					"description": "A JSON list of the caches Clear Caches offers. Unset, the list that comes with the extension is used, and so it is when the file is missing."
+				},
+				"diskCleanup.diskUsageScript": {
+					"type": [
+						"string",
+						"null"
+					],
+					"default": null,
+					"description": "A script whose output the Disk Space picker lists: a title line, then headings and indented size and folder rows. Unset, the one that comes with the extension runs. Leave it empty to list none."
+				},
+				"diskCleanup.storagePruneScript": {
+					"type": [
+						"string",
+						"null"
+					],
+					"default": null,
+					"description": "A script that deletes VS Code's workspaceStorage entries for folders that are gone, run with --apply. Unset, the one that comes with the extension runs. Leave it empty to turn Prune VS Code Storage off."
+				}
+			}
+		},
+		"menus": {
+			"commandPalette": [
+				{
+					"command": "diskCleanup.pruneStorageQuietly",
+					"when": "false"
+				}
+			]
+		}
+	}
+}

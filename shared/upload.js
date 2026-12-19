@@ -18,7 +18,9 @@ const MAX_BYTES = 25 * 1024 * 1024;
 // a GitHub image link opens only when signed in to GitHub, which a preview
 // isn't. The oldest go once they pass 50 MB together.
 const KEPT_BYTES = 50 * 1024 * 1024;
-const uploaded = new Map();
+const STORE = Symbol.for("dotfiles.shared.uploadedImages");
+const kept = (globalThis[STORE] = globalThis[STORE] || { uploaded: new Map(), folder: undefined });
+const { uploaded } = kept;
 function keep(href, type, bytes) {
 	if (!/^image\/(png|jpeg|gif|webp)$/.test(type) || bytes.length > KEPT_BYTES) return;
 	drop(href);
@@ -41,14 +43,13 @@ const dataUrl = ({ type, bytes }) => `data:${type};base64,${bytes.toString("base
 // A kept image's file, written the first time a preview shows it: VS Code
 // cuts a comment's Markdown at 100,000 characters, which the bytes of an
 // image over about 75 KB go past. The files go when the process ends.
-let folder;
 function fileUrl(href, image) {
 	try {
 		if (!image.file || !fs.existsSync(image.file)) {
-			if (!folder) process.once("exit", () => folder && fs.rmSync(folder, { recursive: true, force: true }));
-			if (!folder || !fs.existsSync(folder)) folder = fs.mkdtempSync(path.join(os.tmpdir(), "comment-images-"));
+			if (!kept.folder) process.once("exit", () => kept.folder && fs.rmSync(kept.folder, { recursive: true, force: true }));
+			if (!kept.folder || !fs.existsSync(kept.folder)) kept.folder = fs.mkdtempSync(path.join(os.tmpdir(), "comment-images-"));
 			const name = crypto.createHash("sha1").update(href).digest("hex");
-			const file = path.join(folder, `${name}.${image.type.split("/")[1]}`);
+			const file = path.join(kept.folder, `${name}.${image.type.split("/")[1]}`);
 			fs.writeFileSync(file, image.bytes, { mode: 0o600 });
 			image.file = file;
 		}

@@ -20,7 +20,7 @@ const onScreen = () => new Promise(() => {});
 (async () => {
 	{
 		let pending = 3;
-		fake.commandResults["markdownDiff.reviewState"] = () => ({ number: 173, pending, comments: [] });
+		fake.commandResults["reviewComments.reviewState"] = () => ({ number: 173, pending, comments: [] });
 		const opened = [];
 		fake.commandResults["pullRequests.openOverview"] = (arg) => opened.push(arg);
 		const review = new PendingReview(context, owner);
@@ -46,7 +46,7 @@ const onScreen = () => new Promise(() => {});
 	{
 		fake.messages.length = 0;
 		let pending = 2;
-		fake.commandResults["markdownDiff.reviewState"] = () => ({ number: 176, pending, comments: [] });
+		fake.commandResults["reviewComments.reviewState"] = () => ({ number: 176, pending, comments: [] });
 		const opened = [];
 		fake.commandResults["pullRequests.openOverview"] = (arg) => opened.push(arg);
 		const review = new PendingReview(context, { ...owner, current: { number: 176 } });
@@ -63,7 +63,7 @@ const onScreen = () => new Promise(() => {});
 	{
 		fake.messages.length = 0;
 		let pending = 0;
-		fake.commandResults["markdownDiff.reviewState"] = () => ({ number: 174, pending, comments: [] });
+		fake.commandResults["reviewComments.reviewState"] = () => ({ number: 174, pending, comments: [] });
 		const review = new PendingReview(context, { ...owner, current: { number: 174 } });
 		await review.update();
 		await settle();
@@ -83,7 +83,7 @@ const onScreen = () => new Promise(() => {});
 	{
 		fake.messages.length = 0;
 		let state;
-		fake.commandResults["markdownDiff.reviewState"] = () => state;
+		fake.commandResults["reviewComments.reviewState"] = () => state;
 		const review = new PendingReview(context, { ...owner, current: { number: 175 } });
 		await review.update();
 		state = { number: 175, pending: 1, comments: [] };
@@ -95,7 +95,7 @@ const onScreen = () => new Promise(() => {});
 	{
 		fake.messages.length = 0;
 		const switching = { ...owner, current: { number: 180 } };
-		fake.commandResults["markdownDiff.reviewState"] = () => ({ number: switching.current.number, pending: switching.current.number === 181 ? 2 : 0, comments: [] });
+		fake.commandResults["reviewComments.reviewState"] = () => ({ number: switching.current.number, pending: switching.current.number === 181 ? 2 : 0, comments: [] });
 		const review = new PendingReview(context, switching);
 		await review.update();
 		switching.current = { number: 181 };
@@ -106,7 +106,7 @@ const onScreen = () => new Promise(() => {});
 	}
 	{
 		fake.messages.length = 0;
-		fake.commandResults["markdownDiff.reviewState"] = () => ({ number: 190, pending: 2, comments: [] });
+		fake.commandResults["reviewComments.reviewState"] = () => ({ number: 190, pending: 2, comments: [] });
 		const listening = { subscriptions: [], globalState: context.globalState };
 		const review = new PendingReview(listening, { ...owner, current: { number: 190 } });
 		let now = 1000;
@@ -145,7 +145,7 @@ const onScreen = () => new Promise(() => {});
 	}
 	{
 		fake.messages.length = 0;
-		fake.commandResults["markdownDiff.reviewState"] = () => ({ number: 192, pending: 10, comments: [] });
+		fake.commandResults["reviewComments.reviewState"] = () => ({ number: 192, pending: 10, comments: [] });
 		const review = new PendingReview({ subscriptions: [], globalState: context.globalState }, { ...owner, current: { number: 192 } });
 		let now = 1000;
 		review.clock = () => now;
@@ -172,7 +172,7 @@ const onScreen = () => new Promise(() => {});
 	{
 		fake.statusBarItems.length = 0;
 		let pending = 1;
-		fake.commandResults["markdownDiff.reviewState"] = () => ({ number: 191, pending, comments: [] });
+		fake.commandResults["reviewComments.reviewState"] = () => ({ number: 191, pending, comments: [] });
 		const review = new PendingReview({ subscriptions: [], globalState: context.globalState }, { ...owner, current: { number: 191 } });
 		review.status = fake.vscode.window.createStatusBarItem("pullRequests.pendingReviewStatus");
 		fake.answers.push(onScreen);

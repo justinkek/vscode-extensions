@@ -1,12 +1,11 @@
 # Markdown Diff
 
-Markdown diffs open as one rendered page, with removed text in red and added text in green, as GitHub's rich diff shows them.
+Markdown diffs open as one rendered page, with removed text in red and added text in green, and changed words marked inside a paragraph.
 
 ## Requirements
 
 - Git on your PATH.
-- The Review Comments extension, which VS Code installs with this one.
-- The GitHub CLI (`gh`), signed in, for a pull request's review comments.
+- Optional: the Review Comments extension and the GitHub CLI (`gh`), signed in, to see and answer a pull request's review comments on the page. Without them the page shows the document alone.
 
 ## Keys
 
@@ -16,9 +15,6 @@ The keys as macOS has them. On Windows and Linux, Ctrl takes the place of Cmd.
 | ------------ | ---------------------------- |
 | Alt+Down     | Next Change                  |
 | Alt+Up       | Previous Change              |
-| Enter        | markdownDiff.onEnter         |
-| Tab          | markdownDiff.onTab           |
-| Shift+Tab    | markdownDiff.onShiftTab      |
 | Alt+F5       | Next Change                  |
 | Shift+Alt+F5 | Previous Change              |
 | Cmd+F        | Find                         |

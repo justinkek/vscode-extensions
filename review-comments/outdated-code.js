@@ -8,7 +8,7 @@
 const { GIT_SCHEME, pullRequestOf } = require("../shared/review/comments");
 
 const SCHEMES = [GIT_SCHEME, "review"];
-const CONTEXT_KEY = "markdownDiff.outdatedFiles";
+const CONTEXT_KEY = "reviewComments.outdatedFiles";
 
 // The pull request's file and old commit an address shows: { root, path,
 // commit }, undefined for anything that isn't a file at an outdated commit
@@ -36,7 +36,7 @@ function outdatedMarks(vscode, { openLatest }) {
 		return [];
 	};
 	const firstOutdated = (uris) => uris.find((u) => outdatedOf(u));
-	const item = vscode.window.createStatusBarItem("markdownDiff.outdated", vscode.StatusBarAlignment.Left, 1000);
+	const item = vscode.window.createStatusBarItem("reviewComments.outdated", vscode.StatusBarAlignment.Left, 1000);
 	item.name = "Outdated File";
 	item.backgroundColor = new vscode.ThemeColor("statusBarItem.warningBackground");
 	disposables.push(item);
@@ -60,7 +60,7 @@ function outdatedMarks(vscode, { openLatest }) {
 			const { commit } = outdatedOf(front);
 			item.text = `$(warning) ${outdatedLabel(commit)}`;
 			item.tooltip = `This file is shown at commit ${shortCommit(commit)}, not the latest. Click to open the latest.`;
-			item.command = { command: "markdownDiff.openLatest", title: "Open latest", arguments: [front.toString()] };
+			item.command = { command: "reviewComments.openLatest", title: "Open latest", arguments: [front.toString()] };
 			item.show();
 		} else item.hide();
 		const outdatedOpen = new Map();
@@ -105,7 +105,7 @@ function outdatedMarks(vscode, { openLatest }) {
 				provideCodeLenses: (document) => {
 					const found = outdatedOf(document.uri);
 					if (!found) return [];
-					const command = { title: `$(warning) ${outdatedLabel(found.commit)}`, command: "markdownDiff.openLatest", arguments: [document.uri.toString()] };
+					const command = { title: `$(warning) ${outdatedLabel(found.commit)}`, command: "reviewComments.openLatest", arguments: [document.uri.toString()] };
 					return [new vscode.CodeLens(new vscode.Range(0, 0, 0, 0), command)];
 				},
 			},
@@ -113,7 +113,7 @@ function outdatedMarks(vscode, { openLatest }) {
 		// From the status bar and the line above line 1, the outdated file's
 		// address; from the title bar button, its editor's side; else the tab
 		// in front
-		vscode.commands.registerCommand("markdownDiff.openLatest", (arg) => {
+		vscode.commands.registerCommand("reviewComments.openLatest", (arg) => {
 			const given = typeof arg === "string" ? vscode.Uri.parse(arg) : arg && arg.scheme ? arg : undefined;
 			const chosen = given && outdatedOf(given) ? given : firstOutdated(tabUris(vscode.window.tabGroups.activeTabGroup.activeTab));
 			return chosen ? open(chosen.toString()) : undefined;

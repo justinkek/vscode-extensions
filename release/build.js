@@ -3,7 +3,7 @@ const path = require("path");
 const { execFileSync } = require("child_process");
 
 const EXTENSIONS = path.join(__dirname, "..");
-const RELEASED = ["better-git", "better-search", "fold-levels", "html-preview", "layout-modes", "markdown-diff", "open-project", "pdf-viewer", "pull-requests", "review-comments", "terminal-image-paste"];
+const RELEASED = ["better-git", "better-search", "disk-cleanup", "fold-levels", "html-preview", "layout-modes", "markdown-diff", "markdown-lists", "open-project", "pdf-viewer", "pull-requests", "review-comments", "terminal-image-paste"];
 const PDFJS_FILES = ["pdf.min.mjs", "pdf.worker.min.mjs"].map((name) => [`pdf-viewer/node_modules/pdfjs-dist/legacy/build/${name}`, `pdf-viewer/vendor/pdfjs/${name}`]);
 const EXTRA_FILES = {
 	"markdown-diff": [["markdown-diff/node_modules/mermaid/dist/mermaid.min.js", "markdown-diff/vendor/mermaid/mermaid.min.js"]],

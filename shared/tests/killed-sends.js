@@ -122,7 +122,7 @@ async function textComments() {
 async function finishReview() {
 	const activated = load(extension("markdown-diff"), vscode);
 	await activated.activate(context);
-	return fake.run("markdownDiff.submitReview", { folder: dir, event: "COMMENT", body: "Overall" });
+	return fake.run("reviewComments.submitReview", { folder: dir, event: "COMMENT", body: "Overall" });
 }
 
 const work = { startReview: markdownDiff, finishReview, textHide: textComments, textUnhide: textComments, attach: textComments, justPosted: textComments }[action] || pullRequests;

@@ -7,6 +7,7 @@ const fs = require("fs");
 const os = require("os");
 const path = require("path");
 const { fakeVscode, fakeContext, load, settle, checker } = require("../../test-support/fake-vscode");
+const { userFile } = require("../../test-support/user-config");
 const { githubSource, detailOf } = require("../source-github");
 
 load(path.join(__dirname, ".."), fakeVscode().vscode);
@@ -479,7 +480,7 @@ const filter = (fake, ...names) => {
 			check(
 				"opening it shows a page in place of the diff saying so, with an Open Whole Diff link, and no pop-up",
 				[note.title, note.webview.html.includes("No changes in these commits: the commits 1111111..2222222"), note.webview.html.includes('href="command:pullRequests.openWholeDiff?%5B%22README.md%22%5D"'), note.options.enableCommandUris, fake.messages.length === messages, fake.executed.slice(before).some((e) => e[0] === "vscode.diff")],
-				["README.md (no changes)", true, true, ["pullRequests.openWholeDiff", "pullRequests.loadHeldDiff", "pullRequests.openHeldFile", "pullRequests.markFileViewed", "pullRequests.markGeneratedViewed", "markdownDiff.commentOnFile"], true, false],
+				["README.md (no changes)", true, true, ["pullRequests.openWholeDiff", "pullRequests.loadHeldDiff", "pullRequests.openHeldFile", "pullRequests.markFileViewed", "pullRequests.markGeneratedViewed", "reviewComments.commentOnFile"], true, false],
 			);
 			await fake.run("pullRequests.openFile", "docs/old.md");
 			check("another unchanged file reuses the same page, as a preview tab is", [fake.panels.at(-1) === note, note.title, note.revealed], [true, "old.md (no changes)", 1]);
@@ -645,16 +646,16 @@ const filter = (fake, ...names) => {
 		await fake.run("pullRequests.viewFilesAsTree");
 		const menus = require("../package.json").contributes.menus;
 		check(
-			"the Files and diff menus have GitHub's entries that suit them",
+			"the Files and diff menus have GitHub's entries that suit them, and the copy and reveal entries a file or folder row had from Open Project",
 			[
 				menus["view/item/context"].map((m) => m.command),
 				menus["editor/title"].map((m) => m.command),
 				menus["editor/title/context"].map((m) => m.command),
 			],
 			[
-				["pullRequests.openLocalFile", "pullRequests.openLocalFile", "pullRequests.openFileOnGitHub", "pullRequests.openDiffOnGitHub", "pullRequests.openOriginalFile", "pullRequests.copyGitHubFileLink", "pullRequests.copyGitHubPullRequestFileLink", "pullRequests.compareHeadWithLocal", "pullRequests.exportPdf", "pullRequests.exportChanges", "pullRequests.openFolderOnGitHub", "pullRequests.copyGitHubFolderLink", "pullRequests.exportFolderZip", "pullRequests.exportText"],
+				["pullRequests.openLocalFile", "pullRequests.openLocalFile", "pullRequests.openFileOnGitHub", "pullRequests.openDiffOnGitHub", "pullRequests.openOriginalFile", "pullRequests.copyGitHubFileLink", "pullRequests.copyGitHubPullRequestFileLink", "pullRequests.compareHeadWithLocal", "pullRequests.exportPdf", "pullRequests.exportChanges", "pullRequests.openFolderOnGitHub", "pullRequests.copyGitHubFolderLink", "pullRequests.exportFolderZip", "pullRequests.exportText", "pullRequests.revealFileInOS", "pullRequests.revealFileInExplorer", "pullRequests.copyFile", "pullRequests.copyFilePath", "pullRequests.copyFileRelativePath", "pullRequests.revealFileInOS", "pullRequests.revealFileInExplorer", "pullRequests.copyFilePath", "pullRequests.copyFileRelativePath", "pullRequests.copyFileName"],
 				["pullRequests.showInFile", "pullRequests.showAsDiff", "pullRequests.refreshOverview", "pullRequests.refreshChecks", "pullRequests.sort", "pullRequests.refresh", "pullRequests.openLocalFile", "pullRequests.markViewed", "pullRequests.markNotViewed", "pullRequests.openDiffFromEditor"],
-				["pullRequests.closeEditors"],
+				["pullRequests.closeEditors", "pullRequests.copyFileName"],
 			],
 		);
 		fake.checkout("no-pull-request");
@@ -768,12 +769,12 @@ const filter = (fake, ...names) => {
 			[["markdownDiff.exportPdf", "/shop/docs/page.html"], ["markdownDiff.exportText", "/shop/docs/page.html"]],
 		);
 	}
-	if (fs.existsSync(path.join(__dirname, "..", "..", "..", "keybindings.json")) && fs.existsSync(path.join(__dirname, "..", "..", "..", "tests", "bindings.js"))) {
-		const keys = fs.readFileSync(path.join(__dirname, "..", "..", "..", "keybindings.json"), "utf8");
+	if (userFile("keybindings.json") && userFile("tests", "bindings.js")) {
+		const keys = fs.readFileSync(userFile("keybindings.json"), "utf8");
 		check(
 			"Cmd+4 opens This Pull Request, and Cmd+Enter marks a file viewed and opens the next, in a diff, a rendered page or a held-back file's page, but never in a comment box",
 			[
-				require("../../../tests/bindings")
+				require(userFile("tests", "bindings.js"))
 					.macBindings()
 					.filter((b) => b.key === "cmd+4" && b.args && b.args.view === "workbench.view.extension.thisPullRequest").length,
 				keys.includes(
@@ -1090,8 +1091,8 @@ const filter = (fake, ...names) => {
 			);
 			fake.vscode.window.activeTextEditor = undefined;
 			fake.vscode.window.visibleTextEditors = [];
-			const keybindings = path.join(__dirname, "../../../keybindings.json");
-			if (fs.existsSync(keybindings)) {
+			const keybindings = userFile("keybindings.json");
+			if (keybindings) {
 				const bindings = fs.readFileSync(keybindings, "utf8");
 				check(
 					"Cmd+[ and Cmd+] run them in a pull request's file, listed after VS Code's own Go Back and Go Forward so they win there",

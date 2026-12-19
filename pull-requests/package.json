@@ -1,6 +1,6 @@
 {
 	"name": "pull-requests",
-	"displayName": "Pull Requests",
+	"displayName": "Pull Requests (Kek)",
 	"description": "The repository's open pull requests in the side bar, and this branch's pull request with its files and commits, shown at once from the last answer and asked of GitHub again in the background.",
 	"publisher": "justinkek",
 	"license": "MIT",
@@ -611,6 +611,41 @@
 				"command": "pullRequests.inFile.foldLevels.unfoldLevel",
 				"title": "Unfold One Level",
 				"category": "Fold Levels"
+			},
+			{
+				"command": "pullRequests.copyPullRequestLink",
+				"title": "Copy Link",
+				"category": "Pull Requests"
+			},
+			{
+				"command": "pullRequests.revealFileInOS",
+				"title": "Reveal in Finder",
+				"category": "Pull Requests"
+			},
+			{
+				"command": "pullRequests.revealFileInExplorer",
+				"title": "Reveal in Explorer View",
+				"category": "Pull Requests"
+			},
+			{
+				"command": "pullRequests.copyFile",
+				"title": "Copy File",
+				"category": "Pull Requests"
+			},
+			{
+				"command": "pullRequests.copyFilePath",
+				"title": "Copy Path",
+				"category": "Pull Requests"
+			},
+			{
+				"command": "pullRequests.copyFileRelativePath",
+				"title": "Copy Relative Path",
+				"category": "Pull Requests"
+			},
+			{
+				"command": "pullRequests.copyFileName",
+				"title": "Copy File Name",
+				"category": "Pull Requests"
 			}
 		],
 		"keybindings": [
@@ -1376,6 +1411,30 @@
 				{
 					"command": "pullRequests.inFile.foldLevels.unfoldLevel",
 					"when": "isInDiffEditor && pullRequests.canShowFile"
+				},
+				{
+					"command": "pullRequests.copyPullRequestLink",
+					"when": "false"
+				},
+				{
+					"command": "pullRequests.revealFileInOS",
+					"when": "false"
+				},
+				{
+					"command": "pullRequests.revealFileInExplorer",
+					"when": "false"
+				},
+				{
+					"command": "pullRequests.copyFile",
+					"when": "false"
+				},
+				{
+					"command": "pullRequests.copyFilePath",
+					"when": "false"
+				},
+				{
+					"command": "pullRequests.copyFileRelativePath",
+					"when": "false"
 				}
 			],
 			"view/item/context": [
@@ -1448,6 +1507,56 @@
 					"command": "pullRequests.exportText",
 					"when": "view == pullRequests.files && viewItem =~ /^pullRequestFile:(?!DELETED)[A-Z]+:(markdown|html)$/ && !pullRequests.viewingMerged",
 					"group": "7_export@2"
+				},
+				{
+					"command": "pullRequests.revealFileInOS",
+					"when": "view == pullRequests.files && viewItem =~ /^pullRequestFile:(?!DELETED)/",
+					"group": "1_reveal@0"
+				},
+				{
+					"command": "pullRequests.revealFileInExplorer",
+					"when": "view == pullRequests.files && viewItem =~ /^pullRequestFile:(?!DELETED)/",
+					"group": "1_reveal@1"
+				},
+				{
+					"command": "pullRequests.copyFile",
+					"when": "view == pullRequests.files && viewItem =~ /^pullRequestFile:(?!DELETED)/ && isMac",
+					"group": "2_copy@0"
+				},
+				{
+					"command": "pullRequests.copyFilePath",
+					"when": "view == pullRequests.files && viewItem =~ /^pullRequestFile:/",
+					"group": "2_copy@1"
+				},
+				{
+					"command": "pullRequests.copyFileRelativePath",
+					"when": "view == pullRequests.files && viewItem =~ /^pullRequestFile:/",
+					"group": "2_copy@2"
+				},
+				{
+					"command": "pullRequests.revealFileInOS",
+					"when": "view == pullRequests.files && viewItem =~ /^pullRequestFolder:(HERE|DISK)$/",
+					"group": "1_reveal@0"
+				},
+				{
+					"command": "pullRequests.revealFileInExplorer",
+					"when": "view == pullRequests.files && viewItem =~ /^pullRequestFolder:(HERE|DISK)$/",
+					"group": "1_reveal@1"
+				},
+				{
+					"command": "pullRequests.copyFilePath",
+					"when": "view == pullRequests.files && viewItem =~ /^pullRequestFolder:/",
+					"group": "2_copy@1"
+				},
+				{
+					"command": "pullRequests.copyFileRelativePath",
+					"when": "view == pullRequests.files && viewItem =~ /^pullRequestFolder:/",
+					"group": "2_copy@2"
+				},
+				{
+					"command": "pullRequests.copyFileName",
+					"when": "view == pullRequests.files && viewItem =~ /^pullRequestFile:/",
+					"group": "2_copy@3"
 				}
 			],
 			"editor/title": [
@@ -1519,6 +1628,16 @@
 					"command": "pullRequests.closeEditors",
 					"when": "pullRequests.inPullRequestDiff || resourcePath in pullRequests.changedFiles",
 					"group": "1_close@60"
+				},
+				{
+					"command": "pullRequests.copyFileName",
+					"group": "1_cutcopypaste@21"
+				}
+			],
+			"explorer/context": [
+				{
+					"command": "pullRequests.copyFileName",
+					"group": "6_copypath@21"
 				}
 			]
 		}

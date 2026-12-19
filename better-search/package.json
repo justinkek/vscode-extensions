@@ -1,7 +1,7 @@
 {
 	"name": "better-search",
-	"displayName": "Better Search",
-	"description": "Find All References and Find in Files with the results listed above a preview, like IntelliJ.",
+	"displayName": "Better Search (Kek)",
+	"description": "Find All References and Find in Files with the results listed above a preview of the file.",
 	"publisher": "justinkek",
 	"license": "MIT",
 	"repository": {
@@ -65,12 +65,12 @@
 						"*_test.py",
 						"*_test.go"
 					],
-					"markdownDescription": "Files whose references are tinted green, like IntelliJ's test files. `**` spans folders, `*` stays within one name; a pattern without `/` matches the file name only."
+					"markdownDescription": "Files whose references are tinted green, as test files. `**` spans folders, `*` stays within one name; a pattern without `/` matches the file name only."
 				},
 				"betterSearch.showImports": {
 					"type": "boolean",
 					"default": false,
-					"markdownDescription": "List references on import lines. Off by default, like IntelliJ with import statements hidden."
+					"markdownDescription": "List references on import lines. Off by default, so import statements are left out."
 				},
 				"betterSearch.importPattern": {
 					"type": "string",
@@ -99,7 +99,7 @@
 				"betterSearch.includeDeclaration": {
 					"type": "boolean",
 					"default": false,
-					"markdownDescription": "List the reference you started from (usually the declaration) among the references. Off by default, like IntelliJ's usages."
+					"markdownDescription": "List the reference you started from (usually the declaration) among the references. Off by default, so only its usages are listed."
 				}
 			}
 		},

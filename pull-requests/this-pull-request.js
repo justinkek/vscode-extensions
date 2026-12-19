@@ -23,7 +23,7 @@ const { quiet } = require("../shared/github-limit");
 const { saveExport } = require("../shared/save-export");
 const { listedPath } = require("../shared/git");
 const { textOf } = require("../shared/text-of");
-const { pairLines } = require("../better-git/map-line");
+const { pairLines } = require("../shared/map-line");
 const { linesOf, endingChanges, endingWords } = require("./line-endings");
 const { isMarkdownFile } = require("../shared/markdown-file");
 const { refusal, commits, named } = require("./catch-up");
@@ -264,7 +264,7 @@ const rowUri = (file, change, unchanged) => vscode.Uri.from({ scheme: ROW_SCHEME
 // The page shown in place of a diff for a file the commits shown don't change
 const NOTE_VIEW = "pullRequests.unchanged";
 // The commands the note page's links run
-const NOTE_COMMANDS = ["pullRequests.openWholeDiff", "pullRequests.loadHeldDiff", "pullRequests.openHeldFile", "pullRequests.markFileViewed", "pullRequests.markGeneratedViewed", "markdownDiff.commentOnFile"];
+const NOTE_COMMANDS = ["pullRequests.openWholeDiff", "pullRequests.loadHeldDiff", "pullRequests.openHeldFile", "pullRequests.markFileViewed", "pullRequests.markGeneratedViewed", "reviewComments.commentOnFile"];
 const escapeHtml = (text) => String(text).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 // The note page: the file's path, what it says, and its links, already HTML
 const notePage = (file, says, links) => `<!DOCTYPE html>
@@ -522,7 +522,7 @@ class ThisPullRequest {
 		await this.run("git", ["-C", this.owner.dir, "fetch", "--quiet", "--no-tags", "origin", `+refs/heads/${base}:refs/remotes/origin/${base}`]);
 		if (!this.pr || this.pr.number !== number) return;
 		this.bases.clear();
-		Promise.resolve(vscode.commands.executeCommand("markdownDiff.refreshComments")).catch(() => {});
+		Promise.resolve(vscode.commands.executeCommand("reviewComments.refreshComments")).catch(() => {});
 		return this.threadsChanged();
 	}
 
@@ -2384,7 +2384,7 @@ class ThisPullRequest {
 			!nothing && weight !== "lfs" && link("pullRequests.loadHeldDiff", [file.path], panel.quiet ? "Show Diff" : "Load Diff"),
 			(weight === "binary" || weight === "lfs" || nothing) && !this.merged && !file.undone && file.change !== "DELETED" && link("pullRequests.openHeldFile", [file.path], "Open File"),
 			!this.merged && !file.undone && (file.viewed ? "Viewed" : link("pullRequests.markFileViewed", [file.path], "Mark Viewed")),
-			!this.merged && !file.undone && file.change !== "DELETED" && (nothing || panel.quiet) && !ownPage(file.path) && link("markdownDiff.commentOnFile", [{ path: file.path }], "Comment on File"),
+			!this.merged && !file.undone && file.change !== "DELETED" && (nothing || panel.quiet) && !ownPage(file.path) && link("reviewComments.commentOnFile", [{ path: file.path }], "Comment on File"),
 			weight === "generated" && generatedLeft > 0 && link("pullRequests.markGeneratedViewed", [], `Mark All Generated Files as Viewed (${generatedLeft})`),
 		].filter(Boolean);
 		const drawn = `${!!file.viewed}:${generatedLeft}`;

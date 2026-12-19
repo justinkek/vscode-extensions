@@ -8,7 +8,7 @@ const fs = require("fs");
 const os = require("os");
 const path = require("path");
 const { Worker, parentPort, workerData } = require("worker_threads");
-const { pairLines } = require("../better-git/map-line");
+const { pairLines } = require("../shared/map-line");
 
 // The biggest side of a diff the Files view can read, so a bigger file has
 // no diff to merge for

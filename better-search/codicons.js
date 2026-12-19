@@ -1,5 +1,5 @@
 // VS Code's own icon font, so a page's buttons are drawn as VS Code draws
-// them. The same file is in better-search, better-terminal and markdown-diff.
+// them. The same file is in better-search and markdown-diff.
 const fs = require("fs");
 const path = require("path");
 const vscode = require("vscode");

@@ -182,7 +182,7 @@ const folderName = (folder) => folder.name || path.basename(folder.uri.fsPath);
 // The review comments on the folder's pull request, as Markdown Diff last
 // loaded them; none when it isn't installed or hasn't loaded any
 function pullRequestComments(folder) {
-	return Promise.resolve(vscode.commands.executeCommand("markdownDiff.commentsFor", folder)).then(
+	return Promise.resolve(vscode.commands.executeCommand("reviewComments.commentsFor", folder)).then(
 		(threads) => (Array.isArray(threads) ? threads : []),
 		() => [],
 	);
@@ -325,7 +325,7 @@ function matcher({ query, matchCase, wholeWord, regex }) {
 
 // One row per line of a comment that matches, or one for a comment whose
 // author matches, by file and line: { path, line, author, text, from, to,
-// outdated, resolved, open }, open being what markdownDiff.openComment takes
+// outdated, resolved, open }, open being what reviewComments.openComment takes
 function commentRows(threads, options) {
 	const match = options.query && matcher(options);
 	if (!match) return [];
@@ -372,7 +372,7 @@ function git(args, cwd) {
 }
 
 async function baseCommit(folder) {
-	const pr = await Promise.resolve(vscode.commands.executeCommand("markdownDiff.pullRequestBase", folder)).catch(() => undefined);
+	const pr = await Promise.resolve(vscode.commands.executeCommand("reviewComments.pullRequestBase", folder)).catch(() => undefined);
 	const refs = [];
 	if (pr && pr.baseOid) refs.push(pr.baseOid);
 	if (pr && pr.base) refs.push(`origin/${pr.base}`, pr.base);
@@ -960,7 +960,7 @@ async function search(h, { replace = false, copySelection = false } = {}) {
 			});
 		else if (comment) {
 			panel.dispose();
-			vscode.commands.executeCommand("markdownDiff.openComment", comment.open);
+			vscode.commands.executeCommand("reviewComments.openComment", comment.open);
 		} else if (msg.type === "search") {
 			const { query, files, matchCase, wholeWord, regex, replace } = msg;
 			lastSearch = { query, files, matchCase, wholeWord, regex, replace: typeof replace === "string" ? replace : lastSearch && lastSearch.replace, place: { active: 0, scrollTop: 0 } };

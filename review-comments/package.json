@@ -1,6 +1,6 @@
 {
 	"name": "review-comments",
-	"displayName": "Review Comments",
+	"displayName": "Review Comments (Kek)",
 	"description": "A pull request's review threads in VS Code's comment boxes on text files and diffs, and in a list in the bottom panel.",
 	"publisher": "justinkek",
 	"license": "MIT",
@@ -20,34 +20,34 @@
 		"viewsContainers": {
 			"panel": [
 				{
-					"id": "markdownDiffComments",
+					"id": "reviewComments",
 					"title": "Review Comments",
 					"icon": "$(comment-discussion)"
 				}
 			]
 		},
 		"views": {
-			"markdownDiffComments": [
+			"reviewComments": [
 				{
-					"id": "markdownDiff.comments",
+					"id": "reviewComments.comments",
 					"name": "Review Comments"
 				}
 			]
 		},
 		"commands": [
 			{
-				"command": "markdownDiff.nextThread",
+				"command": "reviewComments.nextThread",
 				"title": "Next Unresolved Comment",
 				"category": "Markdown Diff",
 				"icon": "$(comment-unresolved)"
 			},
 			{
-				"command": "markdownDiff.previousThread",
+				"command": "reviewComments.previousThread",
 				"title": "Previous Unresolved Comment",
 				"category": "Markdown Diff"
 			},
 			{
-				"command": "markdownDiff.filterComments",
+				"command": "reviewComments.filterComments",
 				"title": "Filter Comments…",
 				"category": "Markdown Diff",
 				"icon": {
@@ -56,7 +56,7 @@
 				}
 			},
 			{
-				"command": "markdownDiff.filterCommentsFiltered",
+				"command": "reviewComments.filterCommentsFiltered",
 				"title": "Filter Comments…",
 				"category": "Markdown Diff",
 				"icon": {
@@ -65,7 +65,7 @@
 				}
 			},
 			{
-				"command": "markdownDiff.filterCommentList",
+				"command": "reviewComments.filterCommentList",
 				"title": "Filter Comments…",
 				"category": "Markdown Diff",
 				"icon": {
@@ -74,264 +74,264 @@
 				}
 			},
 			{
-				"command": "markdownDiff.refreshComments",
+				"command": "reviewComments.refreshComments",
 				"title": "Refresh",
 				"category": "Markdown Diff",
 				"icon": "$(refresh)"
 			},
 			{
-				"command": "markdownDiff.searchComments",
+				"command": "reviewComments.searchComments",
 				"title": "Filter by Text…",
 				"category": "Markdown Diff",
 				"icon": "$(search)"
 			},
 			{
-				"command": "markdownDiff.clearCommentSearch",
+				"command": "reviewComments.clearCommentSearch",
 				"title": "Clear Text Filter",
 				"category": "Markdown Diff",
 				"icon": "$(clear-all)"
 			},
 			{
-				"command": "markdownDiff.openComment",
+				"command": "reviewComments.openComment",
 				"title": "Open Comment",
 				"category": "Markdown Diff"
 			},
 			{
-				"command": "markdownDiff.resolveThread",
+				"command": "reviewComments.resolveThread",
 				"title": "Resolve",
 				"category": "Markdown Diff",
 				"icon": "$(check)"
 			},
 			{
-				"command": "markdownDiff.reopenThread",
+				"command": "reviewComments.reopenThread",
 				"title": "Reopen",
 				"category": "Markdown Diff",
 				"icon": "$(issue-reopened)"
 			},
 			{
-				"command": "markdownDiff.text.startReview",
+				"command": "reviewComments.text.startReview",
 				"enablement": "commentThread != sending && commentThread != unresolved-sending && commentThread != resolved-sending",
 				"title": "Start Review",
 				"category": "Markdown Diff"
 			},
 			{
-				"command": "markdownDiff.text.addReviewComment",
+				"command": "reviewComments.text.addReviewComment",
 				"enablement": "commentThread != sending && commentThread != unresolved-sending && commentThread != resolved-sending",
 				"title": "Add Review Comment",
 				"category": "Markdown Diff"
 			},
 			{
-				"command": "markdownDiff.text.addSingleComment",
+				"command": "reviewComments.text.addSingleComment",
 				"enablement": "commentThread != sending && commentThread != unresolved-sending && commentThread != resolved-sending",
 				"title": "Add Comment",
 				"category": "Markdown Diff"
 			},
 			{
-				"command": "markdownDiff.text.reply",
+				"command": "reviewComments.text.reply",
 				"enablement": "commentThread != sending && commentThread != unresolved-sending && commentThread != resolved-sending",
 				"title": "Reply",
 				"category": "Markdown Diff"
 			},
 			{
-				"command": "markdownDiff.text.suggest",
+				"command": "reviewComments.text.suggest",
 				"enablement": "commentThread != sending && commentThread != unresolved-sending && commentThread != resolved-sending",
 				"title": "Suggest Change",
 				"category": "Markdown Diff",
 				"icon": "$(diff)"
 			},
 			{
-				"command": "markdownDiff.text.previewReply",
+				"command": "reviewComments.text.previewReply",
 				"enablement": "commentThread != sending && commentThread != unresolved-sending && commentThread != resolved-sending",
 				"title": "Preview",
 				"category": "Markdown Diff"
 			},
 			{
-				"command": "markdownDiff.text.preview",
+				"command": "reviewComments.text.preview",
 				"enablement": "comment != sending",
 				"title": "Preview",
 				"category": "Markdown Diff"
 			},
 			{
-				"command": "markdownDiff.text.backToEdit",
+				"command": "reviewComments.text.backToEdit",
 				"title": "Edit",
 				"category": "Markdown Diff",
 				"icon": "$(edit)"
 			},
 			{
-				"command": "markdownDiff.text.edit",
+				"command": "reviewComments.text.edit",
 				"title": "Edit Comment",
 				"category": "Markdown Diff",
 				"icon": "$(edit)"
 			},
 			{
-				"command": "markdownDiff.text.delete",
+				"command": "reviewComments.text.delete",
 				"title": "Delete Comment",
 				"category": "Markdown Diff",
 				"icon": "$(trash)"
 			},
 			{
-				"command": "markdownDiff.text.copyLink",
+				"command": "reviewComments.text.copyLink",
 				"title": "Copy Link",
 				"category": "Markdown Diff",
 				"icon": "$(link)"
 			},
 			{
-				"command": "markdownDiff.text.openOnGitHub",
+				"command": "reviewComments.text.openOnGitHub",
 				"title": "Open on GitHub",
 				"category": "Markdown Diff",
 				"icon": "$(link-external)"
 			},
 			{
-				"command": "markdownDiff.text.copyMarkdown",
+				"command": "reviewComments.text.copyMarkdown",
 				"title": "Copy Markdown",
 				"category": "Markdown Diff"
 			},
 			{
-				"command": "markdownDiff.text.referenceInNewIssue",
+				"command": "reviewComments.text.referenceInNewIssue",
 				"title": "Reference in New Issue",
 				"category": "Markdown Diff"
 			},
 			{
-				"command": "markdownDiff.text.quoteReply",
+				"command": "reviewComments.text.quoteReply",
 				"title": "Quote reply",
 				"category": "Markdown Diff"
 			},
 			{
-				"command": "markdownDiff.text.attach",
+				"command": "reviewComments.text.attach",
 				"enablement": "commentThread != sending && commentThread != unresolved-sending && commentThread != resolved-sending",
 				"title": "Attach File…",
 				"category": "Markdown Diff",
 				"icon": "$(file-media)"
 			},
 			{
-				"command": "markdownDiff.text.commentOnFile",
+				"command": "reviewComments.text.commentOnFile",
 				"title": "Comment on File",
 				"category": "Markdown Diff",
 				"icon": "$(comment)"
 			},
 			{
-				"command": "markdownDiff.text.minimize",
+				"command": "reviewComments.text.minimize",
 				"title": "Hide",
 				"category": "Markdown Diff"
 			},
 			{
-				"command": "markdownDiff.text.unminimize",
+				"command": "reviewComments.text.unminimize",
 				"title": "Unhide",
 				"category": "Markdown Diff"
 			},
 			{
-				"command": "markdownDiff.text.showHidden",
+				"command": "reviewComments.text.showHidden",
 				"title": "Show to me",
 				"category": "Markdown Diff",
 				"icon": "$(eye)"
 			},
 			{
-				"command": "markdownDiff.text.hideHidden",
+				"command": "reviewComments.text.hideHidden",
 				"title": "Fold Hidden Comment",
 				"category": "Markdown Diff",
 				"icon": "$(eye-closed)"
 			},
 			{
-				"command": "markdownDiff.text.applySuggestion",
+				"command": "reviewComments.text.applySuggestion",
 				"title": "Apply Suggestion",
 				"category": "Markdown Diff",
 				"icon": "$(check)"
 			},
 			{
-				"command": "markdownDiff.text.saveEdit",
+				"command": "reviewComments.text.saveEdit",
 				"enablement": "comment != sending",
 				"title": "Save",
 				"category": "Markdown Diff"
 			},
 			{
-				"command": "markdownDiff.text.cancelEdit",
+				"command": "reviewComments.text.cancelEdit",
 				"enablement": "comment != sending",
 				"title": "Cancel",
 				"category": "Markdown Diff"
 			},
 			{
-				"command": "markdownDiff.text.resolve",
+				"command": "reviewComments.text.resolve",
 				"enablement": "commentThread != sending && commentThread != unresolved-sending && commentThread != resolved-sending",
 				"title": "Resolve Conversation",
 				"category": "Markdown Diff",
 				"icon": "$(check)"
 			},
 			{
-				"command": "markdownDiff.text.replyAndResolve",
+				"command": "reviewComments.text.replyAndResolve",
 				"enablement": "commentThread != sending && commentThread != unresolved-sending && commentThread != resolved-sending",
 				"title": "Reply and Resolve",
 				"category": "Markdown Diff"
 			},
 			{
-				"command": "markdownDiff.text.reopen",
+				"command": "reviewComments.text.reopen",
 				"title": "Unresolve",
 				"category": "Markdown Diff",
 				"icon": "$(issue-reopened)"
 			},
 			{
-				"command": "markdownDiff.text.refresh",
+				"command": "reviewComments.text.refresh",
 				"title": "Refresh Comments in Editors",
 				"category": "Markdown Diff",
 				"icon": "$(refresh)"
 			},
 			{
-				"command": "markdownDiff.text.editFocused",
+				"command": "reviewComments.text.editFocused",
 				"title": "Edit Focused Comment",
 				"category": "Markdown Diff"
 			},
 			{
-				"command": "markdownDiff.text.deleteFocused",
+				"command": "reviewComments.text.deleteFocused",
 				"title": "Delete Focused Comment",
 				"category": "Markdown Diff"
 			},
 			{
-				"command": "markdownDiff.text.copyLinkFocused",
+				"command": "reviewComments.text.copyLinkFocused",
 				"title": "Copy Link to Focused Comment",
 				"category": "Markdown Diff"
 			},
 			{
-				"command": "markdownDiff.text.collapseAll",
+				"command": "reviewComments.text.collapseAll",
 				"title": "Collapse All Comments",
 				"category": "Markdown Diff",
 				"icon": "$(collapse-all)"
 			},
 			{
-				"command": "markdownDiff.text.goToReview",
+				"command": "reviewComments.text.goToReview",
 				"title": "Go to Review",
 				"category": "Markdown Diff",
 				"icon": "$(preview)"
 			},
 			{
-				"command": "markdownDiff.text.submitReview",
+				"command": "reviewComments.text.submitReview",
 				"title": "Finish Review…",
 				"category": "Markdown Diff",
 				"icon": "$(pass)"
 			},
 			{
-				"command": "markdownDiff.text.discardReview",
+				"command": "reviewComments.text.discardReview",
 				"title": "Discard Review…",
 				"category": "Markdown Diff",
 				"icon": "$(discard)"
 			},
 			{
-				"command": "markdownDiff.openLatest",
+				"command": "reviewComments.openLatest",
 				"title": "Outdated - Open latest",
 				"category": "Markdown Diff",
 				"icon": "$(warning)"
 			},
 			{
-				"command": "markdownDiff.commentOnFile",
+				"command": "reviewComments.commentOnFile",
 				"title": "Comment on File",
 				"category": "Markdown Diff",
 				"icon": "$(comment)"
 			},
 			{
-				"command": "markdownDiff.copyThreadLink",
+				"command": "reviewComments.copyThreadLink",
 				"title": "Copy Link",
 				"category": "Markdown Diff"
 			},
 			{
-				"command": "markdownDiff.openThreadOnGitHub",
+				"command": "reviewComments.openThreadOnGitHub",
 				"title": "Open on GitHub",
 				"category": "Markdown Diff"
 			}
@@ -339,465 +339,465 @@
 		"keybindings": [
 			{
 				"key": "alt+f9",
-				"command": "markdownDiff.nextThread",
+				"command": "reviewComments.nextThread",
 				"when": "pullRequests.hasCurrent && !markdownDiff.typing"
 			},
 			{
 				"key": "shift+alt+f9",
-				"command": "markdownDiff.previousThread",
+				"command": "reviewComments.previousThread",
 				"when": "pullRequests.hasCurrent && !markdownDiff.typing"
 			},
 			{
 				"key": "e",
-				"command": "markdownDiff.text.editFocused",
-				"when": "commentFocused && commentController == markdownDiff.text && !commentEditorFocused && !inputFocus && comment =~ /canEdit/"
+				"command": "reviewComments.text.editFocused",
+				"when": "commentFocused && commentController == reviewComments.text && !commentEditorFocused && !inputFocus && comment =~ /canEdit/"
 			},
 			{
 				"key": "d",
-				"command": "markdownDiff.text.deleteFocused",
-				"when": "commentFocused && commentController == markdownDiff.text && !commentEditorFocused && !inputFocus && comment =~ /canDelete/"
+				"command": "reviewComments.text.deleteFocused",
+				"when": "commentFocused && commentController == reviewComments.text && !commentEditorFocused && !inputFocus && comment =~ /canDelete/"
 			},
 			{
 				"key": "c",
-				"command": "markdownDiff.text.copyLinkFocused",
-				"when": "commentFocused && commentController == markdownDiff.text && !commentEditorFocused && !inputFocus"
+				"command": "reviewComments.text.copyLinkFocused",
+				"when": "commentFocused && commentController == reviewComments.text && !commentEditorFocused && !inputFocus"
 			}
 		],
 		"menus": {
 			"editor/context": [
 				{
-					"command": "markdownDiff.text.commentOnFile",
-					"when": "markdownDiff.textPrFile",
+					"command": "reviewComments.text.commentOnFile",
+					"when": "reviewComments.textPrFile",
 					"group": "8_pullRequest@0"
 				}
 			],
 			"editor/title": [
 				{
-					"command": "markdownDiff.openLatest",
-					"when": "resource in markdownDiff.outdatedFiles",
+					"command": "reviewComments.openLatest",
+					"when": "resource in reviewComments.outdatedFiles",
 					"group": "navigation@-2"
 				},
 				{
-					"command": "markdownDiff.text.commentOnFile",
-					"when": "(isInDiffEditor || pullRequests.inFileView) && markdownDiff.textPrFile",
+					"command": "reviewComments.text.commentOnFile",
+					"when": "(isInDiffEditor || pullRequests.inFileView) && reviewComments.textPrFile",
 					"group": "navigation@2"
 				},
 				{
-					"command": "markdownDiff.filterComments",
-					"when": "(isInDiffEditor || pullRequests.inFileView) && markdownDiff.textPrFile && !markdownDiff.commentsFiltered",
+					"command": "reviewComments.filterComments",
+					"when": "(isInDiffEditor || pullRequests.inFileView) && reviewComments.textPrFile && !reviewComments.commentsFiltered",
 					"group": "navigation@1"
 				},
 				{
-					"command": "markdownDiff.filterCommentsFiltered",
-					"when": "(isInDiffEditor || pullRequests.inFileView) && markdownDiff.textPrFile && markdownDiff.commentsFiltered",
+					"command": "reviewComments.filterCommentsFiltered",
+					"when": "(isInDiffEditor || pullRequests.inFileView) && reviewComments.textPrFile && reviewComments.commentsFiltered",
 					"group": "navigation@1"
 				},
 				{
-					"command": "markdownDiff.filterComments",
-					"when": "(activeWebviewPanelId == 'markdownDiff.page' || activeCustomEditorId == 'markdownDiff.file') && !markdownDiff.commentsFiltered",
+					"command": "reviewComments.filterComments",
+					"when": "(activeWebviewPanelId == 'markdownDiff.page' || activeCustomEditorId == 'markdownDiff.file') && !reviewComments.commentsFiltered",
 					"group": "navigation"
 				},
 				{
-					"command": "markdownDiff.filterCommentsFiltered",
-					"when": "(activeWebviewPanelId == 'markdownDiff.page' || activeCustomEditorId == 'markdownDiff.file') && markdownDiff.commentsFiltered",
+					"command": "reviewComments.filterCommentsFiltered",
+					"when": "(activeWebviewPanelId == 'markdownDiff.page' || activeCustomEditorId == 'markdownDiff.file') && reviewComments.commentsFiltered",
 					"group": "navigation"
 				}
 			],
 			"commandPalette": [
 				{
-					"command": "markdownDiff.openLatest",
-					"when": "resource in markdownDiff.outdatedFiles"
+					"command": "reviewComments.openLatest",
+					"when": "resource in reviewComments.outdatedFiles"
 				},
 				{
-					"command": "markdownDiff.openComment",
+					"command": "reviewComments.openComment",
 					"when": "false"
 				},
 				{
-					"command": "markdownDiff.resolveThread",
+					"command": "reviewComments.resolveThread",
 					"when": "false"
 				},
 				{
-					"command": "markdownDiff.reopenThread",
+					"command": "reviewComments.reopenThread",
 					"when": "false"
 				},
 				{
-					"command": "markdownDiff.refreshComments",
-					"when": "view == markdownDiff.comments"
+					"command": "reviewComments.refreshComments",
+					"when": "view == reviewComments.comments"
 				},
 				{
-					"command": "markdownDiff.searchComments",
-					"when": "view == markdownDiff.comments"
+					"command": "reviewComments.searchComments",
+					"when": "view == reviewComments.comments"
 				},
 				{
-					"command": "markdownDiff.filterCommentList",
-					"when": "markdownDiff.hasComments"
+					"command": "reviewComments.filterCommentList",
+					"when": "reviewComments.hasComments"
 				},
 				{
-					"command": "markdownDiff.clearCommentSearch",
-					"when": "markdownDiff.commentSearch"
+					"command": "reviewComments.clearCommentSearch",
+					"when": "reviewComments.commentSearch"
 				},
 				{
-					"command": "markdownDiff.text.startReview",
+					"command": "reviewComments.text.startReview",
 					"when": "false"
 				},
 				{
-					"command": "markdownDiff.text.addReviewComment",
+					"command": "reviewComments.text.addReviewComment",
 					"when": "false"
 				},
 				{
-					"command": "markdownDiff.text.addSingleComment",
+					"command": "reviewComments.text.addSingleComment",
 					"when": "false"
 				},
 				{
-					"command": "markdownDiff.text.reply",
+					"command": "reviewComments.text.reply",
 					"when": "false"
 				},
 				{
-					"command": "markdownDiff.text.suggest",
+					"command": "reviewComments.text.suggest",
 					"when": "false"
 				},
 				{
-					"command": "markdownDiff.text.previewReply",
+					"command": "reviewComments.text.previewReply",
 					"when": "false"
 				},
 				{
-					"command": "markdownDiff.text.preview",
+					"command": "reviewComments.text.preview",
 					"when": "false"
 				},
 				{
-					"command": "markdownDiff.text.backToEdit",
+					"command": "reviewComments.text.backToEdit",
 					"when": "false"
 				},
 				{
-					"command": "markdownDiff.text.edit",
+					"command": "reviewComments.text.edit",
 					"when": "false"
 				},
 				{
-					"command": "markdownDiff.text.delete",
+					"command": "reviewComments.text.delete",
 					"when": "false"
 				},
 				{
-					"command": "markdownDiff.text.copyLink",
+					"command": "reviewComments.text.copyLink",
 					"when": "false"
 				},
 				{
-					"command": "markdownDiff.text.openOnGitHub",
+					"command": "reviewComments.text.openOnGitHub",
 					"when": "false"
 				},
 				{
-					"command": "markdownDiff.text.quoteReply",
+					"command": "reviewComments.text.quoteReply",
 					"when": "false"
 				},
 				{
-					"command": "markdownDiff.text.attach",
+					"command": "reviewComments.text.attach",
 					"when": "false"
 				},
 				{
-					"command": "markdownDiff.text.commentOnFile",
-					"when": "markdownDiff.textPrFile"
+					"command": "reviewComments.text.commentOnFile",
+					"when": "reviewComments.textPrFile"
 				},
 				{
-					"command": "markdownDiff.text.minimize",
+					"command": "reviewComments.text.minimize",
 					"when": "false"
 				},
 				{
-					"command": "markdownDiff.text.unminimize",
+					"command": "reviewComments.text.unminimize",
 					"when": "false"
 				},
 				{
-					"command": "markdownDiff.text.showHidden",
+					"command": "reviewComments.text.showHidden",
 					"when": "false"
 				},
 				{
-					"command": "markdownDiff.text.hideHidden",
+					"command": "reviewComments.text.hideHidden",
 					"when": "false"
 				},
 				{
-					"command": "markdownDiff.text.applySuggestion",
+					"command": "reviewComments.text.applySuggestion",
 					"when": "false"
 				},
 				{
-					"command": "markdownDiff.text.saveEdit",
+					"command": "reviewComments.text.saveEdit",
 					"when": "false"
 				},
 				{
-					"command": "markdownDiff.text.cancelEdit",
+					"command": "reviewComments.text.cancelEdit",
 					"when": "false"
 				},
 				{
-					"command": "markdownDiff.text.resolve",
+					"command": "reviewComments.text.resolve",
 					"when": "false"
 				},
 				{
-					"command": "markdownDiff.text.replyAndResolve",
+					"command": "reviewComments.text.replyAndResolve",
 					"when": "false"
 				},
 				{
-					"command": "markdownDiff.text.reopen",
+					"command": "reviewComments.text.reopen",
 					"when": "false"
 				},
 				{
-					"command": "markdownDiff.text.collapseAll",
+					"command": "reviewComments.text.collapseAll",
 					"when": "false"
 				},
 				{
-					"command": "markdownDiff.text.goToReview",
-					"when": "markdownDiff.reviewing"
+					"command": "reviewComments.text.goToReview",
+					"when": "reviewComments.reviewing"
 				},
 				{
-					"command": "markdownDiff.text.submitReview",
-					"when": "markdownDiff.reviewing"
+					"command": "reviewComments.text.submitReview",
+					"when": "reviewComments.reviewing"
 				},
 				{
-					"command": "markdownDiff.text.discardReview",
-					"when": "markdownDiff.reviewing"
+					"command": "reviewComments.text.discardReview",
+					"when": "reviewComments.reviewing"
 				},
 				{
-					"command": "markdownDiff.commentOnFile",
+					"command": "reviewComments.commentOnFile",
 					"when": "pullRequests.hasCurrent"
 				},
 				{
-					"command": "markdownDiff.copyThreadLink",
+					"command": "reviewComments.copyThreadLink",
 					"when": "false"
 				},
 				{
-					"command": "markdownDiff.openThreadOnGitHub",
+					"command": "reviewComments.openThreadOnGitHub",
 					"when": "false"
 				},
 				{
-					"command": "markdownDiff.filterCommentsFiltered",
+					"command": "reviewComments.filterCommentsFiltered",
 					"when": "false"
 				},
 				{
-					"command": "markdownDiff.text.copyMarkdown",
+					"command": "reviewComments.text.copyMarkdown",
 					"when": "false"
 				},
 				{
-					"command": "markdownDiff.text.referenceInNewIssue",
+					"command": "reviewComments.text.referenceInNewIssue",
 					"when": "false"
 				}
 			],
 			"view/item/context": [
 				{
-					"command": "markdownDiff.resolveThread",
-					"when": "view == markdownDiff.comments && viewItem == unresolved",
+					"command": "reviewComments.resolveThread",
+					"when": "view == reviewComments.comments && viewItem == unresolved",
 					"group": "inline"
 				},
 				{
-					"command": "markdownDiff.reopenThread",
-					"when": "view == markdownDiff.comments && viewItem == resolved",
+					"command": "reviewComments.reopenThread",
+					"when": "view == reviewComments.comments && viewItem == resolved",
 					"group": "inline"
 				},
 				{
-					"command": "markdownDiff.commentOnFile",
+					"command": "reviewComments.commentOnFile",
 					"when": "view == pullRequests.files && viewItem =~ /^pullRequestFile:/ && !pullRequests.viewingMerged",
 					"group": "4_comment@0"
 				},
 				{
-					"command": "markdownDiff.openThreadOnGitHub",
-					"when": "view == markdownDiff.comments && viewItem =~ /resolved$/",
+					"command": "reviewComments.openThreadOnGitHub",
+					"when": "view == reviewComments.comments && viewItem =~ /resolved$/",
 					"group": "1_link@1"
 				},
 				{
-					"command": "markdownDiff.copyThreadLink",
-					"when": "view == markdownDiff.comments && viewItem =~ /resolved$/",
+					"command": "reviewComments.copyThreadLink",
+					"when": "view == reviewComments.comments && viewItem =~ /resolved$/",
 					"group": "1_link@2"
 				}
 			],
 			"view/title": [
 				{
-					"command": "markdownDiff.filterCommentList",
-					"when": "view == markdownDiff.comments && (markdownDiff.hasComments || markdownDiff.commentSearch)",
+					"command": "reviewComments.filterCommentList",
+					"when": "view == reviewComments.comments && (reviewComments.hasComments || reviewComments.commentSearch)",
 					"group": "navigation@1"
 				},
 				{
-					"command": "markdownDiff.nextThread",
-					"when": "view == markdownDiff.comments && markdownDiff.hasComments",
+					"command": "reviewComments.nextThread",
+					"when": "view == reviewComments.comments && reviewComments.hasComments",
 					"group": "navigation@-1"
 				},
 				{
-					"command": "markdownDiff.refreshComments",
-					"when": "view == markdownDiff.comments",
+					"command": "reviewComments.refreshComments",
+					"when": "view == reviewComments.comments",
 					"group": "navigation@2"
 				}
 			],
 			"comments/commentThread/context": [
 				{
-					"command": "markdownDiff.text.suggest",
+					"command": "reviewComments.text.suggest",
 					"group": "inline@3",
-					"when": "commentController == markdownDiff.text"
+					"when": "commentController == reviewComments.text"
 				},
 				{
-					"command": "markdownDiff.text.startReview",
+					"command": "reviewComments.text.startReview",
 					"group": "inline@1",
-					"when": "commentController == markdownDiff.text && !markdownDiff.reviewing"
+					"when": "commentController == reviewComments.text && !reviewComments.reviewing"
 				},
 				{
-					"command": "markdownDiff.text.addReviewComment",
+					"command": "reviewComments.text.addReviewComment",
 					"group": "inline@1",
-					"when": "commentController == markdownDiff.text && markdownDiff.reviewing"
+					"when": "commentController == reviewComments.text && reviewComments.reviewing"
 				},
 				{
-					"command": "markdownDiff.text.addSingleComment",
+					"command": "reviewComments.text.addSingleComment",
 					"group": "inline@0",
-					"when": "commentController == markdownDiff.text && commentThreadIsEmpty && !markdownDiff.reviewing"
+					"when": "commentController == reviewComments.text && commentThreadIsEmpty && !reviewComments.reviewing"
 				},
 				{
-					"command": "markdownDiff.text.reply",
+					"command": "reviewComments.text.reply",
 					"group": "inline@0",
-					"when": "commentController == markdownDiff.text && !commentThreadIsEmpty && !markdownDiff.reviewing"
+					"when": "commentController == reviewComments.text && !commentThreadIsEmpty && !reviewComments.reviewing"
 				},
 				{
-					"command": "markdownDiff.text.resolve",
-					"when": "commentController == markdownDiff.text && !commentThreadIsEmpty && commentThread =~ /^unresolved/ && commentIsEmpty",
+					"command": "reviewComments.text.resolve",
+					"when": "commentController == reviewComments.text && !commentThreadIsEmpty && commentThread =~ /^unresolved/ && commentIsEmpty",
 					"group": "inline@4"
 				},
 				{
-					"command": "markdownDiff.text.replyAndResolve",
-					"when": "commentController == markdownDiff.text && !commentThreadIsEmpty && commentThread =~ /^unresolved/ && !commentIsEmpty",
+					"command": "reviewComments.text.replyAndResolve",
+					"when": "commentController == reviewComments.text && !commentThreadIsEmpty && commentThread =~ /^unresolved/ && !commentIsEmpty",
 					"group": "inline@4"
 				},
 				{
-					"command": "markdownDiff.text.attach",
+					"command": "reviewComments.text.attach",
 					"group": "inline@5",
-					"when": "commentController == markdownDiff.text"
+					"when": "commentController == reviewComments.text"
 				},
 				{
-					"command": "markdownDiff.text.previewReply",
+					"command": "reviewComments.text.previewReply",
 					"group": "inline@6",
-					"when": "commentController == markdownDiff.text"
+					"when": "commentController == reviewComments.text"
 				}
 			],
 			"comments/commentThread/title": [
 				{
-					"command": "markdownDiff.text.submitReview",
-					"when": "commentController == markdownDiff.text && markdownDiff.reviewing",
+					"command": "reviewComments.text.submitReview",
+					"when": "commentController == reviewComments.text && reviewComments.reviewing",
 					"group": "inline@0"
 				},
 				{
-					"command": "markdownDiff.text.goToReview",
-					"when": "commentController == markdownDiff.text && markdownDiff.reviewing",
+					"command": "reviewComments.text.goToReview",
+					"when": "commentController == reviewComments.text && reviewComments.reviewing",
 					"group": "inline@0"
 				},
 				{
-					"command": "markdownDiff.text.discardReview",
-					"when": "commentController == markdownDiff.text && markdownDiff.reviewing",
+					"command": "reviewComments.text.discardReview",
+					"when": "commentController == reviewComments.text && reviewComments.reviewing",
 					"group": "inline@0"
 				},
 				{
-					"command": "markdownDiff.text.resolve",
+					"command": "reviewComments.text.resolve",
 					"group": "inline@1",
-					"when": "commentController == markdownDiff.text && commentThread =~ /^unresolved/"
+					"when": "commentController == reviewComments.text && commentThread =~ /^unresolved/"
 				},
 				{
-					"command": "markdownDiff.text.reopen",
+					"command": "reviewComments.text.reopen",
 					"group": "inline@1",
-					"when": "commentController == markdownDiff.text && commentThread =~ /^resolved/"
+					"when": "commentController == reviewComments.text && commentThread =~ /^resolved/"
 				},
 				{
-					"command": "markdownDiff.text.refresh",
+					"command": "reviewComments.text.refresh",
 					"group": "inline@2",
-					"when": "commentController == markdownDiff.text"
+					"when": "commentController == reviewComments.text"
 				},
 				{
-					"command": "markdownDiff.text.collapseAll",
-					"when": "commentController == markdownDiff.text",
+					"command": "reviewComments.text.collapseAll",
+					"when": "commentController == reviewComments.text",
 					"group": "inline@3"
 				}
 			],
 			"comments/comment/title": [
 				{
-					"command": "markdownDiff.text.showHidden",
+					"command": "reviewComments.text.showHidden",
 					"group": "inline@0",
-					"when": "commentController == markdownDiff.text && comment =~ /(^| )folded/"
+					"when": "commentController == reviewComments.text && comment =~ /(^| )folded/"
 				},
 				{
-					"command": "markdownDiff.text.hideHidden",
+					"command": "reviewComments.text.hideHidden",
 					"group": "inline@0",
-					"when": "commentController == markdownDiff.text && comment =~ /unfolded/"
+					"when": "commentController == reviewComments.text && comment =~ /unfolded/"
 				},
 				{
-					"command": "markdownDiff.text.applySuggestion",
+					"command": "reviewComments.text.applySuggestion",
 					"group": "inline@1",
-					"when": "commentController == markdownDiff.text && comment =~ /hasSuggestion/"
+					"when": "commentController == reviewComments.text && comment =~ /hasSuggestion/"
 				},
 				{
-					"command": "markdownDiff.text.edit",
+					"command": "reviewComments.text.edit",
 					"group": "inline@2",
-					"when": "commentController == markdownDiff.text && comment =~ /canEdit/"
+					"when": "commentController == reviewComments.text && comment =~ /canEdit/"
 				},
 				{
-					"command": "markdownDiff.text.edit",
-					"when": "commentController == markdownDiff.text && comment =~ /canEdit/",
+					"command": "reviewComments.text.edit",
+					"when": "commentController == reviewComments.text && comment =~ /canEdit/",
 					"group": "2_mine@1"
 				},
 				{
-					"command": "markdownDiff.text.backToEdit",
+					"command": "reviewComments.text.backToEdit",
 					"group": "inline@2",
-					"when": "commentController == markdownDiff.text && comment =~ /previewing/"
+					"when": "commentController == reviewComments.text && comment =~ /previewing/"
 				},
 				{
-					"command": "markdownDiff.text.copyLink",
+					"command": "reviewComments.text.copyLink",
 					"group": "1_github@1",
-					"when": "commentController == markdownDiff.text"
+					"when": "commentController == reviewComments.text"
 				},
 				{
-					"command": "markdownDiff.text.copyMarkdown",
-					"when": "commentController == markdownDiff.text",
+					"command": "reviewComments.text.copyMarkdown",
+					"when": "commentController == reviewComments.text",
 					"group": "1_github@2"
 				},
 				{
-					"command": "markdownDiff.text.referenceInNewIssue",
-					"when": "commentController == markdownDiff.text",
+					"command": "reviewComments.text.referenceInNewIssue",
+					"when": "commentController == reviewComments.text",
 					"group": "1_github@4"
 				},
 				{
-					"command": "markdownDiff.text.openOnGitHub",
+					"command": "reviewComments.text.openOnGitHub",
 					"group": "1_github@5",
-					"when": "commentController == markdownDiff.text"
+					"when": "commentController == reviewComments.text"
 				},
 				{
-					"command": "markdownDiff.text.delete",
+					"command": "reviewComments.text.delete",
 					"group": "2_mine@3",
-					"when": "commentController == markdownDiff.text && comment =~ /canDelete/"
+					"when": "commentController == reviewComments.text && comment =~ /canDelete/"
 				},
 				{
-					"command": "markdownDiff.text.minimize",
+					"command": "reviewComments.text.minimize",
 					"group": "2_mine@2",
-					"when": "commentController == markdownDiff.text && comment =~ /canMinimize/"
+					"when": "commentController == reviewComments.text && comment =~ /canMinimize/"
 				},
 				{
-					"command": "markdownDiff.text.unminimize",
+					"command": "reviewComments.text.unminimize",
 					"group": "2_mine@2",
-					"when": "commentController == markdownDiff.text && comment =~ /canUnminimize/"
+					"when": "commentController == reviewComments.text && comment =~ /canUnminimize/"
 				},
 				{
-					"command": "markdownDiff.text.quoteReply",
+					"command": "reviewComments.text.quoteReply",
 					"group": "1_github@3",
-					"when": "commentController == markdownDiff.text && comment =~ /^(?!.*(draft|previewing))/"
+					"when": "commentController == reviewComments.text && comment =~ /^(?!.*(draft|previewing))/"
 				}
 			],
 			"comments/comment/context": [
 				{
-					"command": "markdownDiff.text.saveEdit",
+					"command": "reviewComments.text.saveEdit",
 					"group": "inline@1",
-					"when": "commentController == markdownDiff.text"
+					"when": "commentController == reviewComments.text"
 				},
 				{
-					"command": "markdownDiff.text.cancelEdit",
+					"command": "reviewComments.text.cancelEdit",
 					"group": "inline@2",
-					"when": "commentController == markdownDiff.text"
+					"when": "commentController == reviewComments.text"
 				},
 				{
-					"command": "markdownDiff.text.preview",
+					"command": "reviewComments.text.preview",
 					"group": "inline@3",
-					"when": "commentController == markdownDiff.text"
+					"when": "commentController == reviewComments.text"
 				}
 			],
 			"editor/title/context": [
 				{
-					"command": "markdownDiff.text.commentOnFile",
-					"when": "markdownDiff.textPrFile",
+					"command": "reviewComments.text.commentOnFile",
+					"when": "reviewComments.textPrFile",
 					"group": "8_pullRequest@0"
 				}
 			]
@@ -805,7 +805,7 @@
 		"configuration": {
 			"title": "Review Comments",
 			"properties": {
-				"markdownDiff.textComments": {
+				"reviewComments.textComments": {
 					"type": "string",
 					"enum": [
 						"auto",

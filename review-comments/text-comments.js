@@ -7,7 +7,7 @@
 // page does, with reactions, a comment hidden on GitHub folded to a note,
 // and a file attached from disk, pasted or dropped. The GitHub Pull Requests extension draws its own boxes on the
 // same files, so these show only while it isn't there, unless
-// markdownDiff.textComments says otherwise.
+// reviewComments.textComments says otherwise.
 const { threadsOf, onShownLines, signedMarkdownImages } = require("../shared/review/comments");
 const { suggestionParts, lineBreaks } = require("../shared/suggestion");
 const { withUploadedMarkdownImages } = require("../shared/upload");
@@ -23,13 +23,13 @@ const { REACTIONS } = require("../shared/review/thread-html");
 const { newIssueUrl } = require("../shared/comment-links");
 const { askFinish, openFinishBox, pendingCount } = require("../shared/review/finish-review");
 
-const CONTROLLER = "markdownDiff.text";
+const CONTROLLER = "reviewComments.text";
 const GITHUB_EXTENSION = "GitHub.vscode-pull-request-github";
 // Set while you have a pending review, for the reply box's buttons
-const REVIEWING_KEY = "markdownDiff.reviewing";
+const REVIEWING_KEY = "reviewComments.reviewing";
 // Set while the text editor in front is a pull request file, for Comment on
 // File in its menus
-const PR_FILE_KEY = "markdownDiff.textPrFile";
+const PR_FILE_KEY = "reviewComments.textPrFile";
 // Coming back to the window loads the threads again at most this often, as
 // the rendered page does
 const FOCUS_MS = FOCUS_GAP_MS;
@@ -51,6 +51,13 @@ function textCommentsOn(setting, githubExtension) {
 	if (setting === "on") return true;
 	if (setting === "off") return false;
 	return !githubExtension;
+}
+
+function textCommentsSetting(configuration) {
+	const own = configuration("reviewComments").inspect("textComments") || {};
+	const chosen = [own.workspaceFolderValue, own.workspaceValue, own.globalValue].find((value) => value !== undefined);
+	if (chosen !== undefined) return chosen;
+	return configuration("markdownDiff").get("textComments", configuration("reviewComments").get("textComments", "auto"));
 }
 
 // The new side's line ranges in a unified diff, 1-based [start, end]: the
@@ -110,7 +117,7 @@ const commentContext = (c, suggests, unfolded, readOnly) =>
 // A hidden comment folded to one line saying why, in the rendered page's
 // words, with a link that shows it again on GitHub when you can
 const hiddenNote = (c) =>
-	`*This comment was marked as ${c.minimized}.*` + (c.canMinimize ? ` · [Unhide](command:markdownDiff.text.unminimize?${encodeURIComponent(JSON.stringify([c.id]))})` : "");
+	`*This comment was marked as ${c.minimized}.*` + (c.canMinimize ? ` · [Unhide](command:reviewComments.text.unminimize?${encodeURIComponent(JSON.stringify([c.id]))})` : "");
 
 // A reaction's picture for VS Code's reaction bar, which shows a picture
 // and not text: the emoji drawn in a square
@@ -682,7 +689,7 @@ class TextComments {
 		// image put in as HTML, as github.com pastes one, drawn as on the page
 		const body = new vscode.MarkdownString(folded ? hiddenNote(c) : signedMarkdownImages(commentMarkdown(c.body, replaced), c.bodyHtml));
 		if (!folded) body.supportHtml = true;
-		if (folded && c.canMinimize) body.isTrusted = { enabledCommands: ["markdownDiff.text.unminimize"] };
+		if (folded && c.canMinimize) body.isTrusted = { enabledCommands: ["reviewComments.text.unminimize"] };
 		return {
 			body,
 			mode: vscode.CommentMode.Preview,
@@ -1304,53 +1311,53 @@ class TextComments {
 		const canEdit = (c) => /canEdit/.test(c.contextValue);
 		const canDelete = (c) => /canDelete/.test(c.contextValue);
 		return [
-			register("markdownDiff.text.startReview", (reply) => this.send(reply, true)),
-			register("markdownDiff.text.addReviewComment", (reply) => this.send(reply, true)),
-			register("markdownDiff.text.addSingleComment", (reply) => this.send(reply, false)),
-			register("markdownDiff.text.reply", (reply) => this.send(reply, !!this.reviewing)),
-			register("markdownDiff.text.suggest", (reply) => ((this.drafting = reply && reply.thread), this.suggest(reply))),
-			register("markdownDiff.text.previewReply", (reply) => this.previewReply(reply)),
-			register("markdownDiff.text.preview", (comment) => this.preview(comment)),
-			register("markdownDiff.text.backToEdit", (comment) => this.backToEdit(comment)),
-			register("markdownDiff.text.edit", (comment) => this.editing(comment, true)),
-			register("markdownDiff.text.cancelEdit", (comment) => this.editing(comment, false)),
-			register("markdownDiff.text.saveEdit", (comment) => this.saveEdit(comment)),
-			register("markdownDiff.text.delete", (comment) => this.remove(comment)),
-			register("markdownDiff.text.copyLink", (comment) => this.copyLink(comment)),
-			register("markdownDiff.text.openOnGitHub", (comment) => this.openOnGitHub(comment)),
-			register("markdownDiff.text.copyMarkdown", (comment) => this.copyMarkdown(comment)),
-			register("markdownDiff.text.referenceInNewIssue", (comment) => this.referenceInNewIssue(comment)),
-			register("markdownDiff.text.quoteReply", (comment) => this.quoteReply(comment)),
-			register("markdownDiff.text.attach", (reply) => this.attach(reply)),
-			register("markdownDiff.text.commentOnFile", (uri) => this.commentOnFile(uri)),
-			register("markdownDiff.text.minimize", (comment) => this.minimize(comment)),
-			register("markdownDiff.text.unminimize", (comment) => this.unminimize(comment)),
-			register("markdownDiff.text.showHidden", (comment) => this.unfold(comment, true)),
-			register("markdownDiff.text.hideHidden", (comment) => this.unfold(comment, false)),
-			register("markdownDiff.text.applySuggestion", (comment) => this.applySuggestion(comment)),
-			register("markdownDiff.text.resolve", (thread) => this.resolve(thread, true)),
-			register("markdownDiff.text.replyAndResolve", (reply) => this.resolve(reply, true)),
-			register("markdownDiff.text.reopen", (thread) => this.resolve(thread, false)),
-			register("markdownDiff.text.refresh", () => Promise.all([...this.documents.values()].map((d) => this.show(d.uri, true)))),
-			register("markdownDiff.text.collapseAll", () => {
+			register("reviewComments.text.startReview", (reply) => this.send(reply, true)),
+			register("reviewComments.text.addReviewComment", (reply) => this.send(reply, true)),
+			register("reviewComments.text.addSingleComment", (reply) => this.send(reply, false)),
+			register("reviewComments.text.reply", (reply) => this.send(reply, !!this.reviewing)),
+			register("reviewComments.text.suggest", (reply) => ((this.drafting = reply && reply.thread), this.suggest(reply))),
+			register("reviewComments.text.previewReply", (reply) => this.previewReply(reply)),
+			register("reviewComments.text.preview", (comment) => this.preview(comment)),
+			register("reviewComments.text.backToEdit", (comment) => this.backToEdit(comment)),
+			register("reviewComments.text.edit", (comment) => this.editing(comment, true)),
+			register("reviewComments.text.cancelEdit", (comment) => this.editing(comment, false)),
+			register("reviewComments.text.saveEdit", (comment) => this.saveEdit(comment)),
+			register("reviewComments.text.delete", (comment) => this.remove(comment)),
+			register("reviewComments.text.copyLink", (comment) => this.copyLink(comment)),
+			register("reviewComments.text.openOnGitHub", (comment) => this.openOnGitHub(comment)),
+			register("reviewComments.text.copyMarkdown", (comment) => this.copyMarkdown(comment)),
+			register("reviewComments.text.referenceInNewIssue", (comment) => this.referenceInNewIssue(comment)),
+			register("reviewComments.text.quoteReply", (comment) => this.quoteReply(comment)),
+			register("reviewComments.text.attach", (reply) => this.attach(reply)),
+			register("reviewComments.text.commentOnFile", (uri) => this.commentOnFile(uri)),
+			register("reviewComments.text.minimize", (comment) => this.minimize(comment)),
+			register("reviewComments.text.unminimize", (comment) => this.unminimize(comment)),
+			register("reviewComments.text.showHidden", (comment) => this.unfold(comment, true)),
+			register("reviewComments.text.hideHidden", (comment) => this.unfold(comment, false)),
+			register("reviewComments.text.applySuggestion", (comment) => this.applySuggestion(comment)),
+			register("reviewComments.text.resolve", (thread) => this.resolve(thread, true)),
+			register("reviewComments.text.replyAndResolve", (reply) => this.resolve(reply, true)),
+			register("reviewComments.text.reopen", (thread) => this.resolve(thread, false)),
+			register("reviewComments.text.refresh", () => Promise.all([...this.documents.values()].map((d) => this.show(d.uri, true)))),
+			register("reviewComments.text.collapseAll", () => {
 				for (const doc of this.documents.values())
 					for (const thread of doc.threads.values()) thread.collapsibleState = vscode.CommentThreadCollapsibleState.Collapsed;
 			}),
 			// Your review in progress, in the overview of this branch's pull
 			// request, whose review box finishes it
-			register("markdownDiff.text.goToReview", () => vscode.commands.executeCommand("pullRequests.openOverview")),
-			register("markdownDiff.text.submitReview", (thread) => this.submitReview(thread)),
-			register("markdownDiff.text.discardReview", (thread) => this.discardReview(thread)),
+			register("reviewComments.text.goToReview", () => vscode.commands.executeCommand("pullRequests.openOverview")),
+			register("reviewComments.text.submitReview", (thread) => this.submitReview(thread)),
+			register("reviewComments.text.discardReview", (thread) => this.discardReview(thread)),
 			// The keys on a comment in focus: e edits, d deletes, c copies its link
-			register("markdownDiff.text.editFocused", async () => {
+			register("reviewComments.text.editFocused", async () => {
 				const c = await this.focusedComment(canEdit, "Edit which comment?");
 				if (c) this.editing(c, true);
 			}),
-			register("markdownDiff.text.deleteFocused", async () => {
+			register("reviewComments.text.deleteFocused", async () => {
 				const c = await this.focusedComment(canDelete, "Delete which comment?");
 				if (c) await this.remove(c);
 			}),
-			register("markdownDiff.text.copyLinkFocused", async () => {
+			register("reviewComments.text.copyLinkFocused", async () => {
 				const c = await this.focusedComment(() => true, "Copy which comment's link?");
 				if (c) await this.copyLink(c);
 			}),
@@ -1358,4 +1365,4 @@ class TextComments {
 	}
 }
 
-module.exports = { TextComments, textCommentsOn, hunkLines, oldHunkLines, commentMarkdown, threadsOn, commentContext, reactionsOf, participants, typeOf, CONTROLLER, GITHUB_EXTENSION, REVIEWING_KEY, PR_FILE_KEY };
+module.exports = { TextComments, textCommentsOn, textCommentsSetting, hunkLines, oldHunkLines, commentMarkdown, threadsOn, commentContext, reactionsOf, participants, typeOf, CONTROLLER, GITHUB_EXTENSION, REVIEWING_KEY, PR_FILE_KEY };

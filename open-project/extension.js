@@ -12,8 +12,7 @@ const { jobsOf, watchJobs } = require("../shared/background-jobs");
 const { leftText } = require("./worktree-jobs");
 const { pageHtml } = require("./clean-up-page");
 const { ask, choose, CANT_UNDO } = require("../shared/confirm");
-const { diskItem, pruneMessage } = require("./disk-item");
-const { expandHome, tilde, setting, pathSetting } = require("./settings");
+const { expandHome, setting, pathSetting } = require("./settings");
 
 const CACHE_KEY = "projects";
 const MAX_DEPTH = 7;
@@ -438,51 +437,10 @@ function programFolders() {
 const within = (folders, dir) => folders.filter((f) => f.dir === dir || f.dir.startsWith(dir + "/"));
 const programsIn = (folders, dir) => [...new Set(within(folders, dir).map((f) => f.name))];
 
-// Deletes VS Code's storage for folders that are gone, with
-// scripts/vscode-storage-prune, in the background. VS Code runs it since it
-// can look into ~/Desktop and a launchd job can't. Only the extension as
-// installed runs it, never one under test or development, which would work on
-// your own storage.
-const INSTALLED = 1; // vscode.ExtensionMode.Production
-const DEVELOPMENT = 2; // vscode.ExtensionMode.Development
-const PRUNE_AFTER_MS = 60 * 1000;
-let mayPrune = false;
-let pruned = Promise.resolve();
-function pruneStorage(...args) {
-	if (!mayPrune) return Promise.resolve({ skipped: true });
-	const script = pathSetting(vscode, "storagePruneScript");
-	if (!script) return Promise.resolve({ unset: true });
-	pruned = pruned.then(
-		() =>
-			new Promise((resolve) =>
-				execFile(script, ["--apply", ...args], { maxBuffer: 16 * 1024 * 1024 }, (err, out, stderr) => {
-					if (err && err.code === "ENOENT") return resolve({ missing: script });
-					if (err) console.error("vscode-storage-prune failed:", stderr || err.message);
-					resolve({ err, out: out || "", stderr: stderr || "" });
-				}),
-			),
-	);
-	return pruned;
-}
-// Prune VS Code Storage, from the command palette or the disk space item:
-// the same run, saying how many entries it deleted and the space they took
-async function pruneStorageAsked(disk) {
-	const result = await vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title: "Pruning VS Code's storage…" }, () => pruneStorage());
-	if (result.skipped) return vscode.window.showInformationMessage("Prune VS Code Storage only runs in the installed extension, so a window under development or test leaves your storage alone.");
-	if (result.unset) return vscode.window.showInformationMessage("Prune VS Code Storage is off. Set openProject.storagePruneScript to a script that deletes the storage of folders that are gone, to turn it on.");
-	if (result.missing) return vscode.window.showWarningMessage(`Prune VS Code Storage needs a script at ${tilde(result.missing)}, and there is none. Set openProject.storagePruneScript to where yours is.`);
-	if (result.err) return vscode.window.showErrorMessage(`vscode-storage-prune failed: ${(result.stderr || result.err.message).trim()}`);
-	disk.refresh();
-	return vscode.window.showInformationMessage(pruneMessage(result.out));
-}
-// Runs a program in the background, resolving { err, out, stderr }
-const runQuietly = (file, args) =>
-	new Promise((resolve) => execFile(file, args, { maxBuffer: 16 * 1024 * 1024 }, (err, out, stderr) => resolve({ err, out: out || "", stderr: stderr || "" })));
-function pruneStorageDaily(context) {
-	mayPrune = context.extensionMode === INSTALLED;
-	if (!mayPrune) return;
-	const timer = setTimeout(() => pruneStorage("--daily"), PRUNE_AFTER_MS);
-	context.subscriptions.push({ dispose: () => clearTimeout(timer) });
+function pruneStorage() {
+	return Promise.resolve()
+		.then(() => vscode.commands.executeCommand("diskCleanup.pruneStorageQuietly"))
+		.catch(() => undefined);
 }
 
 // Removes the worktree and its branch, at once when the branch's work is
@@ -580,7 +538,7 @@ async function repositoryHere() {
 // work has reached origin's default branch, through git worktrees-clean. The
 // tool removes a merged worktree even when it's the one this window has open,
 // so when the window is in a linked worktree, every other one is cleaned one
-// at a time and this one is kept. Better Terminal's shells in a removed
+// at a time and this one is kept. A terminal extension's shells in a removed
 // worktree end too, except any running a command, which its button ends.
 async function cleanMergedWorktrees() {
 	const repository = await repositoryHere();
@@ -608,7 +566,7 @@ async function cleanMergedWorktrees() {
 	await reportCleaned(result);
 }
 
-// Ends Better Terminal's shells in the removed worktrees, and says which were
+// Ends the shells kept in the removed worktrees, and says which were
 // removed, and which were kept and why
 async function reportCleaned(result) {
 	if (result.removed.length) pruneStorage();
@@ -646,15 +604,15 @@ async function removeMergedPullRequestWorktrees(main, result) {
 	}
 }
 
-// Ends Better Terminal's shells in each of dirs, through its
-// betterTerminal.closeShellsIn command, with the folder each was in; none
-// when Better Terminal isn't installed
+// Ends the shells a terminal extension keeps in each of dirs, through the
+// worktreeShells.closeIn command it registers, with the folder each was in;
+// none when no extension registers it
 async function closeShellsIn(dirs, force = false) {
 	const all = { ended: [], skipped: [] };
 	for (const dir of dirs) {
 		let result;
 		try {
-			result = await vscode.commands.executeCommand("betterTerminal.closeShellsIn", dir, { force });
+			result = await vscode.commands.executeCommand("worktreeShells.closeIn", dir, { force });
 		} catch {}
 		if (!result) continue;
 		all.ended.push(...result.ended.map((s) => ({ ...s, dir })));
@@ -678,12 +636,12 @@ async function eachOf(list, atOnce, run) {
 
 // What removing a worktree would lose or end: its uncommitted files as git
 // lists them (undefined when git can't), and the programs in it other than
-// Better Terminal's idle shells
+// a terminal extension's idle shells
 async function worktreeUse(dir, folders) {
 	const changes = fs.existsSync(dir) ? await shared.git(dir, ["--no-optional-locks", "status", "--porcelain"]).catch(() => undefined) : "";
 	let programs = programsIn(folders, dir);
 	if (programs.length && programs.every((name) => SHELL_NAME.test(name))) {
-		const shells = await (async () => vscode.commands.executeCommand("betterTerminal.shellsIn", dir))().catch(() => undefined);
+		const shells = await (async () => vscode.commands.executeCommand("worktreeShells.countIn", dir))().catch(() => undefined);
 		if (shells && !shells.running && shells.idle >= within(folders, dir).length) programs = [];
 	}
 	return { changes, programs };
@@ -1314,78 +1272,8 @@ function pullRequestLink(item) {
 	return model.html_url || (model.item && model.item.html_url);
 }
 
-// The file on disk a GitHub Pull Requests file row stands for, in the folder
-// of this window that holds it, or the reason there is none; a deleted file's
-// path still comes back when it may be gone
-async function pullRequestFile(item, mayBeGone) {
-	// A row of This Pull Request's Files, { kind: "file", file: { path } } or
-	// { kind: "folder", path }, is always this window's branch's
-	const name = (item && item.changeModel && item.changeModel.fileName) || (item && item.kind === "file" && item.file.path) || (item && item.kind === "folder" && item.path);
-	if (!name) return { error: "No pull request file was selected." };
-	const pr = item.pullRequest || {};
-	const head = pr.head && pr.head.ref;
-	for (const folder of vscode.workspace.workspaceFolders || []) {
-		if (folder.uri.scheme !== "file") continue;
-		const root = await git(folder.uri.fsPath, "rev-parse", "--show-toplevel");
-		if (!root) continue;
-		const file = path.join(root, name);
-		const branch = await git(root, "branch", "--show-current");
-		if (head && branch && branch !== head)
-			return { error: `${name} is on pull request #${pr.number}'s branch ${head}, which isn't checked out in this window.` };
-		if (!mayBeGone && !fs.existsSync(file))
-			return { error: `${name} isn't in this worktree, as the pull request deletes it.` };
-		return { file, root };
-	}
-	return { error: `${name} isn't in any folder open in this window.` };
-}
-
-// A pull request file row's file, shown in Finder or the Explorer view
-async function revealPullRequestFile(item, command) {
-	const { file, error } = await pullRequestFile(item);
-	if (error) return vscode.window.showErrorMessage(error);
-	await vscode.commands.executeCommand(command, vscode.Uri.file(file));
-}
-
-// A pull request file row's path, absolute or from its worktree's top,
-// copied
-async function copyPullRequestFilePath(item, relative) {
-	const { file, root, error } = await pullRequestFile(item, true);
-	if (error) return vscode.window.showErrorMessage(error);
-	const copied = relative ? path.relative(root, file) : file;
-	await vscode.env.clipboard.writeText(copied);
-	vscode.window.setStatusBarMessage("Copied " + copied, 3000);
-}
-
-// A pull request file row's file itself, or a file on disk given by its
-// address, copied as Finder's Copy does, so it pastes as a file into Finder or
-// Slack
-async function copyPullRequestFile(item) {
-	const { file, error } = item && item.scheme === "file" ? { file: item.fsPath } : await pullRequestFile(item);
-	if (error) return vscode.window.showErrorMessage(error);
-	if (process.platform !== "darwin") return vscode.window.showErrorMessage("Copy File copies a file as Finder does, which only works on macOS. Copy Path copies where it is.");
-	const script = ["-e", "on run argv", "-e", "set the clipboard to (POSIX file (item 1 of argv))", "-e", "end run"];
-	const failed = await new Promise((resolve) => execFile("osascript", [...script, file], (err) => resolve(err)));
-	if (failed) return vscode.window.showErrorMessage(`Couldn't copy ${path.basename(file)}: ${failed.message}`);
-	vscode.window.setStatusBarMessage("Copied " + path.basename(file), 3000);
-}
-
-// The name of a file, from a pull request file row, the file a menu was
-// opened on, or the active editor's, copied
-async function copyFileName(target) {
-	const editor = vscode.window.activeTextEditor;
-	const uri = target && typeof target.path === "string" ? target : editor && editor.document.uri;
-	const fromRow = target && ((target.changeModel && target.changeModel.fileName) || (target.kind === "file" && target.file.path));
-	const name = path.posix.basename(fromRow || (uri && uri.path) || "");
-	if (!name) return vscode.window.showErrorMessage("No file was selected.");
-	await vscode.env.clipboard.writeText(name);
-	vscode.window.setStatusBarMessage("Copied " + name, 3000);
-}
-
-const workspaceStorageOf = (context) =>
-	context.globalStorageUri && context.globalStorageUri.fsPath ? path.join(path.dirname(path.dirname(context.globalStorageUri.fsPath)), "workspaceStorage") : path.join(os.homedir(), "Library", "Application Support", "Code", "User", "workspaceStorage");
 
 async function activate(context) {
-	pruneStorageDaily(context);
 	// A window opened on a pull request's worktree shows the This Pull Request
 	// side bar before anything else here runs, so the Explorer VS Code starts
 	// a new folder with shows as briefly as can be
@@ -1416,47 +1304,12 @@ async function activate(context) {
 			if (!url) return vscode.window.showErrorMessage("No pull request was selected.");
 			return openPullRequest(context, url, !!(item && item.merged));
 		}),
-		// Its link, copied, from the same menu
-		vscode.commands.registerCommand("openProject.copyPullRequestLink", async (item) => {
-			const url = pullRequestLink(item);
-			if (!url) return vscode.window.showErrorMessage("No pull request was selected.");
-			await vscode.env.clipboard.writeText(url);
-			vscode.window.setStatusBarMessage("Copied " + url, 3000);
-		}),
-		// A file row's file, from its right-click menu
-		vscode.commands.registerCommand("openProject.revealPullRequestFileInOS", (item) =>
-			revealPullRequestFile(item, "revealFileInOS"),
-		),
-		vscode.commands.registerCommand("openProject.revealPullRequestFileInExplorer", (item) =>
-			revealPullRequestFile(item, "revealInExplorer"),
-		),
-		vscode.commands.registerCommand("openProject.copyPullRequestFile", (item) => copyPullRequestFile(item)),
-		vscode.commands.registerCommand("openProject.copyPullRequestFilePath", (item) => copyPullRequestFilePath(item, false)),
-		vscode.commands.registerCommand("openProject.copyPullRequestFileRelativePath", (item) =>
-			copyPullRequestFilePath(item, true),
-		),
-		vscode.commands.registerCommand("openProject.copyFileName", (target) => copyFileName(target)),
 	);
 	if (arrived) {
 		await context.globalState.update(PENDING_PR_KEY, undefined);
 		showPullRequest(pending.url);
 	}
 	worktreeButton(context);
-	// Only a window that isn't under test looks at the disk
-	const where = () => ({
-		storage: workspaceStorageOf(context),
-		repositories: pathSetting(vscode, "repositoriesFolder"),
-		agentWorktrees: String(setting(vscode, "agentWorktreesFolder") || "").trim(),
-		cachesFile: pathSetting(vscode, "clearableCachesFile"),
-		diskUsage: pathSetting(vscode, "diskUsageScript"),
-	});
-	const disk = diskItem(vscode, { run: runQuietly, fs, home: os.homedir(), live: context.extensionMode === INSTALLED || context.extensionMode === DEVELOPMENT, prune: () => pruneStorageAsked(disk), where });
-	context.subscriptions.push(
-		disk,
-		vscode.commands.registerCommand("openProject.pruneStorage", () => pruneStorageAsked(disk)),
-		vscode.commands.registerCommand("openProject.diskSpace", () => disk.show()),
-		vscode.commands.registerCommand("openProject.clearCaches", () => disk.clearCaches()),
-	);
 	watchJobs(vscode, context, jobsOf(context));
 	for (const folder of vscode.workspace.workspaceFolders || []) {
 		if (folder.uri.scheme === "file" && isRepo(folder.uri.fsPath)) await addToCache(context, folder.uri.fsPath);

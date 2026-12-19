@@ -138,13 +138,14 @@ let lsofAnswer;
 
 // Activates the extension with this folder open; waits for the worktree
 // check to be listening when the folder is a repository.
-async function start({ folder, globalState = {}, settings = {}, editor, extensionMode } = {}) {
+async function start({ folder, globalState = {}, settings = {}, editor, extensionMode, diskCleanup } = {}) {
 	const fake = fakeVscode({ folders: folder ? [folder] : [], settings });
 	fake.vscode.window.activeTextEditor = editor;
 	const context = Object.assign(fakeContext({ globalState }), { extensionMode });
+	if (diskCleanup) await load(path.join(__dirname, "..", "..", "disk-cleanup"), fake.vscode, { child_process: { ...childProcess, execFile } }).activate(Object.assign(fakeContext({}), { extensionMode }));
 	const ext = load(path.join(__dirname, ".."), fake.vscode, { child_process: { ...childProcess, execFile } });
 	await ext.activate(context);
-	if (folder && fs.existsSync(path.join(folder, ".git"))) await until(() => context.subscriptions.length === (extensionMode === 1 ? 21 : 20));
+	if (folder && fs.existsSync(path.join(folder, ".git"))) await until(() => context.subscriptions.length === 9);
 	await settle();
 	return { fake, context, state: context.globalState.values };
 }
@@ -162,17 +163,7 @@ const workspaceFile = (dir, name) =>
 			"openProject.cleanMergedWorktrees",
 			"openProject.cleanUpWorktrees",
 			"openProject.openPullRequest",
-			"openProject.copyPullRequestLink",
-			"openProject.revealPullRequestFileInOS",
-			"openProject.revealPullRequestFileInExplorer",
-			"openProject.copyPullRequestFile",
-			"openProject.copyPullRequestFilePath",
-			"openProject.copyPullRequestFileRelativePath",
-			"openProject.copyFileName",
 			"openProject.pickWorktree",
-			"openProject.pruneStorage",
-			"openProject.diskSpace",
-			"openProject.clearCaches",
 		]);
 		check("handles vscode:// links", fake.uriHandlers.length, 1);
 		check("the open repository joins the project list", state.projects, [shop]);
@@ -182,12 +173,12 @@ const workspaceFile = (dir, name) =>
 			[item.text, item.command, item.visible, item.alignment],
 			["$(worktree) shop", "openProject.pickWorktree", true, 1],
 		);
-		check("everything is a subscription", context.subscriptions.length, 20);
+		check("everything is a subscription", context.subscriptions.length, 9);
 	}
 	{
 		const { fake, state } = await start({ folder: plain, globalState: { projects: [shop] } });
 		check("a folder that isn't a repository isn't listed", state.projects, [shop]);
-		check("and has no worktree button, but Cmd+Shift+O still answers", [fake.statusBarItems.length, fake.registered()], [0, ["openProject.pick", "openProject.cleanMergedWorktrees", "openProject.cleanUpWorktrees", "openProject.openPullRequest", "openProject.copyPullRequestLink", "openProject.revealPullRequestFileInOS", "openProject.revealPullRequestFileInExplorer", "openProject.copyPullRequestFile", "openProject.copyPullRequestFilePath", "openProject.copyPullRequestFileRelativePath", "openProject.copyFileName", "openProject.pickWorktree", "openProject.pruneStorage", "openProject.diskSpace", "openProject.clearCaches"]]);
+		check("and has no worktree button, but Cmd+Shift+O still answers", [fake.statusBarItems.length, fake.registered()], [0, ["openProject.pick", "openProject.cleanMergedWorktrees", "openProject.cleanUpWorktrees", "openProject.openPullRequest", "openProject.pickWorktree"]]);
 		await fake.run("openProject.pickWorktree");
 		check("its worktree picker says there's no repository", fake.messages.map((m) => m.text), ["This window's folder isn't a git repository, so it has no worktrees."]);
 	}
@@ -779,142 +770,6 @@ const workspaceFile = (dir, name) =>
 	}
 	{
 		const { fake } = await start({ folder: plain });
-		await fake.run("openProject.copyPullRequestLink", { pullRequestModel: { html_url: pr } });
-		check("Copy Pull Request Link copies it and says so", [fake.clipboardText, fake.status], [pr, ["Copied " + pr]]);
-	}
-	// Reveal in Finder and in the Explorer view, from a pull request's file row
-	{
-		write(path.join(shopWorktree, "docs", "a.md"), "# A\n");
-		const row = (fileName, ref = "fix") => ({ changeModel: { fileName }, pullRequest: { number: 7, head: { ref } } });
-		const { fake } = await start({ folder: shopWorktree });
-		const revealed = () => fake.executed.filter((c) => c[0] === "revealFileInOS" || c[0] === "revealInExplorer").map((c) => [c[0], c[1].fsPath]);
-		await fake.run("openProject.revealPullRequestFileInOS", row("docs/a.md"));
-		await fake.run("openProject.revealPullRequestFileInExplorer", row("docs/a.md"));
-		check(
-			"a file row's file in this worktree is shown in Finder, or in the Explorer view",
-			revealed(),
-			[
-				["revealFileInOS", fs.realpathSync(path.join(shopWorktree, "docs", "a.md"))],
-				["revealInExplorer", fs.realpathSync(path.join(shopWorktree, "docs", "a.md"))],
-			],
-		);
-		await fake.run("openProject.revealPullRequestFileInOS", { kind: "folder", name: "docs", path: "docs" });
-		await fake.run("openProject.copyPullRequestFileRelativePath", { kind: "folder", name: "docs", path: "lib/docs" });
-		check("a folder row's folder is shown in Finder, and its whole path copied", [revealed().at(-1), fake.clipboardText], [["revealFileInOS", fs.realpathSync(path.join(shopWorktree, "docs"))], "lib/docs"]);
-		const shown = revealed().length;
-		await fake.run("openProject.revealPullRequestFileInOS", row("docs/gone.md"));
-		await fake.run("openProject.revealPullRequestFileInOS", row("docs/a.md", "feature/login"));
-		await fake.run("openProject.revealPullRequestFileInOS", {});
-		check(
-			"a file not on disk, a pull request checked out elsewhere, or no file row says so instead",
-			[revealed().length - shown, fake.messages.map((m) => m.text)],
-			[
-				0,
-				[
-					"docs/gone.md isn't in this worktree, as the pull request deletes it.",
-					"docs/a.md is on pull request #7's branch feature/login, which isn't checked out in this window.",
-					"No pull request file was selected.",
-				],
-			],
-		);
-		fs.rmSync(path.join(shopWorktree, "docs"), { recursive: true, force: true });
-	}
-	// Copy File, from the same row: the file itself goes to the clipboard
-	{
-		write(path.join(shopWorktree, "docs", "a.md"), "# A\n");
-		const row = (fileName) => ({ changeModel: { fileName }, pullRequest: { number: 7, head: { ref: "fix" } } });
-		const { fake } = await start({ folder: shopWorktree });
-		osascriptCalls.length = 0;
-		await fake.run("openProject.copyPullRequestFile", row("docs/a.md"));
-		await fake.run("openProject.copyPullRequestFile", row("docs/gone.md"));
-		const root = git(shopWorktree, "rev-parse", "--show-toplevel").trim();
-		check(
-			"a file row's file is put on the clipboard as a file, and a deleted one says so",
-			[osascriptCalls.map((args) => args.at(-1)), osascriptCalls[0].slice(0, -1).filter((a) => a !== "-e"), fake.status.at(-1), fake.messages.map((m) => m.text)],
-			[
-				[path.join(root, "docs", "a.md")],
-				["on run argv", "set the clipboard to (POSIX file (item 1 of argv))", "end run"],
-				"Copied a.md",
-				["docs/gone.md isn't in this worktree, as the pull request deletes it."],
-			],
-		);
-		osascriptCalls.length = 0;
-		await fake.run("openProject.copyPullRequestFile", fake.vscode.Uri.file(path.join(root, "docs", "a.md")));
-		check("a file given by its address, as Markdown Diff's page gives it, is copied the same way", osascriptCalls.map((args) => args.at(-1)), [path.join(root, "docs", "a.md")]);
-		osascriptCalls.length = 0;
-		fake.messages.length = 0;
-		const platform = Object.getOwnPropertyDescriptor(process, "platform");
-		Object.defineProperty(process, "platform", { value: "linux" });
-		try {
-			await fake.run("openProject.copyPullRequestFile", row("docs/a.md"));
-		} finally {
-			Object.defineProperty(process, "platform", platform);
-		}
-		check(
-			"off macOS it runs no osascript and says Copy Path is there instead",
-			[osascriptCalls, fake.messages.map((m) => [m.level, m.text])],
-			[[], [["error", "Copy File copies a file as Finder does, which only works on macOS. Copy Path copies where it is."]]],
-		);
-		const menu = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "package.json"), "utf8")).contributes.menus["view/item/context"].find((m) => m.command === "openProject.copyPullRequestFile");
-		check("and its menu item shows only on macOS", /&& isMac$/.test(menu.when), true);
-		fs.rmSync(path.join(shopWorktree, "docs"), { recursive: true, force: true });
-	}
-	// Copy Path and Copy Relative Path, from the same row, deleted files too
-	{
-		write(path.join(shopWorktree, "docs", "a.md"), "# A\n");
-		const row = (fileName, ref = "fix") => ({ changeModel: { fileName }, pullRequest: { number: 7, head: { ref } } });
-		const { fake } = await start({ folder: shopWorktree });
-		const copied = [];
-		for (const [command, name] of [
-			["openProject.copyPullRequestFilePath", "docs/a.md"],
-			["openProject.copyPullRequestFileRelativePath", "docs/a.md"],
-			["openProject.copyPullRequestFilePath", "docs/gone.md"],
-		]) {
-			await fake.run(command, row(name));
-			copied.push(fake.clipboardText);
-		}
-		const root = git(shopWorktree, "rev-parse", "--show-toplevel").trim();
-		check(
-			"a file row's path is copied whole or from its worktree's top, even when the pull request deletes it",
-			copied,
-			[path.join(root, "docs", "a.md"), path.join("docs", "a.md"), path.join(root, "docs", "gone.md")],
-		);
-		await fake.run("openProject.copyPullRequestFilePath", row("docs/a.md", "feature/login"));
-		check(
-			"a pull request checked out elsewhere says so and copies nothing",
-			[fake.clipboardText, fake.messages.map((m) => m.text)],
-			[path.join(root, "docs", "gone.md"), ["docs/a.md is on pull request #7's branch feature/login, which isn't checked out in this window."]],
-		);
-		fs.rmSync(path.join(shopWorktree, "docs"), { recursive: true, force: true });
-	}
-	// Copy File Name, from a file row, an editor tab or Explorer row, or the
-	// active editor
-	{
-		const { fake } = await start({ folder: plain });
-		const copied = [];
-		for (const target of [
-			{ changeModel: { fileName: "docs/gone.md" } },
-			{ scheme: "file", path: "/repo/src/shape_sizes.groovy" },
-			{ scheme: "review", path: "/src/checkout.ts" },
-			{ scheme: "untitled", path: "Untitled-1" },
-		]) {
-			await fake.run("openProject.copyFileName", target);
-			copied.push(fake.clipboardText);
-		}
-		fake.vscode.window.activeTextEditor = { document: { uri: { scheme: "file", path: "/repo/README.md" } } };
-		await fake.run("openProject.copyFileName");
-		copied.push(fake.clipboardText);
-		check(
-			"Copy File Name copies only the name, whatever the file came from",
-			[copied, fake.status.at(-1)],
-			[["gone.md", "shape_sizes.groovy", "checkout.ts", "Untitled-1", "README.md"], "Copied README.md"],
-		);
-		fake.vscode.window.activeTextEditor = undefined;
-		await fake.run("openProject.copyFileName");
-		check("with no file it says so", fake.messages.map((m) => m.text), ["No file was selected."]);
-	}
-	{
-		const { fake } = await start({ folder: plain });
 		await fake.run("openProject.openPullRequest", { pullRequestModel: { html_url: pr } });
 		await until(() => fake.messages.length);
 		check(
@@ -1206,7 +1061,7 @@ const workspaceFile = (dir, name) =>
 		const other = `${code}/shop.worktrees/other`;
 		cleanAnswer = () => ({ code: 0, out: `removed 2\n  ${shopWorktree} (fix)\n  ${other} (other)\nkept 0\n` });
 		const asked = [];
-		fake.commandResults["betterTerminal.closeShellsIn"] = (dir, options) => {
+		fake.commandResults["worktreeShells.closeIn"] = (dir, options) => {
 			asked.push([dir, options.force]);
 			if (options.force) return { ended: [{ id: "t3", name: "pi", command: "pi" }], skipped: [] };
 			return dir === shopWorktree
@@ -1216,7 +1071,7 @@ const workspaceFile = (dir, name) =>
 		fake.answers.push("End It");
 		await fake.run("openProject.cleanMergedWorktrees");
 		check(
-			"Better Terminal's shells in each removed worktree end, then one running a command after End It, in its folder only",
+			"the shells in each removed worktree end, then one running a command after End It, in its folder only",
 			asked,
 			[
 				[shopWorktree, false],
@@ -1239,7 +1094,7 @@ const workspaceFile = (dir, name) =>
 		const bracketed = `${code}/shop.worktrees/fix (2)`;
 		cleanAnswer = () => ({ code: 0, out: `removed 2\n  ${spaced} (fix-old)\n  ${bracketed} (fix-2)\nkept 1\n  ${code}/shop.worktrees/a - b (a-b) - work not on origin/main\n` });
 		const asked = [];
-		fake.commandResults["betterTerminal.closeShellsIn"] = (dir) => (asked.push(dir), { ended: [], skipped: [] });
+		fake.commandResults["worktreeShells.closeIn"] = (dir) => (asked.push(dir), { ended: [], skipped: [] });
 		await fake.run("openProject.cleanMergedWorktrees");
 		check("a removed worktree with \" - \" or brackets in its name ends the shells in it, and in no other folder", asked, [spaced, bracketed]);
 		check("and the summary names each whole", fake.messages.map((m) => m.text), ["Removed fix - old, fix (2). Kept a - b (work not on origin/main)."]);
@@ -1247,11 +1102,11 @@ const workspaceFile = (dir, name) =>
 	{
 		const { fake } = await start({ folder: shop });
 		cleanAnswer = () => ({ code: 0, out: `removed 1\n  ${shopWorktree} (fix)\nkept 0\n` });
-		fake.commandResults["betterTerminal.closeShellsIn"] = () => {
-			throw new Error("command 'betterTerminal.closeShellsIn' not found");
+		fake.commandResults["worktreeShells.closeIn"] = () => {
+			throw new Error("command 'worktreeShells.closeIn' not found");
 		};
 		await fake.run("openProject.cleanMergedWorktrees");
-		check("without Better Terminal, the summary has no shells in it", fake.messages.map((m) => m.text), ["Removed fix."]);
+		check("with no extension that keeps shells, the summary has no shells in it", fake.messages.map((m) => m.text), ["Removed fix."]);
 	}
 	{
 		const { fake } = await start({ folder: shop });
@@ -1350,9 +1205,9 @@ const workspaceFile = (dir, name) =>
 		cleanAnswer = () => ({ code: 0, out: `would remove 1\n  ${at("squashed")} (squashed) - 4K - squash merged into origin/main\nkept 0\nwould free 4K\n` });
 		const begin = async (folder = yard, globalState = {}) => {
 			const { fake, context, state } = await start({ folder, globalState });
-			fake.commandResults["betterTerminal.shellsIn"] = (dir) => (dir === at("idle") ? { idle: 1, running: 0 } : { idle: 0, running: 0 });
+			fake.commandResults["worktreeShells.countIn"] = (dir) => (dir === at("idle") ? { idle: 1, running: 0 } : { idle: 0, running: 0 });
 			fake.ended = [];
-			fake.commandResults["betterTerminal.closeShellsIn"] = (dir) => (fake.ended.push(dir), { ended: [], skipped: [] });
+			fake.commandResults["worktreeShells.closeIn"] = (dir) => (fake.ended.push(dir), { ended: [], skipped: [] });
 			await fake.run("openProject.cleanUpWorktrees");
 			return { fake, context, state, page: openCleanUp(fake.panels[0]) };
 		};
@@ -1731,7 +1586,7 @@ const workspaceFile = (dir, name) =>
 			check("one question names how many, and the branches lost", [question.text, question.options.detail], ["Remove 4 worktrees and their branches?", "These branches are deleted without being merged: moved.\nThis can't be undone."]);
 			check("one that changed after it was checked is kept, and the rest are removed with their branches", [has("merged"), has("squashed"), has("idle"), has("moved")], [[true, true], [true, true], [false, false], [false, false]]);
 			check("which the report says", [report.text.includes("merged (its files changed since it was checked)"), report.text.includes("squashed (its commits changed since it was checked)"), /^Removed .*\. Kept /.test(report.text)], [true, true, true]);
-			check("Better Terminal's shells in the removed ones end", fake.ended.sort(), [at("idle"), at("moved")]);
+			check("the shells in the removed ones end", fake.ended.sort(), [at("idle"), at("moved")]);
 			check("the page stays open without the removed ones, nothing ticked", [page.panel.disposed, page.labels().includes("idle"), page.labels().includes("merged"), page.ticked()], [false, false, true, []]);
 			await until(() => /uncommitted/.test(page.reason("merged")));
 			check("and checks the rest again", page.reason("merged"), "⚠ Check first: uncommitted changes");
@@ -1870,26 +1725,22 @@ const workspaceFile = (dir, name) =>
 		lsofAnswer = undefined;
 	}
 
-	// VS Code's storage for folders that are gone
 	{
 		const script = path.join(home, ".scripts", "vscode-storage-prune");
 		check("no window under test or development deletes any storage", pruneCalls, []);
-		// The delay before a window's first run, held until it's run here
-		const held = [];
-		const setTimeoutReal = global.setTimeout;
+		const [setTimeoutReal, setIntervalReal] = [global.setTimeout, global.setInterval];
 		const installed = async () => {
-			global.setTimeout = (fn, ms, ...args) => (ms === 60000 ? held.push(fn) : setTimeoutReal(fn, ms, ...args));
+			global.setTimeout = (fn, ms, ...args) => (ms === 60000 || ms === 30000 ? { unref() {} } : setTimeoutReal(fn, ms, ...args));
+			global.setInterval = (fn, ms, ...args) => (ms === 30 * 60 * 1000 ? { unref() {} } : setIntervalReal(fn, ms, ...args));
 			try {
-				return await start({ folder: shopWorktree, extensionMode: 1 });
+				return await start({ folder: shopWorktree, extensionMode: 1, diskCleanup: true, settings: { "diskCleanup.storagePruneScript": "~/.scripts/vscode-storage-prune" } });
 			} finally {
 				global.setTimeout = setTimeoutReal;
+				global.setInterval = setIntervalReal;
 			}
 		};
 		const { fake } = await installed();
-		check("an installed one waits a minute after it opens", [held.length, pruneCalls], [1, []]);
-		held.forEach((fn) => fn());
-		await settle();
-		check("then deletes it, unless it was done in the last day", pruneCalls.splice(0), [[script, "--apply", "--daily"]]);
+		check("Open Project runs no prune of its own as a window opens", pruneCalls, []);
 
 		const tree = (name) => path.join(code, "shop.worktrees", name);
 		for (const name of ["stale-a", "stale-b", "stale-c"]) git(shop, "worktree", "add", "-q", "-b", name, tree(name));
@@ -1931,6 +1782,31 @@ const workspaceFile = (dir, name) =>
 		await fake.panels[0].receive({ type: "remove", dirs: [tree("stale-b"), tree("stale-c")] });
 		await until(() => pruneCalls.length);
 		check("and the Clean Up Worktrees page, once for all it removed", [fs.existsSync(tree("stale-b")), fs.existsSync(tree("stale-c")), pruneCalls], [false, false, [[script, "--apply"]]]);
+		pruneCalls.length = 0;
+	}
+	{
+		const tree = (name) => path.join(code, "shop.worktrees", name);
+		git(shop, "worktree", "add", "-q", "-b", "stale-d", tree("stale-d"));
+		const { fake } = await start({ folder: shopWorktree, extensionMode: 1 });
+		const asked = [];
+		fake.commandResults["diskCleanup.pruneStorageQuietly"] = () => {
+			asked.push("diskCleanup.pruneStorageQuietly");
+			return Promise.reject(new Error("command 'diskCleanup.pruneStorageQuietly' not found"));
+		};
+		const unhandled = [];
+		const onUnhandled = (err) => unhandled.push(err.message);
+		process.on("unhandledRejection", onUnhandled);
+		cleanAnswer = () => ({ code: 0, out: `removed 1\n  ${tree("stale-d")} (stale-d)\nkept 0\n` });
+		await fake.run("openProject.cleanMergedWorktrees");
+		await settle();
+		await sleep(50);
+		process.off("unhandledRejection", onUnhandled);
+		check(
+			"without Disk Space and Cleanup, removing a worktree asks for its prune, which isn't there, and goes on as before",
+			[asked, unhandled, pruneCalls, fake.messages.filter((m) => m.level === "error").map((m) => m.text)],
+			[["diskCleanup.pruneStorageQuietly"], [], [], []],
+		);
+		cleanAnswer = () => undefined;
 	}
 
 	fs.rmSync(home, { recursive: true, force: true });

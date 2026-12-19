@@ -61,7 +61,7 @@ async function open() {
 		await panel.receive({ type: "started" });
 		await pause();
 	};
-	const refreshList = () => fake.run("markdownDiff.refreshComments");
+	const refreshList = () => fake.run("reviewComments.refreshComments");
 	return { fake, panel, github, slow, shown, hide, comeBack, refreshList };
 }
 

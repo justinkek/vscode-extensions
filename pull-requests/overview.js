@@ -1207,7 +1207,7 @@ class Overviews {
 		const dir = this.owner.dir();
 		if (!dir) return 0;
 		try {
-			const state = await vscode.commands.executeCommand("markdownDiff.reviewState", dir);
+			const state = await vscode.commands.executeCommand("reviewComments.reviewState", dir);
 			return (state && state.number === number && state.pending) || 0;
 		} catch {
 			return 0;
@@ -1227,7 +1227,7 @@ class Overviews {
 			if (!here) return "only the review on this window's branch can be discarded here";
 			let chosen;
 			try {
-				chosen = await vscode.commands.executeCommand("markdownDiff.finishReview", { folder: this.owner.dir(), discard: true });
+				chosen = await vscode.commands.executeCommand("reviewComments.finishReview", { folder: this.owner.dir(), discard: true });
 			} catch (err) {
 				return `GitHub didn't take the discard: ${err.message}`;
 			}
@@ -1238,7 +1238,7 @@ class Overviews {
 			if (here) {
 				let answer;
 				try {
-					answer = await vscode.commands.executeCommand("markdownDiff.submitReview", { folder: this.owner.dir(), event: msg.event, body: msg.body, jobs: jobsOf(this.context).dir, meta: sending.meta });
+					answer = await vscode.commands.executeCommand("reviewComments.submitReview", { folder: this.owner.dir(), event: msg.event, body: msg.body, jobs: jobsOf(this.context).dir, meta: sending.meta });
 				} catch (err) {
 					answer = { error: err.message };
 				}
@@ -1384,7 +1384,7 @@ class Overviews {
 	// loads them again, for its pages, list and text diffs showing beside this
 	commentsChanged(page) {
 		if (!page.overview || page.overview.head !== this.branch()) return;
-		Promise.resolve(vscode.commands.executeCommand("markdownDiff.refreshComments")).catch(() => {});
+		Promise.resolve(vscode.commands.executeCommand("reviewComments.refreshComments")).catch(() => {});
 	}
 
 	// Whether an action is on a comment a review left on a file

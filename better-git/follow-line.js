@@ -1,6 +1,6 @@
 const vscode = require("vscode");
 
-const { mapLine } = require("./map-line");
+const { mapLine } = require("../shared/map-line");
 
 // The cursor's line in the last file editor, or diff's changed side, that
 // showed each file, and the text it was on

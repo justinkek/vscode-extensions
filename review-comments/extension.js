@@ -27,7 +27,7 @@ const { forkOf } = require("../shared/review/fork");
 const { applySuggestionIn } = require("../shared/review/apply-suggestion");
 const { exec } = require("../shared/gh");
 const { textAt } = require("../shared/review/head-lines");
-const { TextComments, textCommentsOn, hunkLines, oldHunkLines, GITHUB_EXTENSION } = require("./text-comments");
+const { TextComments, textCommentsOn, textCommentsSetting, hunkLines, oldHunkLines, GITHUB_EXTENSION } = require("./text-comments");
 
 // The list coming into view doesn't ask again within this
 const SHOWN_MS = 30 * 1000;
@@ -52,7 +52,7 @@ const commentFilter = () => state.get(FILTER_KEY, { resolved: false, unresolved:
 // Whether the filter hides any comments, which turns its button blue
 const showFilterButton = () => {
 	const filter = commentFilter();
-	return vscode.commands.executeCommand("setContext", "markdownDiff.commentsFiltered", !(filter.resolved && filter.unresolved));
+	return vscode.commands.executeCommand("setContext", "reviewComments.commentsFiltered", !(filter.resolved && filter.unresolved));
 };
 // Told each time the filter changes
 const filterWatchers = new Set();
@@ -130,7 +130,7 @@ async function pullRequestBase(folder) {
 // The review comments of a folder's pull request as this window or the disk
 // last had them, for Better Search to search; GitHub is never asked, so a
 // folder whose pull request hasn't been loaded yet has none. Each thread
-// carries what markdownDiff.openComment needs to open it
+// carries what reviewComments.openComment needs to open it
 async function commentsFor(folder) {
 	try {
 		const root = (await exec("git", ["rev-parse", "--show-toplevel"], folder)).trim();
@@ -149,7 +149,7 @@ let lastThread;
 // Every open folder's unresolved threads, file by file in the Files tree's
 // order then by line, from the Review Comments list when it has them, else as
 // the disk last had them; GitHub is never asked. Each carries what
-// markdownDiff.openComment needs.
+// reviewComments.openComment needs.
 async function unresolvedThreads(sources) {
 	const loaded = sources.length ? sources : [];
 	if (!loaded.length)
@@ -217,7 +217,7 @@ async function folderReview(folder) {
 }
 
 // Your pending review on a folder's pull request: { number, pending, yours,
-// comments }, each comment carrying what markdownDiff.openComment needs to
+// comments }, each comment carrying what reviewComments.openComment needs to
 // open it; undefined when there's no pull request
 async function reviewState(folder) {
 	try {
@@ -509,7 +509,7 @@ class CommentsList {
 		else if (shown < total) message = [text, `Showing ${shown} of ${total}`].filter(Boolean).join(" · ");
 		this.files = files;
 		if (!!total !== this.hasComments)
-			vscode.commands.executeCommand("setContext", "markdownDiff.hasComments", (this.hasComments = !!total));
+			vscode.commands.executeCommand("setContext", "reviewComments.hasComments", (this.hasComments = !!total));
 		if (this.view) {
 			this.view.message = message;
 			this.view.badge = unresolved
@@ -533,7 +533,7 @@ class CommentsList {
 			return item;
 		}
 		const open = {
-			command: "markdownDiff.openComment",
+			command: "reviewComments.openComment",
 			title: "Open Comment",
 			arguments: [
 				{ root: node.root, path: node.path, line: node.line, side: node.side, commit: node.commit, outdated: node.outdated, id: node.id, seenKey: node.seenKey },
@@ -594,7 +594,7 @@ const outdatedDecoration = {
 function setCommentText(list, text) {
 	if (text === list.text) return;
 	list.text = text;
-	vscode.commands.executeCommand("setContext", "markdownDiff.commentSearch", !!text);
+	vscode.commands.executeCommand("setContext", "reviewComments.commentSearch", !!text);
 	list.render();
 }
 
@@ -615,10 +615,10 @@ function activate(context) {
 	let ended;
 	watchJobs(vscode, context, jobs, undefined, () => {
 		clearTimeout(ended);
-		ended = setTimeout(() => vscode.commands.executeCommand("markdownDiff.refreshComments"), ENDED_MS);
+		ended = setTimeout(() => vscode.commands.executeCommand("reviewComments.refreshComments"), ENDED_MS);
 	});
 	const list = new CommentsList();
-	list.view = vscode.window.createTreeView("markdownDiff.comments", { treeDataProvider: list, showCollapseAll: true });
+	list.view = vscode.window.createTreeView("reviewComments.comments", { treeDataProvider: list, showCollapseAll: true });
 	// Which threads show, resolved and unresolved, and, for the list, its
 	// text filter, each a box in one menu, applied on Enter
 	async function pickCommentFilter(withText) {
@@ -641,7 +641,7 @@ function activate(context) {
 		}
 		if (!withText) return;
 		if (!on("text")) return setCommentText(list, "");
-		if (!list.text) return vscode.commands.executeCommand("markdownDiff.searchComments");
+		if (!list.text) return vscode.commands.executeCommand("reviewComments.searchComments");
 	}
 	// When you last looked at each pull request and thread, shared with the
 	// Pull Requests list, which marks new comments from the same file; the
@@ -665,15 +665,15 @@ function activate(context) {
 		}),
 		// Opening or expanding a thread clears its dot
 		list.view.onDidExpandElement((e) => !e.element.reply && list.viewed(e.element)),
-		vscode.commands.registerCommand("markdownDiff.openComment", (comment) => {
+		vscode.commands.registerCommand("reviewComments.openComment", (comment) => {
 			list.viewed(comment);
 			return openComment(comment);
 		}),
-		vscode.commands.registerCommand("markdownDiff.commentsFor", commentsFor),
-		vscode.commands.registerCommand("markdownDiff.pullRequestBase", pullRequestBase),
+		vscode.commands.registerCommand("reviewComments.commentsFor", commentsFor),
+		vscode.commands.registerCommand("reviewComments.pullRequestBase", pullRequestBase),
 		...[
-			["markdownDiff.nextThread", 1],
-			["markdownDiff.previousThread", -1],
+			["reviewComments.nextThread", 1],
+			["reviewComments.previousThread", -1],
 		].map(([command, step]) =>
 			vscode.commands.registerCommand(command, async () => {
 				const threads = await unresolvedThreads(list.sources);
@@ -685,10 +685,10 @@ function activate(context) {
 				vscode.window.setStatusBarMessage(`Thread ${index + 1} of ${threads.length}`, 4000);
 			}),
 		),
-		vscode.commands.registerCommand("markdownDiff.refreshComments", () => reloadList(true)),
+		vscode.commands.registerCommand("reviewComments.refreshComments", () => reloadList(true)),
 		// The text filter: a box that filters the list as you type, by author or
 		// words; Escape puts back the text it opened with
-		vscode.commands.registerCommand("markdownDiff.searchComments", () => {
+		vscode.commands.registerCommand("reviewComments.searchComments", () => {
 			const before = list.text;
 			const box = vscode.window.createInputBox();
 			box.title = "Filter Review Comments";
@@ -702,24 +702,24 @@ function activate(context) {
 			box.onDidHide(() => box.dispose());
 			box.show();
 		}),
-		vscode.commands.registerCommand("markdownDiff.clearCommentSearch", () => setCommentText(list, "")),
+		vscode.commands.registerCommand("reviewComments.clearCommentSearch", () => setCommentText(list, "")),
 		vscode.window.registerFileDecorationProvider(outdatedDecoration),
 		outdatedMarks(vscode, { openLatest: openLatestText }),
 		// A row of the Review Comments list: its first comment's link copied, or
 		// opened on GitHub
-		vscode.commands.registerCommand("markdownDiff.copyThreadLink", async (thread) => {
+		vscode.commands.registerCommand("reviewComments.copyThreadLink", async (thread) => {
 			if (!thread || !thread.url) return vscode.window.showErrorMessage("GitHub gave no link for this comment.");
 			await vscode.env.clipboard.writeText(thread.url);
 			vscode.window.setStatusBarMessage("Comment link copied", 3000);
 		}),
-		vscode.commands.registerCommand("markdownDiff.openThreadOnGitHub", (thread) => {
+		vscode.commands.registerCommand("reviewComments.openThreadOnGitHub", (thread) => {
 			if (!thread || !/^https:\/\//.test(thread.url || "")) return vscode.window.showErrorMessage("GitHub gave no link for this comment.");
 			return vscode.env.openExternal(vscode.Uri.parse(thread.url));
 		}),
 		// The hover buttons on a thread: resolve it, or reopen it, on GitHub
 		...[
-			["markdownDiff.resolveThread", true],
-			["markdownDiff.reopenThread", false],
+			["reviewComments.resolveThread", true],
+			["reviewComments.reopenThread", false],
 		].map(([command, resolved]) =>
 			vscode.commands.registerCommand(command, async (thread) => {
 				try {
@@ -742,12 +742,12 @@ function activate(context) {
 	context.subscriptions.push(
 		{ dispose: () => own.watchers.delete(reviewChanged) },
 		vscode.workspace.registerTextDocumentContentProvider(GIT_SCHEME, { provideTextDocumentContent: gitFileText }),
-		vscode.commands.registerCommand("markdownDiff.reviewState", reviewState),
-		vscode.commands.registerCommand("markdownDiff.submitReview", submitReview),
-		vscode.commands.registerCommand("markdownDiff.finishReview", finishReview),
+		vscode.commands.registerCommand("reviewComments.reviewState", reviewState),
+		vscode.commands.registerCommand("reviewComments.submitReview", submitReview),
+		vscode.commands.registerCommand("reviewComments.finishReview", finishReview),
 	);
 	// The threads in VS Code's own comment boxes on text files and diffs
-	const setting = vscode.workspace.getConfiguration("markdownDiff").get("textComments", "auto");
+	const setting = textCommentsSetting((section) => vscode.workspace.getConfiguration(section));
 	if (textCommentsOn(setting, vscode.extensions && vscode.extensions.getExtension(GITHUB_EXTENSION))) {
 		textComments = new TextComments(vscode, {
 			placeOf: textPlace,
@@ -773,16 +773,16 @@ function activate(context) {
 		textComments.start(context);
 	}
 	context.subscriptions.push(
-		vscode.commands.registerCommand("markdownDiff.commentOnFile", commentOnFile),
+		vscode.commands.registerCommand("reviewComments.commentOnFile", commentOnFile),
 		// Which threads the pages show, resolved and unresolved, as the
 		// Comments panel's filter offers; kept for every page
-		vscode.commands.registerCommand("markdownDiff.filterComments", () => pickCommentFilter(false)),
+		vscode.commands.registerCommand("reviewComments.filterComments", () => pickCommentFilter(false)),
 		// The same, from its blue button while a filter hides comments
-		vscode.commands.registerCommand("markdownDiff.filterCommentsFiltered", () => pickCommentFilter(false)),
+		vscode.commands.registerCommand("reviewComments.filterCommentsFiltered", () => pickCommentFilter(false)),
 		// The Review Comments list's one funnel: By Text first, as Filter Files
 		// has By Name, then what the pages show. By Text ticked opens the text
 		// box; unticked, it clears the text
-		vscode.commands.registerCommand("markdownDiff.filterCommentList", () => pickCommentFilter(true)),
+		vscode.commands.registerCommand("reviewComments.filterCommentList", () => pickCommentFilter(true)),
 	);
 	return {
 		reviews: own,

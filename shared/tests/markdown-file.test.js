@@ -3,6 +3,7 @@
 const fs = require("fs");
 const path = require("path");
 const { checker } = require("../../test-support/fake-vscode");
+const { userFile } = require("../../test-support/user-config");
 
 const check = checker();
 const extensions = path.join(__dirname, "..", "..");
@@ -96,8 +97,8 @@ check(
 	[],
 );
 
-const settings = read(path.join(extensions, "..", "settings.json"));
-check(
+const settings = userFile("settings.json") && read(userFile("settings.json"));
+if (settings) check(
 	"an .mdx file opens rendered, as an .md file does",
 	["*.mdx", "git:/**/*.mdx", "markdownDiff-git:/**/*.mdx", "pullRequests-git:/**/*.mdx"].filter((key) => !settings.includes(`"${key}":`)),
 	[],

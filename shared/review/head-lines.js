@@ -2,7 +2,7 @@
 // the worktree's or back: GitHub keeps a comment on the head's lines, and a
 // local edit or a push not yet pulled moves them. The rendered page and the
 // text editor's comment boxes both place threads with these.
-const { mapLine, pairLines } = require("../../better-git/map-line");
+const { mapLine, pairLines } = require("../map-line");
 
 const unify = (text) => String(text).replace(/\r\n?/g, "\n");
 

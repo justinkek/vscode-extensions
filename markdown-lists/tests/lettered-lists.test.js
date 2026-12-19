@@ -3,7 +3,7 @@
 // Markdown grammar with this extension's injection added
 const fs = require("fs");
 const path = require("path");
-const { APP } = require("./page-window");
+const { APP } = require("../../markdown-diff/tests/page-window");
 const { checker } = require("../../test-support/fake-vscode");
 
 const check = checker();

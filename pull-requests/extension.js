@@ -46,6 +46,7 @@ const { inOverlay, revealOverlay, useOverlayStore } = require("../shared/overlay
 const { trackRun, useLimitStore, quiet } = require("../shared/github-limit");
 const { limitItem } = require("./limit-item");
 const { checkState, CHECK_STATE_CSS } = require("../shared/check-states");
+const { fileCommands } = require("./file-commands");
 
 // The list's page in VS Code's floating overlay, from Cmd+5
 const OVERLAY_TYPE = "pullRequests.overlay";
@@ -1275,6 +1276,7 @@ class PullRequests {
 async function activate(context) {
 	useOverlayStore(context).catch(() => {});
 	useLimitStore(context);
+	context.subscriptions.push(...fileCommands());
 	const tree = new PullRequests(context);
 	Promise.resolve(vscode.commands.executeCommand("registerWindowTitleVariable", TITLE_VARIABLE, TITLE_KEY)).catch(() => {});
 	// The pull requests being opened in their worktrees, by link

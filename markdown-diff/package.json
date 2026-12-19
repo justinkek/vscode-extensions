@@ -1,7 +1,7 @@
 {
 	"name": "markdown-diff",
-	"displayName": "Markdown Diff",
-	"description": "Markdown diffs open as one rendered page, with removed text in red and added text in green, as GitHub's rich diff shows them.",
+	"displayName": "Markdown Diff (Kek)",
+	"description": "Markdown diffs open as one rendered page, with removed text in red and added text in green, and changed words marked inside a paragraph.",
 	"publisher": "justinkek",
 	"license": "MIT",
 	"repository": {
@@ -13,9 +13,6 @@
 		"vscode": "^1.80.0"
 	},
 	"main": "./extension.js",
-	"extensionDependencies": [
-		"justinkek.review-comments"
-	],
 	"activationEvents": [
 		"onStartupFinished"
 	],
@@ -317,12 +314,12 @@
 				},
 				{
 					"command": "markdownDiff.hideComments",
-					"when": "(activeWebviewPanelId == 'markdownDiff.page' || activeCustomEditorId == 'markdownDiff.file') && !markdownDiff.commentsHidden",
+					"when": "(activeWebviewPanelId == 'markdownDiff.page' || activeCustomEditorId == 'markdownDiff.file') && markdownDiff.withComments && !markdownDiff.commentsHidden",
 					"group": "navigation"
 				},
 				{
 					"command": "markdownDiff.showComments",
-					"when": "(activeWebviewPanelId == 'markdownDiff.page' || activeCustomEditorId == 'markdownDiff.file') && markdownDiff.commentsHidden",
+					"when": "(activeWebviewPanelId == 'markdownDiff.page' || activeCustomEditorId == 'markdownDiff.file') && markdownDiff.withComments && markdownDiff.commentsHidden",
 					"group": "navigation"
 				},
 				{
@@ -372,11 +369,11 @@
 				}
 			],
 			"webview/context": [
-			{
-				"command": "markdownDiff.goToSourceLine",
-				"when": "(webviewId == 'markdownDiff.page' || webviewId == 'markdownDiff.file') && markdownDiffSource",
-				"group": "navigation@0"
-			},
+				{
+					"command": "markdownDiff.goToSourceLine",
+					"when": "(webviewId == 'markdownDiff.page' || webviewId == 'markdownDiff.file') && markdownDiffSource",
+					"group": "navigation@0"
+				},
 				{
 					"command": "markdownDiff.showHistory",
 					"when": "webviewId == 'markdownDiff.page' || webviewId == 'markdownDiff.file'",
@@ -429,10 +426,10 @@
 				}
 			],
 			"commandPalette": [
-			{
-				"command": "markdownDiff.goToSourceLine",
-				"when": "false"
-			},
+				{
+					"command": "markdownDiff.goToSourceLine",
+					"when": "false"
+				},
 				{
 					"command": "markdownDiff.goBack",
 					"when": "markdownDiff.backToPage"
@@ -563,11 +560,11 @@
 				},
 				{
 					"command": "markdownDiff.hideComments",
-					"when": "(activeWebviewPanelId == 'markdownDiff.page' || activeCustomEditorId == 'markdownDiff.file') && !markdownDiff.commentsHidden"
+					"when": "(activeWebviewPanelId == 'markdownDiff.page' || activeCustomEditorId == 'markdownDiff.file') && markdownDiff.withComments && !markdownDiff.commentsHidden"
 				},
 				{
 					"command": "markdownDiff.showComments",
-					"when": "(activeWebviewPanelId == 'markdownDiff.page' || activeCustomEditorId == 'markdownDiff.file') && markdownDiff.commentsHidden"
+					"when": "(activeWebviewPanelId == 'markdownDiff.page' || activeCustomEditorId == 'markdownDiff.file') && markdownDiff.withComments && markdownDiff.commentsHidden"
 				}
 			],
 			"view/title": [
@@ -632,21 +629,6 @@
 				"key": "alt+up",
 				"command": "markdownDiff.previousChange",
 				"when": "(activeWebviewPanelId == 'markdownDiff.page' || activeCustomEditorId == 'markdownDiff.file') && markdownDiff.hasChanges && !markdownDiff.typing && !terminalFocus && !inputFocus && !focusedView"
-			},
-			{
-				"key": "enter",
-				"command": "markdownDiff.onEnter",
-				"when": "editorTextFocus && !editorReadonly && editorLangId == markdown && !suggestWidgetVisible && !inlineSuggestionVisible && !editorHasMultipleSelections && !inSnippetMode && vim.mode != 'Normal' && vim.mode != 'Visual' && vim.mode != 'VisualBlock' && vim.mode != 'VisualLine' && vim.mode != 'SearchInProgressMode' && vim.mode != 'CommandlineInProgress' && vim.mode != 'Replace' && vim.mode != 'EasyMotionMode' && vim.mode != 'EasyMotionInputMode' && vim.mode != 'SurroundInputMode'"
-			},
-			{
-				"key": "tab",
-				"command": "markdownDiff.onTab",
-				"when": "commentEditorFocused && editorTextFocus && !editorReadonly && !suggestWidgetVisible && !inlineSuggestionVisible && !inSnippetMode && !editorTabMovesFocus"
-			},
-			{
-				"key": "shift+tab",
-				"command": "markdownDiff.onShiftTab",
-				"when": "commentEditorFocused && editorTextFocus && !editorReadonly && !suggestWidgetVisible && !inlineSuggestionVisible && !inSnippetMode && !editorTabMovesFocus"
 			},
 			{
 				"key": "alt+f5",
@@ -715,15 +697,6 @@
 				"key": "ctrl+shift+-",
 				"command": "markdownDiff.goForward",
 				"when": "markdownDiff.forwardToText"
-			}
-		],
-		"grammars": [
-			{
-				"scopeName": "markdown.lettered-lists.injection",
-				"path": "./syntaxes/lettered-lists.tmLanguage.json",
-				"injectTo": [
-					"text.html.markdown"
-				]
 			}
 		]
 	},

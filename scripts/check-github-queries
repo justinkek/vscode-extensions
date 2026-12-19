@@ -1,0 +1,160 @@
+#!/usr/bin/env node
+//
+// Sends every GraphQL query the VS Code extensions ask GitHub once, to a real
+// pull request of the repository, and prints PASS or FAIL for each with
+// GitHub's own error. It only reads: a mutation is never sent.
+//
+// Usage: ./scripts/check-github-queries [--repo owner/name]
+//
+// The queries come from each module's QUERIES export, built the way the
+// module builds them. A query written in a module that its QUERIES leaves
+// out is a FAIL too, so a new query can't go unchecked.
+
+const fs = require("fs");
+const path = require("path");
+const { execFileSync, spawnSync } = require("child_process");
+
+const ROOT = path.resolve(__dirname, "..");
+
+// Every .js file of the extensions, without their tests and dependencies
+function sourceFiles(root) {
+	const found = [];
+	const walk = (folder) => {
+		for (const entry of fs.readdirSync(folder, { withFileTypes: true })) {
+			if (entry.name === "node_modules" || entry.name === "tests" || entry.name.startsWith(".")) continue;
+			const full = path.join(folder, entry.name);
+			if (entry.isDirectory()) walk(full);
+			else if (entry.name.endsWith(".js")) found.push(full);
+		}
+	};
+	walk(root);
+	return found.sort();
+}
+
+// The names a file gives its query templates: a const set to one, or "" for
+// one written straight into a call
+function queryNames(text) {
+	const names = [];
+	const literal = /`\s*query\s*(?:[A-Za-z_]\w*\s*)?[({]/g;
+	let match;
+	while ((match = literal.exec(text))) {
+		const before = text.slice(0, match.index);
+		const assigned = before.match(/const\s+([A-Za-z_]\w*)\s*=\s*$/);
+		names.push(assigned ? assigned[1] : "");
+	}
+	return names;
+}
+
+// Each file holding a query: the queries its QUERIES export gives, and the
+// ones it writes but leaves out of QUERIES
+function findQueries(root) {
+	const modules = [];
+	for (const file of sourceFiles(root)) {
+		const text = fs.readFileSync(file, "utf8");
+		const names = queryNames(text);
+		if (!names.length) continue;
+		let exported = {};
+		let rest = {};
+		try {
+			const loaded = require(path.resolve(file));
+			exported = loaded.QUERIES || {};
+			rest = loaded.REST || {};
+		} catch {}
+		const builds = Object.values(exported).some((query) => typeof query === "function");
+		const missing = names.filter((name) => (name ? !(name in exported) : !builds));
+		modules.push({ file, queries: exported, rest, missing });
+	}
+	return modules;
+}
+
+// The variables a query declares: { name, type }
+function declaredVariables(query) {
+	const header = query.match(/^\s*query\b[^({]*\(([^)]*)\)/);
+	if (!header) return [];
+	return [...header[1].matchAll(/\$(\w+)\s*:\s*([\w!\[\]]+)/g)].map((m) => ({ name: m[1], type: m[2] }));
+}
+
+// gh's -f / -F arguments for a query's variables, from the pull request
+// asked; a required variable with no value is named in `unknown`
+function variableArguments(query, values) {
+	const args = [];
+	const unknown = [];
+	for (const { name, type } of declaredVariables(query)) {
+		const value = values[name];
+		if (value === undefined) {
+			if (type.endsWith("!")) unknown.push(name);
+			continue;
+		}
+		if (Array.isArray(value)) for (const item of value) args.push("-f", `${name}[]=${item}`);
+		else args.push(typeof value === "number" ? "-F" : "-f", `${name}=${value}`);
+	}
+	return { args, unknown };
+}
+
+// Whether a query only reads: its text, after blank space and # comments,
+// starts with `query` or `{`
+function readOnly(query) {
+	const text = String(query).replace(/^(\s|#[^\n]*)*/, "");
+	return /^query\b/.test(text) || text.startsWith("{");
+}
+
+// GitHub's answer as PASS or FAIL: an object that isn't there is still a
+// query GitHub accepted
+function verdict(stdout, stderr) {
+	let answer;
+	try {
+		answer = JSON.parse(stdout);
+	} catch {
+		return { pass: false, error: (stderr || stdout || "no answer").trim() };
+	}
+	const errors = (answer.errors || []).filter((e) => e.type !== "NOT_FOUND");
+	return errors.length ? { pass: false, error: errors.map((e) => e.message).join("; ") } : { pass: true };
+}
+
+function main() {
+	const repoIndex = process.argv.indexOf("--repo");
+	const repository = repoIndex > 0 ? process.argv[repoIndex + 1] : "justinkek/vscode-extensions";
+	const [owner, name] = repository.split("/");
+	const pulls = JSON.parse(execFileSync("gh", ["pr", "list", "--repo", repository, "--state", "all", "--limit", "1", "--json", "number,id,headRefName,headRefOid"], { encoding: "utf8" }));
+	if (!pulls.length) {
+		console.error(`${repository} has no pull request to ask about`);
+		process.exit(1);
+	}
+	const pull = pulls[0];
+	const values = { owner, login: owner, name, repo: name, number: pull.number, first: 5, branch: pull.headRefName, id: pull.id, q: `repo:${repository} is:pr is:merged`, ids: [pull.id] };
+	let failed = 0;
+	const line = (pass, label, error) => {
+		if (!pass) failed++;
+		console.log(`${pass ? "PASS" : "FAIL"}  ${label}${error ? ` - ${error}` : ""}`);
+	};
+	for (const module of findQueries(ROOT)) {
+		const where = path.relative(ROOT, module.file);
+		for (const missing of module.missing) line(false, `${where} ${missing || "a query written into a call"}`, "not in the file's QUERIES export, so it can't be checked");
+		for (const [label, built] of Object.entries(module.queries)) {
+			const query = typeof built === "function" ? built({ owner, repo: name }, pull.headRefOid) : built;
+			if (!readOnly(query)) {
+				console.log(`SKIP  ${where} ${label} - not a query, so it isn't sent`);
+				continue;
+			}
+			const { args, unknown } = variableArguments(query, values);
+			if (unknown.length) {
+				line(false, `${where} ${label}`, `no value to send for $${unknown.join(", $")}`);
+				continue;
+			}
+			const result = spawnSync("gh", ["api", "graphql", "-f", `query=${query}`, ...args], { encoding: "utf8" });
+			const { pass, error } = verdict(result.stdout, result.stderr);
+			line(pass, `${where} ${label}`, error);
+		}
+		// The REST reads, each sent as a GET: never a change
+		for (const [label, built] of Object.entries(module.rest || {})) {
+			const route = built({ owner, repo: name, number: pull.number });
+			const result = spawnSync("gh", ["api", route], { encoding: "utf8" });
+			line(result.status === 0, `${where} ${label} (REST)`, result.status === 0 ? "" : (result.stderr || result.stdout || "no answer").trim());
+		}
+	}
+	process.exit(failed ? 1 : 0);
+}
+
+if (require.main === module) main();
+
+module.exports = { sourceFiles, queryNames, findQueries, declaredVariables, variableArguments, verdict, readOnly };

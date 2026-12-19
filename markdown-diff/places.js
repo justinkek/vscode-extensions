@@ -38,6 +38,7 @@ async function repositoryPath(uri) {
 
 // own: the pull requests' and reviews' owner (shared/review/reviews.js)
 function placesOf(own) {
+	if (!own) return { pullRequestContext: async () => undefined, knownContext: async () => undefined };
 	// A pull request's comments on a page: where to run gh, the pull request's
 	// number and repository, and the file's path in it, from the diff's
 	// addresses unless given. On a file's page (file), only when the branch's

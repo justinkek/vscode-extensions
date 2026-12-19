@@ -36,7 +36,7 @@ const overview = { id: "PR9", number: 9, title: "Add cart", url: "https://github
 		fake.executed.length = 0;
 		await panel.receive(msg);
 		await settle();
-		return fake.executed.filter((e) => e === "markdownDiff.refreshComments").length;
+		return fake.executed.filter((e) => e === "reviewComments.refreshComments").length;
 	};
 	const resolve = { type: "resolveThread", thread: "T1", on: true };
 	const post = { type: "replyThread", thread: "T1", body: "Because" };

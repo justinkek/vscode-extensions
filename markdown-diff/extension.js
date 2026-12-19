@@ -39,7 +39,7 @@ const path = require("path");
 const vscode = require("vscode");
 const { FOCUS_GAP_MS } = require("../shared/refresh-gap");
 const { diffMarkdown, sides, commentableLines } = require("./diff");
-const { mapLine } = require("../better-git/map-line");
+const { mapLine } = require("../shared/map-line");
 const { timelinePin } = require("./timeline-pin");
 const { pullUrl } = require("../shared/github");
 const { limitedUntil, quiet } = require("../shared/github-limit");
@@ -52,13 +52,13 @@ const {
 	placeThreads,
 	onShownLines,
 } = require("../shared/review/comments");
+const { withoutComments } = require("./without-comments");
 const { askFinish, openFinishBox, pendingCount } = require("../shared/review/finish-review");
 const { markdownColours } = require("../shared/theme");
 const { isMarkdownFile, isMdxFile, mdxAsText } = require("../shared/markdown-file");
 const { withUploadedImages } = require("../shared/upload");
 const { exportMarkdown, exportChanges, comparedWith, previewCss } = require("./export");
 const review = require("../shared/review/review");
-const { enterInList, inFence, tabInList } = require("../shared/list");
 const { seenKey, threadSince, newCount } = require("../shared/seen");
 const { pageHtml, threadHtml } = require("./page");
 const { suggestionHtml, suggestionParts, lineBreaks } = require("../shared/suggestion");
@@ -75,10 +75,10 @@ const { sendOnce } = require("../shared/review/once");
 const SENT_ONCE = new Set(["comment", "reply", "edit"]);
 const pageSends = sendOnce();
 
-// The Review Comments extension, which this one depends on, so VS Code has
-// started it first: it owns the loaded reviews, the sends and the comment
-// filter. `own` is its reviews, and places where a file sits in its pull
-// request
+// The Review Comments extension, started first when it's installed: it owns
+// the loaded reviews, the sends and the comment filter. Without it the pages
+// have no comments. `own` is its reviews, and places where a file sits in its
+// pull request
 const REVIEW_COMMENTS = "justinkek.review-comments";
 let comments;
 let own;
@@ -1320,53 +1320,26 @@ async function show() {
 	return showRendered(input.original, input.modified, tab.label);
 }
 
-// Enter in a Markdown editor, VS Code's comment boxes among them: at the end
-// of a list item it starts the next one, and on an empty item it ends the
-// list, renumbering the items after it in the same edit (see list.js).
-// Anywhere else, and in a fenced code block, it's a plain Enter
-async function onEnter() {
-	const editor = vscode.window.activeTextEditor;
-	const plain = () => vscode.commands.executeCommand("type", { text: "\n" });
-	if (!editor || editor.selections.length !== 1 || !editor.selection.isEmpty) return plain();
-	const at = editor.selection.active;
-	const lines = editor.document.getText().split(/\r?\n/);
-	const change = !inFence(lines.slice(0, at.line)) && enterInList(lines, at.line, at.character);
-	if (!change) return plain();
-	await editor.edit((edit) => edit.replace(new vscode.Range(...change.from, ...change.to), change.text));
-	const cursor = new vscode.Position(...change.cursor);
-	editor.selection = new vscode.Selection(cursor, cursor);
-	editor.revealRange(new vscode.Range(cursor, cursor));
+function activate(context) {
+	const extension = vscode.extensions.getExtension(REVIEW_COMMENTS);
+	if (!extension || extension.isActive !== false) return start(context, extension && extension.exports);
+	return Promise.resolve(extension.activate()).then(
+		(given) => start(context, given),
+		() => start(context),
+	);
 }
 
-// Tab in a comment box: on a list item it nests the item under the one above,
-// and Shift+Tab moves it back out, renumbering as it goes, for every item the
-// selection touches, as the rendered page's comment boxes do (see list.js).
-// Off a list, and in a fenced code block, it's VS Code's own Tab or Shift+Tab
-async function onTab(outdent) {
-	const editor = vscode.window.activeTextEditor;
-	const plain = () => vscode.commands.executeCommand(outdent ? "outdent" : "tab");
-	if (!editor || editor.selections.length !== 1) return plain();
-	const { anchor, active } = editor.selection;
-	const lines = editor.document.getText().split(/\r?\n/);
-	const start = Math.min(anchor.line, active.line);
-	const end = Math.max(anchor.line, active.line);
-	const change = !inFence(lines.slice(0, start)) && tabInList(lines, start, end, outdent);
-	if (!change) return plain();
-	if (change.text === undefined) return;
-	await editor.edit((edit) => edit.replace(new vscode.Range(...change.from, ...change.to), change.text));
-	const moved = (p) => new vscode.Position(p.line, change.shift(p.line, p.character));
-	editor.selection = new vscode.Selection(moved(anchor), moved(active));
-}
-function activate(context) {
+function start(context, given) {
 	const timeline = timelinePin(vscode);
 	state = context.globalState;
 	windowState = context.workspaceState;
 	showLayoutButton();
 	showWhitespaceButton();
 	showHideButton();
-	comments = vscode.extensions.getExtension(REVIEW_COMMENTS).exports;
+	comments = given || withoutComments(vscode);
 	own = comments.reviews;
-	places = placesOf(own);
+	places = placesOf(given && own);
+	vscode.commands.executeCommand("setContext", "markdownDiff.withComments", !!given);
 	seenStore = comments.seen;
 	context.subscriptions.push(comments.onFilter((chosen) => pages.forEach((page) => page.panel.webview.postMessage({ type: "filter", ...chosen }))));
 	const inFront = () => activePage && activePage.panel.active && activePage.modified;
@@ -1412,11 +1385,11 @@ function activate(context) {
 			return exportChanges(vscode, given, { ...exportDeps(), rowsOf: (before, after) => renderRows(diffMarkdown(before, after), render) });
 		}),
 		// The page's file itself on the clipboard, as Finder's Copy puts it, by
-		// Open Project's Copy File
+		// Pull Requests' Copy File
 		vscode.commands.registerCommand("markdownDiff.copyFile", () => {
 			const file = activePage && activePage.modified;
 			if (!file || file.scheme !== "file") return vscode.window.showErrorMessage("This page's file isn't on disk.");
-			return vscode.commands.executeCommand("openProject.copyPullRequestFile", file);
+			return vscode.commands.executeCommand("pullRequests.copyFile", file);
 		}),
 		vscode.commands.registerCommand("markdownDiff.hideWhitespace", () => setHideWhitespace(true)),
 		vscode.commands.registerCommand("markdownDiff.showWhitespace", () => setHideWhitespace(false)),
@@ -1433,9 +1406,6 @@ function activate(context) {
 		...["markdownDiff.text.showInline", "markdownDiff.text.showSideBySide"].map((id) =>
 			vscode.commands.registerCommand(id, () => vscode.commands.executeCommand("toggle.diff.renderSideBySide")),
 		),
-		vscode.commands.registerCommand("markdownDiff.onEnter", onEnter),
-		vscode.commands.registerCommand("markdownDiff.onTab", () => onTab(false)),
-		vscode.commands.registerCommand("markdownDiff.onShiftTab", () => onTab(true)),
 		// The tab's toolbar: previous and next change (also Alt+F5 and
 		// Shift+Alt+F5) and side by side or inline, its icon blue while side by
 		// side; the text diff and Open File in Editor are in its ... menu

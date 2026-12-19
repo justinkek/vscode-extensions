@@ -284,8 +284,8 @@ async function pageFile(dir, { before = DOC, after = DOC, layout = "inline", nam
 			const titles = Object.fromEntries(pkg.contributes.commands.map((c) => [c.command, c.title]));
 			const group = (m) => Number(m.group.split("@")[1]);
 			const native = pkg.contributes.menus["comments/commentThread/context"]
-				.filter((m) => m.command !== "markdownDiff.text.previewReply")
-				.filter((m) => !/(^|&& )markdownDiff\.reviewing/.test(m.when) && !/!commentThreadIsEmpty/.test(m.when))
+				.filter((m) => m.command !== "reviewComments.text.previewReply")
+				.filter((m) => !/(^|&& )reviewComments\.reviewing/.test(m.when) && !/!commentThreadIsEmpty/.test(m.when))
 				.sort((x, y) => group(y) - group(x))
 				.map((m) => titles[m.command]);
 			check(
